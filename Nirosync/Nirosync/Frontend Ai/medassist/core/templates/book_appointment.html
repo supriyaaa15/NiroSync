@@ -1573,7 +1573,7 @@
         step = TOTAL_STEPS + 1;
         updateModal();
       } else {
-        throw new Error(result.error || 'Failed to book appointment');
+        throw new Error(result.message || result.error || 'Failed to book appointment');
       }
     } catch (error) {
       console.error('Error booking appointment:', error);

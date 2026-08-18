@@ -30,12 +30,14 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY', 'django-insecure----vnm6-4tzj!p-h5*!2plko*57uo4kc65^o-9oihkdt&0$%zzf')
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = os.environ.get("DEBUG", "False").lower() == "true"
 
-# Lock dev host to a single origin to avoid CSRF/cookie mismatch.
-# Use ONLY: http://127.0.0.1:8000
-ALLOWED_HOSTS = ["127.0.0.1"]
-CSRF_TRUSTED_ORIGINS = ["http://127.0.0.1:8000"]
+# Host configuration from environment (comma-separated)
+allowed_hosts_env = os.environ.get("ALLOWED_HOSTS", "127.0.0.1,localhost")
+ALLOWED_HOSTS = [host.strip() for host in allowed_hosts_env.split(",") if host.strip()]
+
+csrf_origins_env = os.environ.get("CSRF_TRUSTED_ORIGINS", "http://127.0.0.1:8000,http://localhost:8000")
+CSRF_TRUSTED_ORIGINS = [origin.strip() for origin in csrf_origins_env.split(",") if origin.strip()]
 
 # Make cookie behavior explicit for local development.
 CSRF_COOKIE_SAMESITE = "Lax"
@@ -143,8 +145,11 @@ STATIC_ROOT = BASE_DIR / 'staticfiles'
 
 # Media files (Audio files for calm-zone)
 MEDIA_URL = '/media/'
-# Navigate up to reach calm-zone/Audios folder (note: capital A)
-MEDIA_ROOT = BASE_DIR.parent.parent.parent.parent / 'calm-zone' / 'Audios'
+calm_zone_audios = BASE_DIR.parent.parent / 'calm-zone' / 'Audios'
+if calm_zone_audios.exists():
+    MEDIA_ROOT = calm_zone_audios
+else:
+    MEDIA_ROOT = BASE_DIR / 'media'
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.1/ref/settings/#default-auto-field

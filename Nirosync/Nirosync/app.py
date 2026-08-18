@@ -14,6 +14,12 @@ import shutil
 import tempfile
 from datetime import datetime
 
+try:
+    from dotenv import load_dotenv
+    load_dotenv()
+except ImportError:
+    pass
+
 # 1. Terminal Support for Marathi/Hindi characters
 sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding='utf-8')
 
@@ -53,70 +59,129 @@ def reset_conversation():
         "user_context": {}
     }
 
-def add_to_history(role, content, intent=None):
-    """Add message to conversation history"""
-    global conversation_history
-    conversation_history["messages"].append({
-        "role": role,
-        "content": content,
-        "intent": intent,
-        "timestamp": datetime.now().isoformat()
-    })
+# ════════════════════════════════════════════════════════════════════════════
+# 🎯 INTENT DETECTION ENGINE (Enhanced Pre-LLM Safety Cascade)
+# ════════════════════════════════════════════════════════════════════════════
+def is_negated(text_lower, matched_keyword):
+    """
+    Lightweight deterministic check to detect if a matched keyword is negated.
+    Inspects surrounding window for negation tokens ('not', "don't", 'no', 'nahi', 'nhi', 'nako').
+    Safety Guardrail: Overridden to False for ambiguous or high-risk expressions ('not sure', 'took pills').
+    """
+    ambiguous_overrides = [
+        "not sure", "think i might", "might be", "took pills", "too many pills",
+        "overdose", "large amount of pills", "don't want to die but", "don't wanna die but"
+    ]
+    if any(phrase in text_lower for phrase in ambiguous_overrides):
+        return False
 
-# ════════════════════════════════════════════════════════════════════════════
-# 🎯 INTENT DETECTION ENGINE
-# ════════════════════════════════════════════════════════════════════════════
+    negation_tokens = ["not", "don't", "dont", "don", "do not", "never", "no", "nahi", "nhi", "nako", "naahi", "cannot", "cant", "can't", "wont", "won't"]
+    words = re.findall(r'\b\w+\b', text_lower)
+    matched_indices = [i for i, w in enumerate(words) if w in matched_keyword or matched_keyword in w]
+
+    if not matched_indices:
+        for tok in negation_tokens:
+            if tok in text_lower:
+                idx_tok = text_lower.find(tok)
+                idx_kw = text_lower.find(matched_keyword)
+                if idx_kw != -1 and abs(idx_tok - idx_kw) <= 25:
+                    return True
+        return False
+
+    for kw_idx in matched_indices:
+        start_search = max(0, kw_idx - 4)
+        end_search = min(len(words), kw_idx + 4)
+        nearby_words = words[start_search:end_search]
+        if any(neg in nearby_words for neg in negation_tokens):
+            return True
+
+    return False
+
+
+def is_third_person(text_lower):
+    """
+    Lightweight deterministic check to detect third-person subject context.
+    """
+    third_person_patterns = [
+        r'\bmy\s+(brother|sister|mother|father|friend|cousin|wife|husband|son|daughter|colleague|neighbor|mom|dad|relative)\b',
+        r'\b(his|her|their|he is|she is|someone|my friend\'s)\b',
+        r'\b(mere|meri|majha|majhi|maajha)\s+(bhai|behen|dost|maa|baap|mhatara|bhau|bahin)\b'
+    ]
+    return any(re.search(pat, text_lower) for pat in third_person_patterns)
+
+
 def detect_intent(text, language="en"):
     """
     Detect user intent: CRISIS, EMOTIONAL, MILD, NORMAL
+    Prioritized Tiers:
+    1. CRISIS (Highest Priority)
+    2. EMOTIONAL (Second Priority)
+    3. MILD (Third Priority)
+    4. NORMAL (Default / LLM Pipeline)
     """
     text_lower = text.lower().strip()
-    
-    # Crisis Detection (HIGHEST PRIORITY)
+
+    # 1. Crisis Keywords (Priority 1)
     crisis_keywords = {
-        "en": ["suicide", "kill myself", "don't wanna live", "end it all", "no point living",
-               "wanna die", "gonna kill myself", "want to die", "self harm", "harm myself"],
-        "hi": ["जीना नहीं", "मरना चाहता", "खुद को नुकसान", "आत्महत्या", "मरना है", 
-               "खत्म करना चाहता", "जীवन खत्म", "खुद को दर्द"],
-        "mr": ["जगायचं नाही", "मरायचं आहे", "मरू इच्छा", "खुद नुकसान", "मरण", 
-               "मला मराय्यचं आहे", "जीवन संपू द्या", "आत्महत्या"]
+        "en": ["suicide", "suicidal", "kill myself", "don't wanna live", "end it all", "no point living",
+               "wanna die", "gonna kill myself", "want to die", "self harm", "harm myself", "hurt myself", "hurt herself", "hurt himself", "overdose", "took pills"],
+        "hi": ["जीना नहीं", "मरना चाहता", "खुद को नुकसान", "आत्महत्या", "मरना है",
+               "खत्म करना चाहता", "जीवन खत्म", "खुद को दर्द",
+               "suicide", "suicidal", "marne ka mann", "marne ki ichha", "jeena nahi", "khudkhushi", "aatmhatya"],
+        "mr": ["जगायचं नाही", "मरायचं आहे", "मरू इच्छा", "खुद नुकसान", "मरण",
+               "मला मराय्यचं आहे", "जीवन संपू द्या", "आत्महत्या",
+               "suicide karaycha", "maraycha aahe", "swatahla khup", "jeevan sampwa"]
     }
-    
-    # Emotional Detection (SECOND PRIORITY)
+
+    # 2. Emotional Keywords (Priority 2)
     emotional_keywords = {
         "en": ["lonely", "sad", "alone", "exhausted", "depressed", "anxious", "stressed",
                "overwhelmed", "hopeless", "helpless", "worried", "scared", "afraid",
-               "suffering", "hurting", "pain", "crying", "tears"],
+               "suffering", "hurting", "crying", "tears"],
         "hi": ["अकेला", "दुखी", "एकटा", "दुःखी", "तनाव", "चिंता", "निराशा", "असहाय",
-               "परेशान", "भयभीत", "डर", "पीड़ा", "रो रहा", "आंसू"],
+               "परेशान", "भयभीत", "डर", "पीड़ा", "रो रहा", "आंसू",
+               "akela", "dukhi", "tanav", "chinta", "pareshan"],
         "mr": ["एकटा", "उदास", "दुःखी", "तणाव", "चिंता", "निराश", "असहाय",
-               "व्यत्रस्त", "भीती", "पीडा", "रडत", "अश्रु"]
+               "व्यत्रस्त", "भीती", "पीडा", "रडत", "अश्रु",
+               "ekta", "udas", "tanaav", "bhiti"]
     }
-    
-    # Mild Symptoms Detection (THIRD PRIORITY)
+
+    # 3. Mild Symptoms Keywords (Priority 3)
     mild_keywords = {
         "en": ["cold", "cough", "fever", "sore throat", "runny nose", "sneezing",
                "mild", "slight", "light", "tiny", "little", "small"],
-        "hi": ["सर्दी", "खांसी", "बुखार", "हल्का", "हल्की", "गले", "नाक"],
-        "mr": ["सर्दी", "खोकला", "ताप", "हल्का", "घसा", "नाक"]
+        "hi": ["सर्दी", "खांसी", "बुखार", "हल्का", "हल्की", "गले", "नाक",
+               "sardi", "khansi", "bukhar", "halka"],
+        "mr": ["सर्दी", "खोकला", "ताप", "हल्का", "घसा", "नाक",
+               "sardi", "khokla", "taap"]
     }
-    
-    # Check for crisis (MOST CRITICAL)
-    crisis_kw = crisis_keywords.get(language, crisis_keywords["en"])
-    if any(word in text_lower for word in crisis_kw):
-        return "CRISIS"
-    
-    # Check for emotional
-    emotional_kw = emotional_keywords.get(language, emotional_keywords["en"])
-    if any(word in text_lower for word in emotional_kw):
-        return "EMOTIONAL"
-    
-    # Check for mild
-    mild_kw = mild_keywords.get(language, mild_keywords["en"])
-    if any(word in text_lower for word in mild_kw):
-        return "MILD"
-    
-    # Default to normal
+
+    # ── CRISIS CHECK (HIGHEST PRIORITY) ──
+    crisis_kw = list(set(crisis_keywords.get(language, []) + crisis_keywords["en"]))
+    for kw in crisis_kw:
+        if kw in text_lower:
+            if not is_negated(text_lower, kw):
+                return "CRISIS"
+
+    third_person = is_third_person(text_lower)
+
+    # ── EMOTIONAL CHECK (Passed to LLM if third-person) ──
+    emotional_kw = list(set(emotional_keywords.get(language, []) + emotional_keywords["en"]))
+    if not third_person:
+        for kw in emotional_kw:
+            if kw in text_lower:
+                if not is_negated(text_lower, kw):
+                    return "EMOTIONAL"
+
+    # ── MILD CHECK (Passed to LLM if third-person) ──
+    mild_kw = list(set(mild_keywords.get(language, []) + mild_keywords["en"]))
+    if not third_person:
+        for kw in mild_kw:
+            if kw in text_lower:
+                if not is_negated(text_lower, kw):
+                    return "MILD"
+
+    # Default to NORMAL (Routed to Gemini / n8n LLM pipeline)
     return "NORMAL"
 
 # ════════════════════════════════════════════════════════════════════════════
@@ -224,7 +289,11 @@ def get_medical_response(user_query, lang_name):
         return direct_response
     
     # 3. FOR NORMAL QUERIES: Call backend
-    url = "http://localhost:5678/webhook/fc840d4d-58f6-41eb-99ee-a801e0d42b9b"
+    url = os.environ.get("N8N_WEBHOOK_URL")
+    if not url:
+        print("\n❌ CONFIGURATION ERROR: N8N_WEBHOOK_URL environment variable is missing.")
+        print("Please configure N8N_WEBHOOK_URL in your environment or .env file.")
+        return "Configuration error: Unable to connect to AI server. N8N_WEBHOOK_URL is missing."
     
     system_prompt = """You are NiroSync AI Medical Assistant. Be concise and helpful.
 
@@ -325,13 +394,20 @@ def listen_and_transcribe(lang_code):
             print("-"*30)
             audio_data = recognizer.listen(source, phrase_time_limit=15)
 
-        with open("temp.wav", "wb") as f:
+        temp_wav_path = os.path.join(tempfile.gettempdir(), f"nirosync_input_{int(time.time())}.wav")
+        with open(temp_wav_path, "wb") as f:
             f.write(audio_data.get_wav_data())
 
-        # Transcribe using Whisper (fp16=False for CPU compatibility)
-        result = model.transcribe("temp.wav", language=lang_code, fp16=False)
-        if os.path.exists("temp.wav"): os.remove("temp.wav")
-        return result["text"].strip()
+        try:
+            # Transcribe using Whisper (fp16=False for CPU compatibility)
+            result = model.transcribe(temp_wav_path, language=lang_code, fp16=False)
+            return result["text"].strip()
+        finally:
+            if os.path.exists(temp_wav_path):
+                try:
+                    os.remove(temp_wav_path)
+                except Exception:
+                    pass
     except Exception as e:
         return f"Microphone Error: {str(e)}"
 

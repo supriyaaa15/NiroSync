@@ -1,3 +1,4 @@
+import os
 import json
 import re
 import random
@@ -9,6 +10,7 @@ from django.contrib.auth.decorators import login_required
 from django.views.decorators.csrf import csrf_exempt, ensure_csrf_cookie
 from django.views.decorators.http import require_POST
 from django.core.mail import send_mail, EmailMultiAlternatives
+from django.db import transaction, models
 from django.conf import settings
 from django.utils import timezone
 from datetime import date, datetime, timedelta
@@ -1534,3 +1536,115 @@ def send_medical_summary(request, summary_id):
 def calm_zone_view(request):
     """Render the Calm Zone page"""
     return render(request, 'calm_zone.html')
+
+
+@csrf_exempt
+def ai_escalate_api(request):
+    if request.method != "POST":
+        return JsonResponse({"success": False, "error": "Method not allowed"}, status=405)
+
+    # 1. Service Key Authentication (Requires N8N_SERVICE_KEY from environment)
+    service_key = request.headers.get("X-NiroSync-Service-Key")
+    expected_key = os.environ.get("N8N_SERVICE_KEY") or getattr(settings, "N8N_SERVICE_KEY", None)
+    if not expected_key or not service_key or service_key != expected_key:
+        return JsonResponse({"success": False, "error": "Unauthorized service key"}, status=403)
+
+    try:
+        data = json.loads(request.body)
+    except Exception:
+        return JsonResponse({"success": False, "error": "Invalid JSON body"}, status=400)
+
+    # 2. Input Validation
+    session_id = str(data.get("session_id") or "nirosync_session").strip()
+    symptoms = str(data.get("symptoms") or "").strip()
+    if not symptoms:
+        return JsonResponse({"success": False, "error": "Symptoms are required for escalation"}, status=400)
+
+    handover_summary = str(data.get("handover_summary") or symptoms).strip()
+    recommended_specialty = data.get("recommended_specialty")
+
+    allowed_specialties = [choice[0] for choice in DoctorProfile.SPECIALIZATION_CHOICES]
+    if recommended_specialty and recommended_specialty not in allowed_specialties:
+        return JsonResponse({"success": False, "error": f"Invalid specialty choice. Allowed: {allowed_specialties}"}, status=400)
+
+    # 3. Patient Identity Resolution
+    chat_session = ChatSession.objects.filter(session_id=session_id).first()
+    if chat_session:
+        profile = chat_session.patient
+    elif request.user.is_authenticated and getattr(request.user, "role", "") == "patient":
+        profile, _ = PatientProfile.objects.get_or_create(user=request.user)
+    else:
+        demo_user, _ = get_user_model().objects.get_or_create(
+            username="demo_user", defaults={"role": "patient"}
+        )
+        profile, _ = PatientProfile.objects.get_or_create(user=demo_user)
+
+    # 4. Duplicate Escalation Protection (10 minute window)
+    ten_mins_ago = timezone.now() - timedelta(minutes=10)
+    existing_appt = Appointment.objects.filter(
+        patient=profile,
+        priority="urgent",
+        created_at__gte=ten_mins_ago
+    ).first()
+
+    if existing_appt:
+        return JsonResponse({
+            "success": True,
+            "duplicate": True,
+            "appointment_id": existing_appt.id,
+            "doctor_name": f"Dr. {existing_appt.doctor.user.first_name} {existing_appt.doctor.user.last_name}",
+            "doctor_email": existing_appt.doctor.user.email,
+            "message": "Duplicate escalation prevented; existing emergency record active."
+        })
+
+    # 5. Doctor Assignment (Backend owns assignment logic)
+    doctor = None
+    if recommended_specialty:
+        doctor = DoctorProfile.objects.filter(specialization=recommended_specialty, is_available=True).first()
+    if not doctor:
+        doctor = DoctorProfile.objects.filter(specialization="general", is_available=True).first()
+    if not doctor:
+        return JsonResponse({
+            "success": False,
+            "error": "No appropriate specialist or General Physician available for emergency assignment"
+        }, status=503)
+
+    # 6. Database Record Creation (Atomic Transaction Boundary)
+    with transaction.atomic():
+        appointment = Appointment.objects.create(
+            patient=profile,
+            doctor=doctor,
+            appointment_date=date.today(),
+            appointment_time=datetime.now().time(),
+            symptoms=symptoms,
+            duration=data.get("duration", "Acute / Sudden"),
+            priority="urgent",
+            status="pending",
+            ai_recommendation=handover_summary,
+            sentiment_analysis="urgent"
+        )
+
+        patient_name = f"{profile.user.first_name} {profile.user.last_name}".strip() or profile.user.username
+        medical_summary = MedicalSummary.objects.create(
+            appointment=appointment,
+            patient_name=patient_name,
+            symptoms=symptoms,
+            duration=data.get("duration", "Acute / Sudden"),
+            ai_observations=handover_summary,
+            suggested_doctor=doctor.specialization,
+            priority_level="urgent",
+            sentiment_detected="urgent"
+        )
+
+    # 7. Single Authoritative Email Dispatcher
+    _send_consultation_email(appointment, medical_summary)
+
+    return JsonResponse({
+        "success": True,
+        "appointment_id": appointment.id,
+        "doctor_name": f"Dr. {doctor.user.first_name} {doctor.user.last_name}",
+        "doctor_specialty": doctor.specialization,
+        "doctor_email": doctor.user.email,
+        "email_sent": medical_summary.email_sent,
+        "message": "Emergency escalation processed, DB record created, and doctor notified."
+    })

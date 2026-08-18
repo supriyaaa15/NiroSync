@@ -27,6 +27,7 @@ urlpatterns = [
 
     # API endpoints
     path('api/chat/', views.chat_api, name='chat_api'),
+    path('api/ai/escalate/', views.ai_escalate_api, name='ai_escalate_api'),
     path('api/appointment/<int:appointment_id>/status/', views.update_appointment_status, name='update_appointment_status'),
     path('api/medical-summary/<int:summary_id>/send/', views.send_medical_summary, name='send_medical_summary'),
 ]

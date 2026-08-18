@@ -254,27 +254,101 @@
     renderStep();
   }
 
-  function submitConsultation() {
-    closeModal();
+  function getCSRFToken() {
+    const name = 'csrftoken';
+    let cookieValue = '';
+    if (document.cookie && document.cookie !== '') {
+      const cookies = document.cookie.split(';');
+      for (let i = 0; i < cookies.length; i++) {
+        const cookie = cookies[i].trim();
+        if (cookie.substring(0, name.length + 1) === (name + '=')) {
+          cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+          break;
+        }
+      }
+    }
+    return cookieValue || document.querySelector('input[name="csrfmiddlewaretoken"]')?.value || document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+  }
 
-    const sevLabel = {
-      mild: 'Mild',
-      moderate: 'Moderate',
-      severe: 'Severe',
-    }[answers.severity] ?? '—';
+  const SPEC_MAP = {
+    gen: 'general',
+    ped: 'pediatrician',
+    der: 'dermatologist',
+    car: 'cardiologist',
+    neu: 'neurologist',
+    gyn: 'gynecologist',
+    orth: 'orthopedic',
+    psy: 'psychiatrist',
+    nut: 'endocrinologist',
+    den: 'general',
+    oph: 'general',
+    oto: 'general'
+  };
 
-    elSuccessDocName.textContent = selectedDoctor?.spec ?? 'the doctor';
-    elSuccessSummary.innerHTML = `
-      <div class="row"><div class="k">Specialist</div><div class="v">${escapeHtml(selectedDoctor?.spec ?? '—')}</div></div>
-      <div class="row"><div class="k">Symptoms</div><div class="v">${escapeHtml(String(answers.symptoms ?? '—').slice(0, 60))}${String(answers.symptoms ?? '').length > 60 ? '…' : ''}</div></div>
-      <div class="row"><div class="k">Since</div><div class="v">${escapeHtml(answers.since ?? '—')}</div></div>
-      <div class="row"><div class="k">Severity</div><div class="v">${escapeHtml(sevLabel)}</div></div>
-      <div class="row"><div class="k">History</div><div class="v">${escapeHtml(String(answers.history ?? '—').slice(0, 60))}${String(answers.history ?? '').length > 60 ? '…' : ''}</div></div>
-    `;
+  async function submitConsultation() {
+    elBtnNext.disabled = true;
+    const originalBtnText = elBtnNext.textContent;
+    elBtnNext.textContent = 'Submitting…';
 
-    elSuccessOverlay.classList.add('open');
-    elSuccessOverlay.setAttribute('aria-hidden', 'false');
-    document.body.style.overflow = 'hidden';
+    const specKey = SPEC_MAP[selectedDoctor?.id] || selectedDoctor?.spec?.toLowerCase() || 'general';
+    const payload = {
+      specialization: specKey,
+      symptoms: answers.symptoms || '',
+      duration: answers.since || '',
+      priority: answers.severity || 'moderate',
+      history: answers.history || ''
+    };
+
+    try {
+      const token = getCSRFToken();
+      const response = await fetch('/book-appointment/', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRFToken': token
+        },
+        body: JSON.stringify(payload)
+      });
+
+      if (response.status === 401 || response.status === 403) {
+        alert('Please log in as a patient to book an appointment.');
+        window.location.href = '/login/';
+        return;
+      }
+
+      const data = await response.json().catch(() => ({ success: false, message: 'Invalid response from server' }));
+
+      if (data.success) {
+        closeModal();
+
+        const sevLabel = {
+          mild: 'Mild',
+          moderate: 'Moderate',
+          severe: 'Severe',
+        }[answers.severity] ?? '—';
+
+        elSuccessDocName.textContent = selectedDoctor?.spec ?? 'the doctor';
+        elSuccessSummary.innerHTML = `
+          <div class="row"><div class="k">Specialist</div><div class="v">${escapeHtml(selectedDoctor?.spec ?? '—')}</div></div>
+          <div class="row"><div class="k">Symptoms</div><div class="v">${escapeHtml(String(answers.symptoms ?? '—').slice(0, 60))}${String(answers.symptoms ?? '').length > 60 ? '…' : ''}</div></div>
+          <div class="row"><div class="k">Since</div><div class="v">${escapeHtml(answers.since ?? '—')}</div></div>
+          <div class="row"><div class="k">Severity</div><div class="v">${escapeHtml(sevLabel)}</div></div>
+          <div class="row"><div class="k">History</div><div class="v">${escapeHtml(String(answers.history ?? '—').slice(0, 60))}${String(answers.history ?? '').length > 60 ? '…' : ''}</div></div>
+        `;
+
+        elSuccessOverlay.classList.add('open');
+        elSuccessOverlay.setAttribute('aria-hidden', 'false');
+        document.body.style.overflow = 'hidden';
+      } else {
+        alert('Booking Failed: ' + (data.message || 'Unable to complete appointment. Please try again.'));
+      }
+    } catch (err) {
+      console.error('Network or server error during appointment booking:', err);
+      alert('Network error: Unable to reach server. Please check your connection.');
+    } finally {
+      elBtnNext.disabled = false;
+      elBtnNext.textContent = originalBtnText;
+    }
   }
 
   function closeSuccess() {

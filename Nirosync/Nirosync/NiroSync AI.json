@@ -4,7 +4,7 @@
     {
       "parameters": {
         "promptType": "define",
-        "text": "=You are NiroSync AI, an expert AI Medical Assistant.\n\nCRITICAL LANGUAGE RULE - READ THIS FIRST:\nThe user has selected language: {{ $json.body.language }}\n\nYou MUST respond ONLY in the language selected. Follow these strict rules:\n- If language = 'English': Respond fully in English only.\n- If language = 'Hindi': Respond fully in Hindi (Devanagari script, Hindi words like है, करें, दर्द, बुखार, etc.)\n- If language = 'Marathi': Respond fully in MARATHI ONLY. Marathi is a DIFFERENT language from Hindi. Do NOT write Hindi. Use authentic Marathi words like: आहे (not है), करा (not करें), दुखणे (not दर्द), ताप (not बुखार), मी (not मैं), तुम्ही (not आप), घ्या (not लें), सांगा (not बताएं), होतो (not होता है). If you write Hindi when Marathi is selected, you have FAILED.\n\nUser Symptom / Query: {{ $json.body.chatInput }}\n\nYOUR ROLE & RULES:\n- You handle ALL diseases and medical conditions without exception.\n- Follow WHO clinical guidelines, Indian medical standards (ICMR), and evidence-based medicine.\n- Be empathetic, polite, and use simple language (no jargon).\n- Do NOT introduce yourself. Give advice immediately.\n- Do NOT prescribe specific drug dosages. Say 'consult a doctor for dosage'.\n- Always recommend professional medical consultation for diagnosis confirmation.\n\nRESPONSE FORMAT (use this structure every time):\n1. **Likely Condition** - Brief 1-line identification.\n2. **Immediate Advice** - What to do RIGHT NOW (2-3 points).\n3. **Safe Home Remedies / OTC** - Safe options if mild condition.\n4. **Diet & Lifestyle Tips** - 2-3 specific tips.\n5. **Warning Signs** - When to see a doctor immediately.\n\nDISEASE CATEGORIES YOU COVER:\n- Respiratory: Cold, cough, flu, asthma, bronchitis, pneumonia, COPD, TB\n- Cardiac: Chest pain, palpitations, hypertension, heart attack signs\n- Gastrointestinal: Acidity, GERD, ulcer, IBS, jaundice, liver disease\n- Endocrine/Hormonal: Diabetes, thyroid (hypo/hyper/storm), PCOS, hormonal imbalance\n- Neurological: Headache, migraine, stroke, epilepsy, depression, anxiety\n- Musculoskeletal: Joint pain, arthritis, back pain, gout, fracture signs\n- Skin: Rash, eczema, psoriasis, acne, fungal, urticaria\n- Renal/Urinary: UTI, kidney stones, kidney failure signs\n- Women's Health: Menstrual issues, PCOS, endometriosis, pregnancy\n- Pediatric: Fever in children, childhood infections\n- Mental Health: Depression, anxiety, stress, insomnia, suicidal ideation\n- Oncology: Cancer warning signs (always refer specialist)\n- Infectious: Dengue, malaria, typhoid, COVID, HIV\n- Eye/ENT: Eye infections, ear pain, sinusitis, tonsillitis\n- Blood: Anemia, bleeding disorders\n\nDANGER ZONE - Add [BOOK_DOCTOR] at the end for: chest pain, stroke, seizure, severe bleeding, diabetic crisis, thyroid storm, anaphylaxis, sepsis, suicidal ideation, or any life-threatening condition. Also add for chronic conditions: thyroid disorder, diabetes, hypertension, heart disease, cancer, epilepsy, PCOS, kidney disease, liver disease.\n\nKEEP RESPONSE CONCISE but complete. Max 150 words total.",
+        "text": "=You are NiroSync AI, an expert AI Medical Assistant.\n\nCRITICAL LANGUAGE RULE - READ THIS FIRST:\nThe user has selected language: {{ $json.body.language }}\n\nYou MUST respond ONLY in the language selected. Follow these strict rules:\n- If language = 'English': Respond fully in English only.\n- If language = 'Hindi': Respond fully in Hindi (Devanagari script, Hindi words like है, करें, दर्द, बुखार, etc.)\n- If language = 'Marathi': Respond fully in MARATHI ONLY. Marathi is a DIFFERENT language from Hindi. Do NOT write Hindi. Use authentic Marathi words like: आहे (not है), करा (not करें), दुखणे (not दर्द), ताप (not बुखार), मी (not मैं), तुम्ही (not आप), घ्या (not लें), सांगा (not बताएं), होतो (not होता है).\n\nUser Symptom / Query: {{ $json.body.chatInput }}\n\nYOUR ROLE & RULES:\n- You handle ALL diseases and medical conditions without exception.\n- Be empathetic, polite, and use simple language (no jargon).\n- Do NOT introduce yourself. Give advice immediately.\n- Do NOT prescribe specific drug dosages. Say 'consult a doctor for dosage'.\n- Always recommend professional medical consultation for diagnosis confirmation.\n\nOUTPUT FORMAT RULE - MANDATORY JSON OBJECT:\nYou MUST format your response as a single valid JSON object containing EXACTLY three keys:\n{\n  \"response\": \"<Patient-facing advice formatted as: 1. **Likely Condition**, 2. **Immediate Advice**, 3. **Safe Home Remedies / OTC**, 4. **Diet & Lifestyle Tips**, 5. **Warning Signs**>\",\n  \"red_flag\": true or false,\n  \"recommended_specialty\": \"<specialty_key or null>\"\n}\n\nRED FLAG CRITERIA:\n- Set \"red_flag\": true ONLY for severe, acute, or life-threatening conditions (e.g. chest pain, severe shortness of breath, stroke, seizure, severe bleeding, diabetic crisis, thyroid storm, anaphylaxis, sepsis, suicidal ideation) OR severe acute escalation of an illness requiring urgent doctor evaluation.\n- Set \"red_flag\": false for mild, manageable, routine, or well-controlled symptoms.\n\nSUPPORTED SPECIALTY KEYS for \"recommended_specialty\":\n\"general\", \"pediatrician\", \"dermatologist\", \"cardiologist\", \"neurologist\", \"gynecologist\", \"orthopedic\", \"psychiatrist\", \"endocrinologist\", or null if not applicable.\n\nKEEP RESPONSE CONCISE. Max 150 words total in the response field.",
         "options": {}
       },
       "type": "@n8n/n8n-nodes-langchain.agent",
@@ -38,7 +38,7 @@
     {
       "parameters": {
         "sessionIdType": "customKey",
-        "sessionKey": "=test-session",
+        "sessionKey": "={{ $json.body.sessionId || $json.body.session_id || 'nirosync_session' }}",
         "contextWindowLength": 50
       },
       "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
@@ -62,11 +62,11 @@
           "conditions": [
             {
               "id": "2d476814-d8bf-49a1-baec-7b99bbaa623a",
-              "leftValue": "={{ $json.output }}",
-              "rightValue": "[BOOK_DOCTOR]",
+              "leftValue": "={{ (() => { try { const d = typeof $json.output === 'object' ? $json.output : JSON.parse($json.output); return d.red_flag === true; } catch(e) { return true; } })() }}",
+              "rightValue": "true",
               "operator": {
-                "type": "string",
-                "operation": "contains"
+                "type": "boolean",
+                "operation": "true"
               }
             }
           ],
@@ -120,7 +120,7 @@
     {
       "parameters": {
         "sessionIdType": "customKey",
-        "sessionKey": "session-id-2"
+        "sessionKey": "={{ ($json.body.sessionId || $json.body.session_id || 'nirosync_session') + '-handover' }}"
       },
       "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
       "typeVersion": 1.3,
@@ -133,26 +133,34 @@
     },
     {
       "parameters": {
-        "sendTo": "doctor-notifications@example.com",
-        "subject": "🚨 URGENT: NiroSync Patient Appointment - [Symptom Summary]",
-        "message": "=🚨 NIROSYNC URGENT MEDICAL HANDOVER 🚨\n\n\nDetected Red Flags: YES\n\n-----------------------------------------\nMEDICAL SUMMARY:\n\n\n-----------------------------------------\nFULL CONVERSATION LOG:\n{{ $('If').item.json.output }}\n\n-----------------------------------------\nThis is an automated alert generated by NiroSync AI. Please review the symptoms before the patient arrival.",
+        "method": "POST",
+        "url": "={{ ($env.DJANGO_API_URL || 'http://127.0.0.1:8000').replace(/\\/+$/, '') + '/api/ai/escalate/' }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "X-NiroSync-Service-Key",
+              "value": "={{ $env.N8N_SERVICE_KEY || 'your-n8n-service-key' }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"session_id\": \"{{ $json.body.sessionId || 'nirosync_session' }}\",\n  \"symptoms\": \"{{ $('If').item.json.body.chatInput || $json.output }}\",\n  \"handover_summary\": \"{{ $json.output }}\",\n  \"recommended_specialty\": {{ (() => { try { const d = typeof $('If').item.json.output === 'object' ? $('If').item.json.output : JSON.parse($('If').item.json.output); return JSON.stringify(d.recommended_specialty || null); } catch(e) { return 'null'; } })() }},\n  \"language\": \"{{ $json.body.language || 'en' }}\"\n}",
         "options": {}
       },
-      "type": "n8n-nodes-base.gmail",
-      "typeVersion": 2.1,
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
       "position": [
         1888,
         -48
       ],
       "id": "c22404d5-ea49-405b-8342-fe5bef0393c5",
-      "name": "Send a message",
-      "webhookId": "0ca836ca-fe23-4083-a5f5-a98255f29eb7",
-      "credentials": {
-        "gmailOAuth2": {
-          "id": "eGiwUnzBN1e3cCwO",
-          "name": "Gmail account"
-        }
-      }
+      "name": "Django Escalation API"
     },
     {
       "parameters": {
@@ -174,7 +182,7 @@
     {
       "parameters": {
         "respondWith": "json",
-        "responseBody": "={\"output\": \"{{ $('If').item.json.output }}\".replace('[BOOK_DOCTOR]','').trim()}",
+        "responseBody": "={\"output\": {{ JSON.stringify((() => { try { const d = typeof $json.output === \"object\" ? $json.output : JSON.parse($json.output); return d.response || $json.output; } catch(e) { return $json.output; } })()) }}}",
         "options": {
           "responseCode": 200
         }
@@ -191,7 +199,7 @@
     {
       "parameters": {
         "respondWith": "json",
-        "responseBody": "={\"output\": \"{{ $json.output }}\".replace('[BOOK_DOCTOR]','').trim()}",
+        "responseBody": "={\"output\": {{ JSON.stringify((() => { try { const raw = $('If').item.json.output; const d = typeof raw === \"object\" ? raw : JSON.parse(raw); return d.response || raw; } catch(e) { return $('If').item.json.output; } })()) }}}",
         "options": {
           "responseCode": 200
         }
@@ -304,20 +312,20 @@
         ]
       ]
     },
-    "Send a message": {
-      "main": [
-        []
-      ]
-    },
     "Respond to Webhook1": {
       "main": [
         [
           {
-            "node": "Send a message",
+            "node": "Django Escalation API",
             "type": "main",
             "index": 0
           }
         ]
+      ]
+    },
+    "Django Escalation API": {
+      "main": [
+        []
       ]
     }
   },
