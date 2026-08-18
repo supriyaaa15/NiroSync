@@ -1,0 +1,87 @@
+{% extends "layout/doctor_base.html" %}
+{% block doctor_content %}
+<style>
+  .summary-card { background: #fff; border: 1px solid #E2E8F0; border-radius: 20px; padding: 28px; box-shadow: 0 10px 30px rgba(15,23,42,.08); }
+  .summary-header { display: flex; flex-wrap: wrap; gap: 18px; align-items: center; justify-content: space-between; margin-bottom: 28px; }
+  .summary-title { font-size: 28px; font-weight: 700; color: #0F172A; margin: 0; }
+  .summary-subtitle { color: #475569; font-size: 14px; margin: 6px 0 0; }
+  .summary-section { margin-top: 22px; }
+  .summary-section h3 { font-size: 16px; margin-bottom: 12px; color: #111827; }
+  .summary-field { display: grid; grid-template-columns: 220px 1fr; gap: 10px; margin-bottom: 10px; font-size: 14px; color: #334155; }
+  .summary-field strong { color: #0F172A; }
+  .summary-box { background: #F8FAFC; border-radius: 14px; padding: 16px; color: #334155; line-height: 1.7; }
+  .summary-footer { margin-top: 26px; font-size: 13px; color: #64748B; }
+  .back-link { display:inline-flex; align-items:center; gap:8px; padding:10px 16px; background:#E0F2FE; color:#1D4ED8; border-radius:12px; text-decoration:none; font-weight:600; }
+  @media(max-width:800px) { .summary-field { grid-template-columns: 1fr; } }
+</style>
+
+<div class="dr-breadcrumb">
+    <a href="{% url 'doctor_dashboard' %}" style="color:#2563EB;text-decoration:none;">Overview</a>
+    <span class="dr-breadcrumb-sep">›</span>
+    <span>Full Patient Report</span>
+</div>
+
+<div class="summary-card">
+  <div class="summary-header">
+    <div>
+      <h1 class="summary-title">Nirosync AI – Patient Report</h1>
+      <p class="summary-subtitle">Patient report generated from the AI consultation and appointment details.</p>
+    </div>
+    <a href="{% url 'doctor_dashboard' %}" class="back-link">← Back to Dashboard</a>
+  </div>
+
+  <div class="summary-section">
+    <h3>👤 Patient Details</h3>
+    <div class="summary-field"><strong>Name:</strong> {{ summary.patient_name }}</div>
+    <div class="summary-field"><strong>Age:</strong> {% if summary.appointment.patient.date_of_birth %}{{ summary.appointment.patient.date_of_birth|date:"Y" }}{% else %}—{% endif %}</div>
+    <div class="summary-field"><strong>Gender:</strong> {{ summary.appointment.patient.get_gender_display|default:'Unknown' }}</div>
+    <div class="summary-field"><strong>Contact:</strong> {{ summary.appointment.patient.phone|default:summary.appointment.patient.user.email|default:'Not provided' }}</div>
+    <div class="summary-field"><strong>Email:</strong> {{ summary.appointment.patient.user.email|default:'Not provided' }}</div>
+  </div>
+
+  <div class="summary-section">
+    <h3>🕒 Consultation Details</h3>
+    <div class="summary-field"><strong>Date:</strong> {{ summary.appointment.appointment_date }}</div>
+    <div class="summary-field"><strong>Time:</strong> {{ summary.appointment.appointment_time|time:'H:i' }}</div>
+    <div class="summary-field"><strong>Consultation Mode:</strong> Voice / Chat</div>
+  </div>
+
+  <div class="summary-section">
+    <h3>💬 Reported Symptoms</h3>
+    <div class="summary-box">{{ summary.symptoms }}</div>
+  </div>
+
+  <div class="summary-section">
+    <h3>📊 Symptom Duration</h3>
+    <div class="summary-field"><strong>Duration:</strong> {{ summary.duration }}</div>
+    <div class="summary-field"><strong>Priority:</strong> {{ summary.priority_level|title }}</div>
+    <div class="summary-field"><strong>Sentiment:</strong> {{ summary.sentiment_detected|default:'Normal'|title }}</div>
+  </div>
+
+  <div class="summary-section">
+    <h3>🧠 AI Analysis</h3>
+    <div class="summary-box">Detected Condition: {{ summary.suggested_doctor }}<br><br>AI Observations: {{ summary.ai_observations }}</div>
+  </div>
+
+  <div class="summary-section">
+    <h3>🩺 Recommended Specialist</h3>
+    <div class="summary-field"><strong>Doctor Type:</strong> {{ summary.suggested_doctor }}</div>
+  </div>
+
+  <div class="summary-section">
+    <h3>📅 Appointment Details</h3>
+    <div class="summary-field"><strong>Doctor Name:</strong> {{ doctor_name }}</div>
+    <div class="summary-field"><strong>Appointment Date:</strong> {{ summary.appointment.appointment_date }}</div>
+    <div class="summary-field"><strong>Time Slot:</strong> {{ summary.appointment.appointment_time|time:'H:i' }}</div>
+  </div>
+
+  <div class="summary-section summary-footer">
+    <div>Report Generated Automatically</div>
+    <div>Email Sent: {{ summary.email_sent|yesno:"Yes,No" }}</div>
+    {% if summary.email_sent_at %}
+    <div>Sent at: {{ summary.email_sent_at|date:'M d, Y H:i' }}</div>
+    {% endif %}
+  </div>
+</div>
+
+{% endblock %}

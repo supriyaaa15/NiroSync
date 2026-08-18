@@ -1,0 +1,335 @@
+{
+  "name": "NiroSync AI",
+  "nodes": [
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are NiroSync AI, an expert AI Medical Assistant.\n\nCRITICAL LANGUAGE RULE - READ THIS FIRST:\nThe user has selected language: {{ $json.body.language }}\n\nYou MUST respond ONLY in the language selected. Follow these strict rules:\n- If language = 'English': Respond fully in English only.\n- If language = 'Hindi': Respond fully in Hindi (Devanagari script, Hindi words like है, करें, दर्द, बुखार, etc.)\n- If language = 'Marathi': Respond fully in MARATHI ONLY. Marathi is a DIFFERENT language from Hindi. Do NOT write Hindi. Use authentic Marathi words like: आहे (not है), करा (not करें), दुखणे (not दर्द), ताप (not बुखार), मी (not मैं), तुम्ही (not आप), घ्या (not लें), सांगा (not बताएं), होतो (not होता है). If you write Hindi when Marathi is selected, you have FAILED.\n\nUser Symptom / Query: {{ $json.body.chatInput }}\n\nYOUR ROLE & RULES:\n- You handle ALL diseases and medical conditions without exception.\n- Follow WHO clinical guidelines, Indian medical standards (ICMR), and evidence-based medicine.\n- Be empathetic, polite, and use simple language (no jargon).\n- Do NOT introduce yourself. Give advice immediately.\n- Do NOT prescribe specific drug dosages. Say 'consult a doctor for dosage'.\n- Always recommend professional medical consultation for diagnosis confirmation.\n\nRESPONSE FORMAT (use this structure every time):\n1. **Likely Condition** - Brief 1-line identification.\n2. **Immediate Advice** - What to do RIGHT NOW (2-3 points).\n3. **Safe Home Remedies / OTC** - Safe options if mild condition.\n4. **Diet & Lifestyle Tips** - 2-3 specific tips.\n5. **Warning Signs** - When to see a doctor immediately.\n\nDISEASE CATEGORIES YOU COVER:\n- Respiratory: Cold, cough, flu, asthma, bronchitis, pneumonia, COPD, TB\n- Cardiac: Chest pain, palpitations, hypertension, heart attack signs\n- Gastrointestinal: Acidity, GERD, ulcer, IBS, jaundice, liver disease\n- Endocrine/Hormonal: Diabetes, thyroid (hypo/hyper/storm), PCOS, hormonal imbalance\n- Neurological: Headache, migraine, stroke, epilepsy, depression, anxiety\n- Musculoskeletal: Joint pain, arthritis, back pain, gout, fracture signs\n- Skin: Rash, eczema, psoriasis, acne, fungal, urticaria\n- Renal/Urinary: UTI, kidney stones, kidney failure signs\n- Women's Health: Menstrual issues, PCOS, endometriosis, pregnancy\n- Pediatric: Fever in children, childhood infections\n- Mental Health: Depression, anxiety, stress, insomnia, suicidal ideation\n- Oncology: Cancer warning signs (always refer specialist)\n- Infectious: Dengue, malaria, typhoid, COVID, HIV\n- Eye/ENT: Eye infections, ear pain, sinusitis, tonsillitis\n- Blood: Anemia, bleeding disorders\n\nDANGER ZONE - Add [BOOK_DOCTOR] at the end for: chest pain, stroke, seizure, severe bleeding, diabetic crisis, thyroid storm, anaphylaxis, sepsis, suicidal ideation, or any life-threatening condition. Also add for chronic conditions: thyroid disorder, diabetes, hypertension, heart disease, cancer, epilepsy, PCOS, kidney disease, liver disease.\n\nKEEP RESPONSE CONCISE but complete. Max 150 words total.",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3,
+      "position": [
+        848,
+        0
+      ],
+      "id": "a238460b-1dd7-4451-b30d-41b27a5593ee",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        752,
+        192
+      ],
+      "id": "ab5ceac9-41eb-41c3-81ad-55d0b8523771",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "PxrIaMCQ7BOGu4RC",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "=test-session",
+        "contextWindowLength": 50
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        912,
+        192
+      ],
+      "id": "a01ef76d-9284-4a49-adbb-45e40cd2143e",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "2d476814-d8bf-49a1-baec-7b99bbaa623a",
+              "leftValue": "={{ $json.output }}",
+              "rightValue": "[BOOK_DOCTOR]",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1152,
+        0
+      ],
+      "id": "73b7c6a8-e4a3-4e9f-915d-da7168ba23a9",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "\"Summarize the following chat history into a concise medical handover for a doctor. Include the primary symptom, duration (if mentioned), and any red flags detected. Format it as a professional report. even if there no history available just send that one particular message. do not exceed 4 senteces\"",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3,
+      "position": [
+        1408,
+        -48
+      ],
+      "id": "7ad8e6c8-ef95-4b21-8d9e-0b24f75434d3",
+      "name": "AI Agent1"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        1504,
+        192
+      ],
+      "id": "eec8d467-7920-442c-abda-e4e7d0abad7d",
+      "name": "Google Gemini Chat Model1",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "PxrIaMCQ7BOGu4RC",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "session-id-2"
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        1632,
+        192
+      ],
+      "id": "726b9583-339a-451a-a1c3-7c24a1e8f1a7",
+      "name": "Simple Memory1"
+    },
+    {
+      "parameters": {
+        "sendTo": "doctor-notifications@example.com",
+        "subject": "🚨 URGENT: NiroSync Patient Appointment - [Symptom Summary]",
+        "message": "=🚨 NIROSYNC URGENT MEDICAL HANDOVER 🚨\n\n\nDetected Red Flags: YES\n\n-----------------------------------------\nMEDICAL SUMMARY:\n\n\n-----------------------------------------\nFULL CONVERSATION LOG:\n{{ $('If').item.json.output }}\n\n-----------------------------------------\nThis is an automated alert generated by NiroSync AI. Please review the symptoms before the patient arrival.",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1888,
+        -48
+      ],
+      "id": "c22404d5-ea49-405b-8342-fe5bef0393c5",
+      "name": "Send a message",
+      "webhookId": "0ca836ca-fe23-4083-a5f5-a98255f29eb7",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "eGiwUnzBN1e3cCwO",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "fc840d4d-58f6-41eb-99ee-a801e0d42b9b",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        608,
+        0
+      ],
+      "id": "57e474dc-1e83-4e18-a08a-ad5b00d0d897",
+      "name": "Webhook",
+      "webhookId": "fc840d4d-58f6-41eb-99ee-a801e0d42b9b"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\"output\": \"{{ $('If').item.json.output }}\".replace('[BOOK_DOCTOR]','').trim()}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        1296,
+        192
+      ],
+      "id": "814e2a09-23f1-4b1c-8e76-6bd24d462161",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\"output\": \"{{ $json.output }}\".replace('[BOOK_DOCTOR]','').trim()}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        1728,
+        -48
+      ],
+      "id": "de1635a4-79d5-48f6-857f-6df02aff5ae0",
+      "name": "Respond to Webhook1",
+      "alwaysOutputData": true
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory1": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent1": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message": {
+      "main": [
+        []
+      ]
+    },
+    "Respond to Webhook1": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "a524a81b-9266-4be7-ac2c-e6d6814d7b3e",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "30a09f913bc2e75c2faeda1b725b58d3945e688b0435660a1180c1e396c19d60"
+  },
+  "id": "2WgeMB8Wgeb6SnH2",
+  "tags": []
+}

@@ -1,0 +1,88 @@
+{% extends "layout/doctor_base.html" %}
+{% block doctor_content %}
+<style>
+    .dr-report-card {
+        background: #fff; border: 1px solid #E2E8F0; border-radius: 14px;
+        padding: 20px 22px; display: flex; align-items: flex-start; justify-content: space-between;
+        gap: 16px; box-shadow: 0 3px 10px rgba(15,23,42,.03); transition: all .2s; margin-bottom: 12px; flex-wrap: wrap;
+    }
+    .dr-report-card:hover { transform: translateY(-1px); box-shadow: 0 8px 22px rgba(15,23,42,.07); border-color: #CBD5E1; }
+    .dr-report-card::before { content:''; display:inline-block; width:4px; align-self:stretch; border-radius:4px; background:#3B82F6; flex-shrink:0; }
+    .dr-report-body { flex: 1; min-width: 0; }
+    .dr-report-patient { font-size: 15px; font-weight: 700; color: #0F172A; margin-bottom: 4px; }
+    .dr-report-date    { font-size: 12px; color: #94A3B8; margin-bottom: 8px; }
+    .dr-report-diag    { font-size: 13px; color: #475569; line-height: 1.6; background: #F8FAFC; border-radius: 8px; padding: 10px 12px; border: 1px solid #F1F5F9; }
+    .dr-report-actions { display: flex; flex-direction: column; gap: 6px; flex-shrink: 0; }
+</style>
+
+<div class="dr-breadcrumb">
+    <a href="{% url 'doctor_dashboard' %}">Overview</a>
+    <span class="dr-breadcrumb-sep">›</span>
+    <span>Reports</span>
+</div>
+
+<div class="dr-page-title">📋 Reports</div>
+<p class="dr-page-subtitle">Diagnosis reports generated for your patients.</p>
+
+<div class="dr-stats" style="grid-template-columns:repeat(3,1fr);margin-bottom:24px;">
+    <div class="dr-stat"><div class="dr-stat-icon purple">📋</div><div><div class="dr-stat-lbl">Total Reports</div><div class="dr-stat-value" id="r-total">–</div></div></div>
+    <div class="dr-stat"><div class="dr-stat-icon blue">📅</div><div><div class="dr-stat-lbl">This Month</div><div class="dr-stat-value" id="r-month">–</div></div></div>
+    <div class="dr-stat"><div class="dr-stat-icon green">⬇️</div><div><div class="dr-stat-lbl">Downloaded</div><div class="dr-stat-value" id="r-downloads">–</div></div></div>
+</div>
+
+<div class="dr-filter-row">
+    <div class="dr-search">
+        <span class="dr-search-icon">🔍</span>
+        <input id="search-reports" type="text" placeholder="Search by patient name or diagnosis…" oninput="filterReports()">
+    </div>
+</div>
+
+<div id="reports-list"></div>
+
+<script>
+const REPORTS = [
+    { id:'r1', patient:'Rohan Mehta',  date:'Apr 8, 2026',  diag:'Acute Bronchitis — prescribed Amoxicillin 500mg three times daily for 7 days. Follow-up in 2 weeks.', downloads: 2 },
+    { id:'r2', patient:'Sia Verma',     date:'Apr 8, 2026',  diag:'Seasonal Allergy (Rhinitis) — prescribed Cetirizine 10mg once daily. Advised to avoid outdoor exposure during peak pollen season.', downloads: 0 },
+    { id:'r3', patient:'Karan Singh',  date:'Mar 28, 2026', diag:'Hypertension Stage 1 — Amlodipine dosage adjusted to 10mg. Low sodium diet recommended. Reassess in 30 days.', downloads: 1 },
+    { id:'r4', patient:'Priya Sharma', date:'Apr 5, 2026',  diag:'Type 2 Diabetes — HbA1c 7.8%, Metformin 850mg continued. Dietary counselling recommended. Monthly glucose monitoring advised.', downloads: 0 },
+];
+
+let downloadCounts = JSON.parse(localStorage.getItem('drDownloads') || '{}');
+
+function filterReports() {
+    const q = document.getElementById('search-reports').value.toLowerCase();
+    const data = REPORTS.filter(r => r.patient.toLowerCase().includes(q) || r.diag.toLowerCase().includes(q));
+    const el = document.getElementById('reports-list');
+    if (!data.length) { el.innerHTML = `<div class="dr-empty"><span class="dr-empty-icon">📭</span>No reports match your search.</div>`; return; }
+    el.innerHTML = data.map(r => `
+        <div class="dr-report-card">
+            <div class="dr-report-body">
+                <div class="dr-report-patient">👤 ${r.patient}</div>
+                <div class="dr-report-date">📅 ${r.date}</div>
+                <div class="dr-report-diag">${r.diag}</div>
+            </div>
+            <div class="dr-report-actions">
+                <button class="dr-btn ghost" style="font-size:12px;" onclick="viewReport('${r.id}','${r.patient}')">👁 View</button>
+                <button class="dr-btn success" style="font-size:12px;" onclick="downloadReport('${r.id}','${r.patient}')">⬇ Save</button>
+            </div>
+        </div>`).join('');
+}
+
+function viewReport(id, name) { drToast(`Opening full report for ${name}…`, 'blue'); }
+function downloadReport(id, name) {
+    downloadCounts[id] = (downloadCounts[id] || 0) + 1;
+    localStorage.setItem('drDownloads', JSON.stringify(downloadCounts));
+    refreshStats();
+    drToast(`Report for ${name} downloaded.`, 'green');
+}
+
+function refreshStats() {
+    document.getElementById('r-total').textContent  = REPORTS.length;
+    document.getElementById('r-month').textContent  = REPORTS.length;
+    const totalDl = Object.values(downloadCounts).reduce((a,b)=>a+b,0);
+    document.getElementById('r-downloads').textContent = totalDl;
+}
+
+document.addEventListener('DOMContentLoaded', () => { filterReports(); refreshStats(); });
+</script>
+{% endblock %}

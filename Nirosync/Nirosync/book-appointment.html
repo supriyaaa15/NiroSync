@@ -1,0 +1,1459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Book Appointment | Patient Dashboard</title>
+  <meta name="description" content="Book a consultation by selecting a specialist doctor and completing a quick step-by-step intake." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="book-appointment.css" />
+</head>
+<body>
+  <header class="site-header" id="siteHeader">
+    <div class="header-inner">
+      <div class="brand" aria-label="Patient Dashboard">
+        <div class="brand-mark" aria-hidden="true">+</div>
+        <div class="brand-text">
+          <div class="brand-title">Patient Dashboard</div>
+          <div class="brand-sub">Book Appointment</div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <div class="patient-pill" aria-label="Signed in patient">
+          <div class="patient-avatar" aria-hidden="true">P</div>
+          <div class="patient-name">Patient</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="page">
+    <section class="hero">
+      <div class="hero-inner">
+        <div class="hero-chip">Professional healthcare consultations</div>
+        <h1 class="hero-title">Choose a specialist and start your consultation</h1>
+        <p class="hero-sub">
+          Select a doctor, answer a few quick questions, and we’ll collect your responses neatly.
+        </p>
+      </div>
+    </section>
+
+    <section class="content">
+      <div class="section-head">
+        <h2 class="section-title">Available doctors</h2>
+        <div class="section-count" id="docCount">0 doctors</div>
+      </div>
+
+      <div class="doctor-grid" id="doctorGrid" aria-live="polite"></div>
+    </section>
+  </main>
+
+  <!-- Consultation Modal -->
+  <div class="modal-overlay" id="modalOverlay" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="modal" role="document" aria-label="Consultation form">
+      <div class="modal-head">
+        <div class="modal-doc">
+          <img class="modal-doc-img" id="modalDocImg" alt="" />
+          <div>
+            <div class="modal-doc-title" id="modalDocSpec">Doctor</div>
+            <div class="modal-doc-sub">Step-by-step intake</div>
+          </div>
+        </div>
+        <button class="icon-btn" id="modalCloseBtn" aria-label="Close">✕</button>
+      </div>
+
+      <div class="modal-progress">
+        <div class="progress-track">
+          <div class="progress-fill" id="progressFill" style="width:25%"></div>
+        </div>
+        <div class="progress-label" id="progressLabel">Step 1 of 4</div>
+      </div>
+
+      <div class="modal-body" id="modalBody"></div>
+
+      <div class="modal-nav">
+        <button class="btn secondary" id="btnBack">Back</button>
+        <button class="btn primary" id="btnNext" disabled>Continue</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Success -->
+  <div class="success-overlay" id="successOverlay" aria-hidden="true">
+    <div class="success" role="dialog" aria-label="Consultation saved">
+      <div class="success-badge" aria-hidden="true">✓</div>
+      <h2 class="success-title">Consultation saved</h2>
+      <p class="success-sub">
+        Your responses were recorded for <strong id="successDocName">the doctor</strong>.
+      </p>
+      <div class="success-summary" id="successSummary"></div>
+      <div class="success-actions">
+        <button class="btn secondary" id="btnBookAnother">Book another</button>
+        <button class="btn primary" id="btnCloseSuccess">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-left">NiroSync • Patient Dashboard</div>
+      <div class="footer-right">All consultations are private and secure.</div>
+    </div>
+  </footer>
+
+  <script src="book-appointment.js" defer></script>
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Book Appointment | Patient Dashboard</title>
+  <meta name="description" content="Book a consultation by selecting a specialist doctor and completing a quick step-by-step intake." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="book-appointment.css" />
+</head>
+<body>
+  <header class="site-header" id="siteHeader">
+    <div class="header-inner">
+      <div class="brand" aria-label="Patient Dashboard">
+        <div class="brand-mark" aria-hidden="true">+</div>
+        <div class="brand-text">
+          <div class="brand-title">Patient Dashboard</div>
+          <div class="brand-sub">Book Appointment</div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <div class="patient-pill" aria-label="Signed in patient">
+          <div class="patient-avatar" aria-hidden="true">P</div>
+          <div class="patient-name">Patient</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="page">
+    <section class="hero">
+      <div class="hero-inner">
+        <div class="hero-chip">Professional healthcare consultations</div>
+        <h1 class="hero-title">Choose a specialist and start your consultation</h1>
+        <p class="hero-sub">
+          Select a doctor, answer a few quick questions, and we’ll collect your responses neatly.
+        </p>
+      </div>
+    </section>
+
+    <section class="content">
+      <div class="section-head">
+        <h2 class="section-title">Available doctors</h2>
+        <div class="section-count" id="docCount">0 doctors</div>
+      </div>
+
+      <div class="doctor-grid" id="doctorGrid" aria-live="polite"></div>
+    </section>
+  </main>
+
+  <!-- Consultation Modal -->
+  <div class="modal-overlay" id="modalOverlay" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="modal" role="document" aria-label="Consultation form">
+      <div class="modal-head">
+        <div class="modal-doc">
+          <img class="modal-doc-img" id="modalDocImg" alt="" />
+          <div>
+            <div class="modal-doc-title" id="modalDocSpec">Doctor</div>
+            <div class="modal-doc-sub">Step-by-step intake</div>
+          </div>
+        </div>
+        <button class="icon-btn" id="modalCloseBtn" aria-label="Close">✕</button>
+      </div>
+
+      <div class="modal-progress">
+        <div class="progress-track">
+          <div class="progress-fill" id="progressFill" style="width:25%"></div>
+        </div>
+        <div class="progress-label" id="progressLabel">Step 1 of 4</div>
+      </div>
+
+      <div class="modal-body" id="modalBody"></div>
+
+      <div class="modal-nav">
+        <button class="btn secondary" id="btnBack">Back</button>
+        <button class="btn primary" id="btnNext" disabled>Continue</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Success -->
+  <div class="success-overlay" id="successOverlay" aria-hidden="true">
+    <div class="success" role="dialog" aria-label="Consultation saved">
+      <div class="success-badge" aria-hidden="true">✓</div>
+      <h2 class="success-title">Consultation saved</h2>
+      <p class="success-sub">
+        Your responses were recorded for <strong id="successDocName">the doctor</strong>.
+      </p>
+      <div class="success-summary" id="successSummary"></div>
+      <div class="success-actions">
+        <button class="btn secondary" id="btnBookAnother">Book another</button>
+        <button class="btn primary" id="btnCloseSuccess">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-left">NiroSync • Patient Dashboard</div>
+      <div class="footer-right">All consultations are private and secure.</div>
+    </div>
+  </footer>
+
+  <script src="book-appointment.js" defer></script>
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Book Appointment – NiroSync Patient Dashboard</title>
+  <meta name="description" content="Book a consultation with specialized doctors on NiroSync. Select a specialist and get AI-assisted consultation." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* ── Reset & Base ─────────────────────────────────────── */
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --primary:      #2563EB;
+      --primary-dark: #1D4ED8;
+      --primary-light:#EFF6FF;
+      --accent:       #10B981;
+      --accent-light: #ECFDF5;
+      --text-dark:    #0F172A;
+      --text-mid:     #334155;
+      --text-soft:    #64748B;
+      --text-muted:   #94A3B8;
+      --border:       #E2E8F0;
+      --bg:           #F8FAFC;
+      --white:        #FFFFFF;
+      --shadow-sm:    0 1px 3px rgba(15,23,42,.06), 0 1px 2px rgba(15,23,42,.04);
+      --shadow-md:    0 4px 16px rgba(15,23,42,.08);
+      --shadow-lg:    0 12px 40px rgba(15,23,42,.12);
+      --radius:       16px;
+      --radius-sm:    10px;
+    }
+
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text-dark);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ── Header ───────────────────────────────────────────── */
+    .site-header {
+      background: var(--white);
+      border-bottom: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      position: sticky;
+      top: 0;
+      z-index: 200;
+    }
+    .header-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 32px;
+      height: 68px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+    }
+    .brand-logo {
+      width: 42px; height: 42px;
+      border-radius: 12px;
+      object-fit: cover;
+      border: 2px solid var(--border);
+    }
+    .brand-text { display: flex; flex-direction: column; }
+    .brand-name { font-size: 17px; font-weight: 700; color: var(--text-dark); line-height: 1.2; }
+    .brand-sub  { font-size: 11px; color: var(--text-soft); font-weight: 500; }
+
+    .header-nav { display: flex; align-items: center; gap: 6px; }
+    .nav-link {
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-soft);
+      text-decoration: none;
+      transition: all .18s ease;
+    }
+    .nav-link:hover   { color: var(--primary); background: var(--primary-light); }
+    .nav-link.active  { color: var(--primary); background: var(--primary-light); font-weight: 600; }
+
+    .header-user {
+      display: flex; align-items: center; gap: 10px;
+    }
+    .user-avatar {
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: white;
+      font-size: 14px;
+      font-weight: 700;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .user-name { font-size: 13px; font-weight: 600; color: var(--text-mid); }
+
+    /* ── Hero Banner ──────────────────────────────────────── */
+    .hero {
+      background: linear-gradient(135deg, #1E3A8A 0%, #2563EB 50%, #0EA5E9 100%);
+      padding: 56px 32px 52px;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Ccircle cx='30' cy='30' r='20'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    }
+    .hero-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      position: relative;
+    }
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: rgba(255,255,255,.15);
+      border: 1px solid rgba(255,255,255,.25);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 13px;
+      border-radius: 999px;
+      letter-spacing: .4px;
+      margin-bottom: 18px;
+    }
+    .hero-badge-dot {
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: #34D399;
+      animation: pulse-dot 2s infinite;
+    }
+    @keyframes pulse-dot {
+      0%,100% { opacity: 1; transform: scale(1); }
+      50%      { opacity: .6; transform: scale(1.3); }
+    }
+    .hero h1 {
+      font-size: 36px;
+      font-weight: 800;
+      color: #fff;
+      letter-spacing: -.5px;
+      line-height: 1.2;
+      margin-bottom: 12px;
+    }
+    .hero p {
+      font-size: 16px;
+      color: rgba(255,255,255,.8);
+      max-width: 540px;
+      line-height: 1.6;
+      margin-bottom: 28px;
+    }
+    .hero-stats {
+      display: flex;
+      gap: 0;
+      align-items: center;
+    }
+    .stat {
+      text-align: center;
+      padding: 0 24px;
+      border-right: 1px solid rgba(255,255,255,.2);
+    }
+    .stat:first-child { padding-left: 0; }
+    .stat:last-child  { border-right: none; }
+    .stat-num { display: block; font-size: 24px; font-weight: 800; color: #fff; }
+    .stat-lbl { font-size: 12px; color: rgba(255,255,255,.7); font-weight: 500; margin-top: 2px; }
+
+    /* ── Main Content ─────────────────────────────────────── */
+    .main {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 48px 32px 64px;
+      flex: 1;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 28px;
+    }
+    .section-title {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--text-dark);
+    }
+    .section-title span {
+      color: var(--primary);
+    }
+    .section-count {
+      font-size: 13px;
+      color: var(--text-soft);
+      background: var(--white);
+      border: 1px solid var(--border);
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-weight: 500;
+    }
+
+    /* ── Doctor Grid ──────────────────────────────────────── */
+    .doctor-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+    }
+
+    /* ── Doctor Card ──────────────────────────────────────── */
+    .doc-card {
+      background: var(--white);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease;
+      cursor: pointer;
+      position: relative;
+    }
+    .doc-card:hover {
+      transform: translateY(-6px);
+      box-shadow: var(--shadow-lg);
+      border-color: #BFDBFE;
+    }
+
+    .card-img-wrap {
+      position: relative;
+      height: 220px;
+      overflow: hidden;
+      background: linear-gradient(135deg, #EFF6FF, #F0FDF4);
+    }
+    .card-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: top center;
+      transition: transform .4s ease;
+    }
+    .doc-card:hover .card-img-wrap img {
+      transform: scale(1.04);
+    }
+    .card-avail-badge {
+      position: absolute;
+      top: 12px; right: 12px;
+      background: rgba(255,255,255,.92);
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(255,255,255,.6);
+      border-radius: 999px;
+      padding: 4px 11px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #065F46;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      box-shadow: 0 2px 8px rgba(0,0,0,.08);
+    }
+    .avail-dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: #10B981;
+    }
+
+    .card-body {
+      padding: 20px 22px 22px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+    .card-spec {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text-dark);
+      margin-bottom: 6px;
+    }
+    .card-desc {
+      font-size: 13px;
+      color: var(--text-soft);
+      line-height: 1.6;
+      flex: 1;
+      margin-bottom: 18px;
+    }
+    .card-meta {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+    .meta-item {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      color: var(--text-soft);
+      font-weight: 500;
+    }
+    .meta-icon { font-size: 13px; }
+
+    .btn-consult {
+      width: 100%;
+      padding: 13px;
+      border-radius: var(--radius-sm);
+      background: var(--primary);
+      color: white;
+      font-size: 14px;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background .18s ease, transform .14s ease, box-shadow .18s ease;
+      letter-spacing: .2px;
+    }
+    .btn-consult:hover {
+      background: var(--primary-dark);
+      transform: translateY(-1px);
+      box-shadow: 0 6px 20px rgba(37,99,235,.35);
+    }
+    .btn-arrow {
+      font-size: 16px;
+      transition: transform .18s ease;
+    }
+    .btn-consult:hover .btn-arrow { transform: translateX(4px); }
+
+    /* ── Modal Overlay ────────────────────────────────────── */
+    .modal-overlay {
+      position: fixed; inset: 0;
+      background: rgba(15,23,42,.55);
+      backdrop-filter: blur(4px);
+      z-index: 500;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .25s ease;
+    }
+    .modal-overlay.open {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    /* ── Modal Box ────────────────────────────────────────── */
+    .modal-box {
+      background: var(--white);
+      border-radius: 20px;
+      box-shadow: 0 24px 80px rgba(15,23,42,.22);
+      width: 100%;
+      max-width: 560px;
+      max-height: 90vh;
+      overflow-y: auto;
+      position: relative;
+      transform: translateY(20px) scale(.97);
+      transition: transform .28s cubic-bezier(.34,1.56,.64,1);
+    }
+    .modal-overlay.open .modal-box {
+      transform: translateY(0) scale(1);
+    }
+
+    /* Modal Header */
+    .modal-hd {
+      padding: 26px 28px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .modal-doc-avatar {
+      width: 56px; height: 56px;
+      border-radius: 50%;
+      object-fit: cover;
+      object-position: top;
+      border: 3px solid var(--primary-light);
+      flex-shrink: 0;
+    }
+    .modal-doc-info { flex: 1; }
+    .modal-doc-spec {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text-dark);
+      margin-bottom: 3px;
+    }
+    .modal-doc-sub {
+      font-size: 13px;
+      color: var(--text-soft);
+    }
+    .modal-close {
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px;
+      color: var(--text-soft);
+      transition: all .15s ease;
+      flex-shrink: 0;
+    }
+    .modal-close:hover { background: #FEE2E2; border-color: #FECACA; color: #DC2626; }
+
+    /* Progress */
+    .modal-progress {
+      padding: 18px 28px 0;
+    }
+    .progress-track {
+      height: 5px;
+      background: var(--border);
+      border-radius: 99px;
+      overflow: hidden;
+      margin-bottom: 8px;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--primary), var(--accent));
+      border-radius: 99px;
+      transition: width .35s cubic-bezier(.4,0,.2,1);
+    }
+    .progress-label {
+      font-size: 12px;
+      color: var(--text-soft);
+      font-weight: 500;
+    }
+
+    /* Step body */
+    .modal-body { padding: 24px 28px; }
+    .step-block { animation: stepIn .3s ease; }
+    @keyframes stepIn {
+      from { opacity: 0; transform: translateX(18px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+    .step-icon {
+      width: 46px; height: 46px;
+      border-radius: 14px;
+      background: var(--primary-light);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px;
+      margin-bottom: 14px;
+    }
+    .step-q {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text-dark);
+      margin-bottom: 6px;
+      line-height: 1.4;
+    }
+    .step-hint {
+      font-size: 13px;
+      color: var(--text-soft);
+      margin-bottom: 20px;
+      line-height: 1.5;
+    }
+
+    /* Input styles */
+    .form-textarea {
+      width: 100%;
+      min-height: 110px;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      font-size: 14px;
+      font-family: inherit;
+      color: var(--text-dark);
+      resize: vertical;
+      outline: none;
+      transition: border-color .18s ease, box-shadow .18s ease;
+      background: #FAFBFC;
+      line-height: 1.6;
+    }
+    .form-textarea:focus {
+      border-color: var(--primary);
+      background: var(--white);
+      box-shadow: 0 0 0 3px rgba(37,99,235,.1);
+    }
+    .form-textarea::placeholder { color: var(--text-muted); }
+
+    /* Duration chips */
+    .chip-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .chip {
+      padding: 9px 18px;
+      border: 1.5px solid var(--border);
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-mid);
+      cursor: pointer;
+      transition: all .16s ease;
+      background: var(--white);
+      user-select: none;
+    }
+    .chip:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-light); }
+    .chip.selected {
+      border-color: var(--primary);
+      background: var(--primary);
+      color: white;
+      box-shadow: 0 3px 10px rgba(37,99,235,.25);
+    }
+
+    /* Severity cards */
+    .severity-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .severity-card {
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 12px;
+      text-align: center;
+      cursor: pointer;
+      transition: all .18s ease;
+      background: var(--white);
+    }
+    .severity-card:hover { transform: translateY(-2px); }
+    .severity-icon { font-size: 26px; margin-bottom: 8px; }
+    .severity-label { font-size: 13px; font-weight: 600; color: var(--text-mid); }
+    .severity-sub   { font-size: 11px; color: var(--text-muted); margin-top: 3px; }
+
+    .severity-card.sel-mild      { border-color: #10B981; background: #ECFDF5; }
+    .severity-card.sel-mild .severity-label { color: #065F46; }
+    .severity-card.sel-moderate  { border-color: #F59E0B; background: #FFFBEB; }
+    .severity-card.sel-moderate .severity-label { color: #92400E; }
+    .severity-card.sel-severe    { border-color: #EF4444; background: #FEF2F2; }
+    .severity-card.sel-severe .severity-label { color: #991B1B; }
+
+    /* History radio */
+    .radio-group { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
+    .radio-opt {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 14px 16px;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all .16s ease;
+    }
+    .radio-opt:hover { border-color: var(--primary); background: var(--primary-light); }
+    .radio-opt.selected { border-color: var(--primary); background: var(--primary-light); }
+    .radio-dot {
+      width: 18px; height: 18px;
+      border-radius: 50%;
+      border: 2px solid var(--border);
+      margin-top: 1px;
+      flex-shrink: 0;
+      transition: all .15s ease;
+      position: relative;
+    }
+    .radio-opt.selected .radio-dot {
+      border-color: var(--primary);
+      background: var(--primary);
+    }
+    .radio-opt.selected .radio-dot::after {
+      content: '';
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: white;
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+    }
+    .radio-text { font-size: 14px; font-weight: 500; color: var(--text-mid); line-height: 1.4; }
+    .radio-sub  { font-size: 12px; color: var(--text-soft); margin-top: 2px; font-weight: 400; }
+
+    /* Nav buttons */
+    .modal-nav {
+      padding: 16px 28px 26px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .btn-back {
+      padding: 11px 22px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border);
+      background: var(--white);
+      color: var(--text-mid);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex; align-items: center; gap: 6px;
+      transition: all .16s ease;
+    }
+    .btn-back:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-light); }
+    .btn-next {
+      padding: 11px 26px;
+      border-radius: var(--radius-sm);
+      background: var(--primary);
+      color: white;
+      font-size: 14px;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+      display: flex; align-items: center; gap: 6px;
+      transition: all .16s ease;
+    }
+    .btn-next:hover { background: var(--primary-dark); box-shadow: 0 4px 16px rgba(37,99,235,.3); }
+    .btn-next:disabled { opacity: .45; cursor: not-allowed; box-shadow: none; }
+
+    /* ── Success Screen ────────────────────────────────────── */
+    .success-overlay {
+      position: fixed; inset: 0;
+      background: rgba(15,23,42,.55);
+      backdrop-filter: blur(4px);
+      z-index: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .25s ease;
+    }
+    .success-overlay.open { opacity: 1; pointer-events: all; }
+    .success-box {
+      background: var(--white);
+      border-radius: 20px;
+      padding: 44px 36px;
+      max-width: 460px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 24px 80px rgba(15,23,42,.22);
+      transform: scale(.92);
+      transition: transform .3s cubic-bezier(.34,1.56,.64,1);
+    }
+    .success-overlay.open .success-box { transform: scale(1); }
+    .success-check {
+      width: 72px; height: 72px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #10B981, #059669);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 32px;
+      margin: 0 auto 24px;
+      box-shadow: 0 8px 32px rgba(16,185,129,.35);
+      animation: pop-in .5s cubic-bezier(.34,1.56,.64,1);
+    }
+    @keyframes pop-in {
+      from { transform: scale(0); }
+      to   { transform: scale(1); }
+    }
+    .success-title { font-size: 24px; font-weight: 800; color: var(--text-dark); margin-bottom: 10px; }
+    .success-sub   { font-size: 14px; color: var(--text-soft); line-height: 1.6; margin-bottom: 28px; }
+    .success-summary {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 20px;
+      text-align: left;
+      margin-bottom: 26px;
+    }
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      padding: 7px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .summary-row:last-child { border-bottom: none; }
+    .summary-key { color: var(--text-soft); font-weight: 500; }
+    .summary-val { color: var(--text-dark); font-weight: 600; max-width: 55%; text-align: right; }
+    .success-actions { display: flex; gap: 12px; }
+    .btn-success-primary {
+      flex: 1; padding: 12px;
+      border-radius: var(--radius-sm);
+      background: var(--primary);
+      color: white;
+      font-size: 14px; font-weight: 600;
+      border: none; cursor: pointer;
+      transition: all .16s ease;
+    }
+    .btn-success-primary:hover { background: var(--primary-dark); }
+    .btn-success-secondary {
+      flex: 1; padding: 12px;
+      border-radius: var(--radius-sm);
+      background: var(--bg);
+      color: var(--text-mid);
+      font-size: 14px; font-weight: 600;
+      border: 1.5px solid var(--border);
+      cursor: pointer;
+      transition: all .16s ease;
+    }
+    .btn-success-secondary:hover { border-color: var(--primary); color: var(--primary); }
+
+    /* ── Footer ───────────────────────────────────────────── */
+    .site-footer {
+      background: var(--white);
+      border-top: 1px solid var(--border);
+      padding: 24px 32px;
+    }
+    .footer-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .footer-brand {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-mid);
+    }
+    .footer-links { display: flex; gap: 20px; }
+    .footer-links a {
+      font-size: 13px;
+      color: var(--text-soft);
+      text-decoration: none;
+      transition: color .15s;
+    }
+    .footer-links a:hover { color: var(--primary); }
+    .footer-note { font-size: 12px; color: var(--text-muted); }
+
+    /* ── Responsive ───────────────────────────────────────── */
+    @media (max-width: 1024px) {
+      .doctor-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 640px) {
+      .doctor-grid { grid-template-columns: 1fr; }
+      .hero h1 { font-size: 26px; }
+      .hero-stats { flex-wrap: wrap; }
+      .stat { padding: 8px 16px; }
+      .header-inner { padding: 0 16px; }
+      .main { padding: 28px 16px 48px; }
+      .severity-grid { grid-template-columns: 1fr; }
+      .success-actions { flex-direction: column; }
+      .modal-hd, .modal-body, .modal-nav { padding-left: 20px; padding-right: 20px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ══ HEADER ═════════════════════════════════════════════ -->
+<header class="site-header" id="siteHeader">
+  <div class="header-inner">
+    <a href="index.html" class="brand">
+      <img src="img/logo.jpeg" alt="NiroSync" class="brand-logo" onerror="this.style.display='none'" />
+      <div class="brand-text">
+        <span class="brand-name">NiroSync AI</span>
+        <span class="brand-sub">Patient Dashboard</span>
+      </div>
+    </a>
+    <nav class="header-nav">
+      <a href="index.html" class="nav-link">🎙️ AI Assistant</a>
+      <a href="book-appointment.html" class="nav-link active">📅 Book Appointment</a>
+    </nav>
+    <div class="header-user">
+      <div class="user-avatar">P</div>
+      <span class="user-name">Patient</span>
+    </div>
+  </div>
+</header>
+
+<!-- ══ HERO ═══════════════════════════════════════════════ -->
+<section class="hero">
+  <div class="hero-inner">
+    <div class="hero-badge">
+      <span class="hero-badge-dot"></span>
+      AI-Powered Consultations
+    </div>
+    <h1>Book an Appointment</h1>
+    <p>Choose from our network of specialist doctors. Our AI will guide you through a step-by-step symptom consultation before connecting you with the right expert.</p>
+    <div class="hero-stats">
+      <div class="stat">
+        <span class="stat-num">12+</span>
+        <span class="stat-lbl">Specialists</span>
+      </div>
+      <div class="stat">
+        <span class="stat-num">24/7</span>
+        <span class="stat-lbl">Available</span>
+      </div>
+      <div class="stat">
+        <span class="stat-num">100%</span>
+        <span class="stat-lbl">Confidential</span>
+      </div>
+      <div class="stat">
+        <span class="stat-num">4.9★</span>
+        <span class="stat-lbl">Patient Rating</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ MAIN CONTENT ════════════════════════════════════════ -->
+<main class="main">
+  <div class="section-head">
+    <h2 class="section-title">Available <span>Specialists</span></h2>
+    <span class="section-count" id="docCount">12 doctors</span>
+  </div>
+
+  <!-- Doctor Grid -->
+  <div class="doctor-grid" id="doctorGrid">
+    <!-- Cards injected by JS -->
+  </div>
+</main>
+
+<!-- ══ CONSULTATION MODAL ══════════════════════════════════ -->
+<div class="modal-overlay" id="modalOverlay" aria-modal="true" role="dialog">
+  <div class="modal-box" id="modalBox">
+
+    <!-- Header -->
+    <div class="modal-hd">
+      <img id="mDocImg" class="modal-doc-avatar" src="" alt="" />
+      <div class="modal-doc-info">
+        <div class="modal-doc-spec" id="mDocSpec">Specialist</div>
+        <div class="modal-doc-sub">Step-by-step consultation</div>
+      </div>
+      <button class="modal-close" id="modalClose" aria-label="Close">✕</button>
+    </div>
+
+    <!-- Progress -->
+    <div class="modal-progress">
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill" style="width:25%"></div>
+      </div>
+      <div class="progress-label" id="progressLabel">Step 1 of 4</div>
+    </div>
+
+    <!-- Step Body -->
+    <div class="modal-body" id="modalBody">
+      <!-- Injected by JS -->
+    </div>
+
+    <!-- Navigation -->
+    <div class="modal-nav">
+      <button class="btn-back" id="btnBack">← Back</button>
+      <button class="btn-next" id="btnNext">Continue →</button>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══ SUCCESS OVERLAY ══════════════════════════════════════ -->
+<div class="success-overlay" id="successOverlay">
+  <div class="success-box">
+    <div class="success-check">✓</div>
+    <h2 class="success-title">Consultation Submitted!</h2>
+    <p class="success-sub">Your responses have been recorded and shared with <strong id="successDocName">your doctor</strong>. A specialist will review and follow up shortly.</p>
+    <div class="success-summary" id="successSummary"></div>
+    <div class="success-actions">
+      <button class="btn-success-secondary" onclick="bookAnother()">Book Another</button>
+      <button class="btn-success-primary" onclick="goToAI()">Chat with AI →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ FOOTER ══════════════════════════════════════════════ -->
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-brand">🩺 NiroSync AI — Health in Sync</div>
+    <div class="footer-links">
+      <a href="#">Privacy Policy</a>
+      <a href="#">Terms of Service</a>
+      <a href="#">Contact Support</a>
+    </div>
+    <div class="footer-note">🔒 All consultations are private &amp; secure</div>
+  </div>
+</footer>
+
+<!-- ══ JAVASCRIPT ══════════════════════════════════════════ -->
+<script>
+// ── Doctor Data ────────────────────────────────────────────
+const DOCTORS = [
+  {
+    id: 'gen', img: 'img/gen.png',
+    spec: 'General Physician',
+    desc: 'Your first point of contact for everyday health concerns, common illnesses, and general wellness advice.',
+    exp: '14 yrs', rating: '4.9', avail: 'Available Today',
+  },
+  {
+    id: 'ped', img: 'img/ped.png',
+    spec: 'Pediatrician',
+    desc: 'Specialist in children\'s health, growth, development, and vaccinations from newborns to teens.',
+    exp: '11 yrs', rating: '4.8', avail: 'Available Today',
+  },
+  {
+    id: 'der', img: 'img/der.png',
+    spec: 'Dermatologist',
+    desc: 'Expert in diagnosing and treating skin conditions including rashes, acne, eczema, and infections.',
+    exp: '9 yrs', rating: '4.9', avail: 'Next: Tomorrow',
+  },
+  {
+    id: 'car', img: 'img/car.png',
+    spec: 'Cardiologist',
+    desc: 'Specialist in heart health, managing blood pressure, arrhythmias, and cardiovascular conditions.',
+    exp: '16 yrs', rating: '4.9', avail: 'Available Today',
+  },
+  {
+    id: 'neu', img: 'img/neu.png',
+    spec: 'Neurologist',
+    desc: 'Expert in the nervous system — treating migraines, epilepsy, memory issues, and neurological disorders.',
+    exp: '13 yrs', rating: '4.8', avail: 'Next: Wed 2 PM',
+  },
+  {
+    id: 'gyn', img: 'img/gyn.png',
+    spec: 'Gynecologist',
+    desc: 'Specialist in women\'s reproductive health, hormonal conditions, PCOS, and pregnancy care.',
+    exp: '12 yrs', rating: '4.9', avail: 'Available Today',
+  },
+  {
+    id: 'orth', img: 'img/orth.png',
+    spec: 'Orthopedic Surgeon',
+    desc: 'Treats bone, joint, and muscle conditions including arthritis, fractures, and sports injuries.',
+    exp: '18 yrs', rating: '4.8', avail: 'Next: Tomorrow',
+  },
+  {
+    id: 'psy', img: 'img/psy.png',
+    spec: 'Psychologist',
+    desc: 'Supports mental health and emotional well-being through therapy for anxiety, depression, and stress.',
+    exp: '10 yrs', rating: '4.9', avail: 'Available Today',
+  },
+  {
+    id: 'nut', img: 'img/nut.png',
+    spec: 'Nutritionist',
+    desc: 'Provides personalized dietary advice for weight management, diabetes, and overall nutrition goals.',
+    exp: '8 yrs', rating: '4.7', avail: 'Available Today',
+  },
+  {
+    id: 'den', img: 'img/den.png',
+    spec: 'Dentist',
+    desc: 'Complete oral healthcare including dental hygiene, cavities, braces, and restorative treatments.',
+    exp: '11 yrs', rating: '4.8', avail: 'Next: Mon 4 PM',
+  },
+  {
+    id: 'oph', img: 'img/oph.png',
+    spec: 'Ophthalmologist',
+    desc: 'Eye care specialist treating vision problems, cataracts, glaucoma, and eye infections.',
+    exp: '15 yrs', rating: '4.9', avail: 'Available Today',
+  },
+  {
+    id: 'oto', img: 'img/oto.png',
+    spec: 'ENT Specialist',
+    desc: 'Diagnoses and treats ear, nose, and throat conditions including sinusitis, hearing loss, and tonsillitis.',
+    exp: '12 yrs', rating: '4.8', avail: 'Next: Thu 11 AM',
+  },
+];
+
+// ── Consultation Step Definitions ─────────────────────────
+const STEPS = [
+  {
+    icon: '🩺',
+    q: 'What symptoms are you experiencing?',
+    hint: 'Describe all your symptoms in as much detail as possible — pain, discomfort, changes you\'ve noticed.',
+    type: 'textarea',
+    placeholder: 'e.g. I have been having sharp chest pain for the past 2 days, especially when I breathe deeply...',
+    key: 'symptoms',
+  },
+  {
+    icon: '🗓️',
+    q: 'Since when are you experiencing these symptoms?',
+    hint: 'Select how long you\'ve been dealing with these symptoms.',
+    type: 'chips',
+    options: ['Today only', '2–3 days', '1 week', '2–4 weeks', '1–3 months', 'More than 3 months'],
+    key: 'duration',
+  },
+  {
+    icon: '📊',
+    q: 'How severe are your symptoms?',
+    hint: 'Rate how much the symptoms are affecting your daily life.',
+    type: 'severity',
+    key: 'severity',
+  },
+  {
+    icon: '📋',
+    q: 'Do you have any past medical history?',
+    hint: 'Select the option that best describes your medical background.',
+    type: 'radio',
+    options: [
+      { val: 'none',     label: 'No significant medical history', sub: 'I have not been diagnosed with any chronic conditions.' },
+      { val: 'chronic',  label: 'Existing chronic conditions',    sub: 'e.g. diabetes, hypertension, asthma, thyroid issues.' },
+      { val: 'surgery',  label: 'Past surgeries or procedures',   sub: 'I have had operations or major medical procedures.' },
+      { val: 'allergy',  label: 'Known allergies or medications', sub: 'Medication allergies, drug reactions, or current prescriptions.' },
+    ],
+    key: 'history',
+  },
+];
+
+// ── State ─────────────────────────────────────────────────
+let currentDoctor = null;
+let currentStep   = 0;
+const answers     = {};
+
+// ── Render Doctor Grid ────────────────────────────────────
+function renderGrid() {
+  const grid = document.getElementById('doctorGrid');
+  grid.innerHTML = '';
+  DOCTORS.forEach(doc => {
+    const isToday = doc.avail.includes('Today');
+    const card = document.createElement('div');
+    card.className = 'doc-card';
+    card.innerHTML = `
+      <div class="card-img-wrap">
+        <img src="${doc.img}" alt="${doc.spec}" loading="lazy"
+             onerror="this.parentElement.innerHTML='<div style=\'display:flex;align-items:center;justify-content:center;height:100%;font-size:64px;\'>🩺</div>'" />
+        ${isToday ? `<div class="card-avail-badge"><span class="avail-dot"></span>Available Today</div>` : `<div class="card-avail-badge" style="color:#92400E;"><span style="width:6px;height:6px;border-radius:50%;background:#F59E0B;display:inline-block;"></span>${doc.avail}</div>`}
+      </div>
+      <div class="card-body">
+        <div class="card-spec">${doc.spec}</div>
+        <div class="card-desc">${doc.desc}</div>
+        <div class="card-meta">
+          <div class="meta-item"><span class="meta-icon">⭐</span> ${doc.rating} Rating</div>
+          <div class="meta-item"><span class="meta-icon">🩺</span> ${doc.exp} Exp.</div>
+        </div>
+        <button class="btn-consult" onclick="openModal('${doc.id}')">
+          Start Consultation <span class="btn-arrow">→</span>
+        </button>
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+  document.getElementById('docCount').textContent = `${DOCTORS.length} doctors`;
+}
+
+// ── Open Modal ────────────────────────────────────────────
+function openModal(docId) {
+  currentDoctor = DOCTORS.find(d => d.id === docId);
+  currentStep   = 0;
+  Object.keys(answers).forEach(k => delete answers[k]);
+
+  document.getElementById('mDocImg').src  = currentDoctor.img;
+  document.getElementById('mDocImg').alt  = currentDoctor.spec;
+  document.getElementById('mDocSpec').textContent = currentDoctor.spec;
+
+  document.getElementById('modalOverlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+  renderStep();
+}
+
+// ── Close Modal ───────────────────────────────────────────
+function closeModal() {
+  document.getElementById('modalOverlay').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+// ── Render Step ───────────────────────────────────────────
+function renderStep() {
+  const step   = STEPS[currentStep];
+  const total  = STEPS.length;
+  const pct    = Math.round(((currentStep + 1) / total) * 100);
+
+  document.getElementById('progressFill').style.width  = pct + '%';
+  document.getElementById('progressLabel').textContent = `Step ${currentStep + 1} of ${total}`;
+
+  let html = `
+    <div class="step-block">
+      <div class="step-icon">${step.icon}</div>
+      <div class="step-q">${step.q}</div>
+      <div class="step-hint">${step.hint}</div>
+  `;
+
+  if (step.type === 'textarea') {
+    html += `<textarea class="form-textarea" id="stepInput" placeholder="${step.placeholder}">${answers[step.key] || ''}</textarea>`;
+  }
+
+  else if (step.type === 'chips') {
+    html += `<div class="chip-group">`;
+    step.options.forEach(opt => {
+      const sel = answers[step.key] === opt ? 'selected' : '';
+      html += `<div class="chip ${sel}" onclick="selectChip(this, '${step.key}', '${opt}')">${opt}</div>`;
+    });
+    html += `</div>`;
+  }
+
+  else if (step.type === 'severity') {
+    const sev = answers[step.key];
+    html += `<div class="severity-grid">`;
+    [
+      { val:'mild',     icon:'😊', label:'Mild',     sub:'Minor discomfort, manageable' },
+      { val:'moderate', icon:'😟', label:'Moderate', sub:'Noticeable, affects daily life' },
+      { val:'severe',   icon:'😰', label:'Severe',   sub:'Intense, urgent attention needed' },
+    ].forEach(s => {
+      const cls = sev === s.val ? `sel-${s.val}` : '';
+      html += `
+        <div class="severity-card ${cls}" id="sev-${s.val}" onclick="selectSeverity('${s.val}')">
+          <div class="severity-icon">${s.icon}</div>
+          <div class="severity-label">${s.label}</div>
+          <div class="severity-sub">${s.sub}</div>
+        </div>`;
+    });
+    html += `</div>`;
+  }
+
+  else if (step.type === 'radio') {
+    html += `<div class="radio-group">`;
+    step.options.forEach(opt => {
+      const sel = answers[step.key] === opt.val ? 'selected' : '';
+      html += `
+        <div class="radio-opt ${sel}" id="radio-${opt.val}" onclick="selectRadio('${step.key}', '${opt.val}')">
+          <div class="radio-dot"></div>
+          <div>
+            <div class="radio-text">${opt.label}</div>
+            <div class="radio-sub">${opt.sub}</div>
+          </div>
+        </div>`;
+    });
+    html += `</div>`;
+  }
+
+  html += `</div>`;
+  document.getElementById('modalBody').innerHTML = html;
+
+  // Back button visibility
+  const btnBack = document.getElementById('btnBack');
+  btnBack.style.visibility = currentStep === 0 ? 'hidden' : 'visible';
+
+  // Next button label
+  const btnNext = document.getElementById('btnNext');
+  btnNext.textContent = currentStep === total - 1 ? 'Submit ✓' : 'Continue →';
+
+  updateNextBtn();
+}
+
+// ── Selection Helpers ─────────────────────────────────────
+function selectChip(el, key, value) {
+  document.querySelectorAll('.chip').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  answers[key] = value;
+  updateNextBtn();
+}
+
+function selectSeverity(val) {
+  document.querySelectorAll('.severity-card').forEach(c => {
+    c.className = 'severity-card';
+  });
+  document.getElementById('sev-' + val).classList.add('sel-' + val);
+  answers[STEPS[currentStep].key] = val;
+  updateNextBtn();
+}
+
+function selectRadio(key, val) {
+  document.querySelectorAll('.radio-opt').forEach(r => r.classList.remove('selected'));
+  document.getElementById('radio-' + val).classList.add('selected');
+  answers[key] = val;
+  updateNextBtn();
+}
+
+function updateNextBtn() {
+  const step = STEPS[currentStep];
+  let filled = false;
+  if (step.type === 'textarea') {
+    const el = document.getElementById('stepInput');
+    filled = el && el.value.trim().length >= 5;
+    if (el) el.addEventListener('input', updateNextBtn);
+  } else {
+    filled = !!answers[step.key];
+  }
+  document.getElementById('btnNext').disabled = !filled;
+}
+
+// ── Navigation ────────────────────────────────────────────
+document.getElementById('btnNext').addEventListener('click', () => {
+  const step = STEPS[currentStep];
+  if (step.type === 'textarea') {
+    const el = document.getElementById('stepInput');
+    if (!el || el.value.trim().length < 5) return;
+    answers[step.key] = el.value.trim();
+  }
+  if (currentStep < STEPS.length - 1) {
+    currentStep++;
+    renderStep();
+  } else {
+    submitConsultation();
+  }
+});
+
+document.getElementById('btnBack').addEventListener('click', () => {
+  if (currentStep > 0) { currentStep--; renderStep(); }
+});
+
+// Close on overlay click
+document.getElementById('modalOverlay').addEventListener('click', e => {
+  if (e.target === document.getElementById('modalOverlay')) closeModal();
+});
+document.getElementById('modalClose').addEventListener('click', closeModal);
+
+// ── Submit ────────────────────────────────────────────────
+function submitConsultation() {
+  closeModal();
+
+  // Build summary
+  const histMap = {
+    none:    'No significant history',
+    chronic: 'Existing chronic conditions',
+    surgery: 'Past surgeries / procedures',
+    allergy: 'Known allergies / medications',
+  };
+  const sevMap = { mild:'😊 Mild', moderate:'😟 Moderate', severe:'😰 Severe' };
+
+  document.getElementById('successDocName').textContent = currentDoctor.spec;
+
+  const summary = document.getElementById('successSummary');
+  summary.innerHTML = `
+    <div class="summary-row"><span class="summary-key">Specialist</span><span class="summary-val">${currentDoctor.spec}</span></div>
+    <div class="summary-row"><span class="summary-key">Symptoms</span><span class="summary-val">${truncate(answers.symptoms, 40)}</span></div>
+    <div class="summary-row"><span class="summary-key">Duration</span><span class="summary-val">${answers.duration || '—'}</span></div>
+    <div class="summary-row"><span class="summary-key">Severity</span><span class="summary-val">${sevMap[answers.severity] || '—'}</span></div>
+    <div class="summary-row"><span class="summary-key">Medical History</span><span class="summary-val">${histMap[answers.history] || '—'}</span></div>
+  `;
+
+  const overlay = document.getElementById('successOverlay');
+  overlay.classList.add('open');
+  document.body.style.overflow = 'hidden';
+
+  console.log('Consultation submitted:', { doctor: currentDoctor.spec, ...answers });
+}
+
+function truncate(str, n) {
+  return str && str.length > n ? str.slice(0, n) + '…' : str;
+}
+
+// ── Success actions ───────────────────────────────────────
+function bookAnother() {
+  document.getElementById('successOverlay').classList.remove('open');
+  document.body.style.overflow = '';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function goToAI() {
+  window.location.href = 'index.html';
+}
+
+// ── Init ──────────────────────────────────────────────────
+renderGrid();
+</script>
+</body>
+</html>

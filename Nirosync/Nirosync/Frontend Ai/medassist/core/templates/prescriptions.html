@@ -1,0 +1,595 @@
+{% extends "layout/base.html" %}
+
+{% block content %}
+<style>
+    /* ── PAGE BASE ── */
+    .rx-page { font-family: inherit; background: radial-gradient(circle at top left,#F8FAFC 0,#FFFFFF 40%,#FAFBFC 100%); min-height:calc(100vh - 80px); padding-bottom:80px; }
+    .rx-wrap { max-width:1200px; margin:0 auto; padding:0 24px; }
+    h1,h2,h3,h4,p { margin:0; }
+
+    /* ── HERO ── */
+    .rx-hero { padding:40px 0 28px; }
+    .rx-breadcrumb { font-size:13px; color:#64748B; margin-bottom:14px; }
+    .rx-breadcrumb a { color:#3B82F6; text-decoration:none; }
+    .rx-breadcrumb a:hover { text-decoration:underline; }
+    .rx-hero-row { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:16px; }
+    .rx-hero-title { font-size:32px; font-weight:700; color:#0F172A; letter-spacing:-0.5px; margin-bottom:6px; }
+    .rx-hero-subtitle { font-size:16px; color:#64748B; }
+    .rx-btn-primary { display:inline-flex; align-items:center; gap:8px; background:#3B82F6; color:#fff; border:none; padding:12px 22px; border-radius:12px; font-size:14px; font-weight:600; cursor:pointer; transition:all .2s; box-shadow:0 4px 12px rgba(59,130,246,.25); text-decoration:none; }
+    .rx-btn-primary:hover { background:#2563EB; transform:translateY(-1px); box-shadow:0 6px 18px rgba(59,130,246,.35); }
+    .rx-btn-back { display:inline-flex; align-items:center; gap:8px; background:#fff; color:#475569; border:1px solid #CBD5E1; padding:11px 20px; border-radius:12px; font-size:14px; font-weight:600; cursor:pointer; transition:all .2s; text-decoration:none; box-shadow:0 2px 6px rgba(15,23,42,.05); }
+    .rx-btn-back:hover { background:#F1F5F9; border-color:#94A3B8; color:#0F172A; transform:translateY(-1px); box-shadow:0 4px 12px rgba(15,23,42,.08); }
+    .rx-hero-actions { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+
+    /* ── SUMMARY STATS ── */
+    .rx-stats { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-bottom:36px; }
+    .rx-stat-card { background:#fff; border:1px solid #E2E8F0; border-radius:16px; padding:20px 22px; box-shadow:0 4px 12px rgba(15,23,42,.03); display:flex; align-items:center; gap:14px; transition:all .2s; }
+    .rx-stat-card:hover { transform:translateY(-2px); box-shadow:0 8px 24px rgba(15,23,42,.07); }
+    .rx-stat-icon { width:46px; height:46px; border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:22px; flex-shrink:0; }
+    .rx-stat-icon.blue { background:#EFF6FF; }
+    .rx-stat-icon.green { background:#F0FDF4; }
+    .rx-stat-icon.red { background:#FEF2F2; }
+    .rx-stat-icon.orange { background:#FFF7ED; }
+    .rx-stat-label { font-size:12px; font-weight:600; color:#94A3B8; text-transform:uppercase; letter-spacing:.5px; margin-bottom:4px; }
+    .rx-stat-value { font-size:26px; font-weight:700; color:#0F172A; }
+
+    /* ── LAYOUT GRID ── */
+    .rx-layout { display:grid; grid-template-columns:1fr 340px; gap:32px; }
+
+    /* ── SECTION TITLES ── */
+    .rx-section-title { font-size:20px; font-weight:700; color:#0F172A; margin-bottom:20px; display:flex; align-items:center; gap:8px; }
+
+    /* ── MEDICATION CARDS ── */
+    .rx-med-list { display:flex; flex-direction:column; gap:20px; }
+    .rx-med-card { background:#fff; border:1px solid #E2E8F0; border-radius:18px; padding:24px; box-shadow:0 4px 12px rgba(15,23,42,.03); transition:all .2s; position:relative; overflow:hidden; }
+    .rx-med-card:hover { transform:translateY(-2px); box-shadow:0 10px 28px rgba(15,23,42,.08); border-color:#CBD5E1; }
+    .rx-med-card::before { content:''; position:absolute; top:0; left:0; width:4px; height:100%; background:#3B82F6; border-radius:4px 0 0 4px; }
+    .rx-med-card.missed-card::before { background:#EF4444; }
+    .rx-med-card.completed-card::before { background:#22C55E; }
+
+    .rx-mc-top { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:16px; flex-wrap:wrap; gap:10px; }
+    .rx-mc-name { font-size:20px; font-weight:700; color:#0F172A; margin-bottom:4px; display:flex; align-items:center; gap:8px; }
+    .rx-mc-meta { font-size:13px; color:#64748B; display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+    .rx-mc-meta span { display:inline-flex; align-items:center; gap:4px; }
+
+    /* Badge */
+    .rx-badge { padding:4px 10px; border-radius:99px; font-size:11px; font-weight:700; display:inline-flex; align-items:center; gap:4px; letter-spacing:.3px; }
+    .rx-badge.active { background:#EFF6FF; color:#2563EB; }
+    .rx-badge.completed { background:#F0FDF4; color:#16A34A; }
+    .rx-badge.missed { background:#FEF2F2; color:#DC2626; }
+    .rx-badge.warning { background:#FFF7ED; color:#EA580C; }
+
+    /* Info grid inside card */
+    .rx-info-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-bottom:20px; }
+    .rx-info-item { background:#F8FAFC; border-radius:10px; padding:10px 12px; }
+    .rx-info-lbl { font-size:10px; font-weight:700; color:#94A3B8; text-transform:uppercase; letter-spacing:.5px; margin-bottom:4px; }
+    .rx-info-val { font-size:14px; font-weight:600; color:#334155; }
+
+    /* Progress */
+    .rx-progress-area { margin-bottom:20px; }
+    .rx-progress-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; font-size:13px; }
+    .rx-progress-title { font-weight:600; color:#475569; }
+    .rx-progress-pct { font-weight:700; color:#3B82F6; font-size:14px; }
+    .rx-progress-bar-bg { height:8px; background:#E2E8F0; border-radius:99px; overflow:hidden; }
+    .rx-progress-bar-fill { height:100%; background:linear-gradient(90deg,#3B82F6,#60A5FA); border-radius:99px; transition:width .6s ease; }
+    .rx-progress-bar-fill.low { background:linear-gradient(90deg,#EF4444,#F87171); }
+    .rx-progress-bar-fill.high { background:linear-gradient(90deg,#22C55E,#4ADE80); }
+
+    /* Dose Schedule */
+    .rx-dose-section { border-top:1px solid #F1F5F9; padding-top:18px; }
+    .rx-dose-label { font-size:12px; font-weight:700; color:#94A3B8; text-transform:uppercase; letter-spacing:.5px; margin-bottom:12px; }
+    .rx-dose-row { display:flex; align-items:center; justify-content:space-between; padding:10px 14px; border-radius:10px; margin-bottom:8px; background:#F8FAFC; transition:all .2s; }
+    .rx-dose-row:last-child { margin-bottom:0; }
+    .rx-dose-time { font-size:14px; font-weight:600; color:#334155; display:flex; align-items:center; gap:8px; }
+    .rx-dose-status { display:flex; align-items:center; gap:8px; }
+    .rx-dose-chip { padding:5px 12px; border-radius:8px; font-size:12px; font-weight:700; }
+    .rx-dose-chip.taken { background:#F0FDF4; color:#16A34A; }
+    .rx-dose-chip.missed { background:#FEF2F2; color:#DC2626; }
+    .rx-dose-chip.pending { background:#F1F5F9; color:#64748B; }
+    .rx-dose-chip.upcoming { background:#FFF7ED; color:#EA580C; }
+    .rx-dose-btns { display:flex; gap:6px; }
+    .rx-dose-btn { padding:5px 12px; border-radius:8px; font-size:12px; font-weight:600; cursor:pointer; border:1px solid; transition:all .15s; }
+    .rx-dose-btn.take { border-color:#22C55E; color:#16A34A; background:#F0FDF4; }
+    .rx-dose-btn.take:hover { background:#22C55E; color:#fff; }
+    .rx-dose-btn.skip { border-color:#EF4444; color:#DC2626; background:#FEF2F2; }
+    .rx-dose-btn.skip:hover { background:#EF4444; color:#fff; }
+
+    /* ── RIGHT COLUMN ── */
+    .rx-right { display:flex; flex-direction:column; gap:24px; }
+
+    /* Add Prescription Panel */
+    .rx-add-panel { background:#fff; border:1px solid #E2E8F0; border-radius:16px; padding:24px; box-shadow:0 4px 12px rgba(15,23,42,.03); }
+    .rx-form-group { margin-bottom:16px; }
+    .rx-form-group:last-child { margin-bottom:0; }
+    .rx-form-label { font-size:12px; font-weight:700; color:#475569; text-transform:uppercase; letter-spacing:.4px; margin-bottom:6px; display:block; }
+    .rx-form-input { width:100%; padding:10px 14px; border:1px solid #CBD5E1; border-radius:10px; font-size:14px; color:#0F172A; outline:none; background:#F8FAFC; box-sizing:border-box; transition:all .2s; }
+    .rx-form-input:focus { border-color:#3B82F6; background:#fff; box-shadow:0 0 0 3px rgba(59,130,246,.1); }
+    .rx-form-input::placeholder { color:#94A3B8; }
+    .rx-btn-full { width:100%; background:#3B82F6; color:#fff; border:none; padding:12px; border-radius:10px; font-size:14px; font-weight:600; cursor:pointer; transition:all .2s; margin-top:4px; }
+    .rx-btn-full:hover { background:#2563EB; }
+    .rx-btn-cancel { width:100%; background:transparent; color:#64748B; border:1px solid #CBD5E1; padding:10px; border-radius:10px; font-size:14px; font-weight:600; cursor:pointer; transition:all .2s; margin-top:8px; }
+    .rx-btn-cancel:hover { background:#F1F5F9; }
+
+    /* Reminder / Alerts Panel */
+    .rx-alert-panel { background:linear-gradient(145deg,#FFF7ED,#FFEDD5); border:1px solid #FED7AA; border-radius:16px; padding:20px; }
+    .rx-alert-title { font-size:14px; font-weight:700; color:#C2410C; margin-bottom:14px; display:flex; align-items:center; gap:6px; }
+    .rx-alert-item { background:#fff; border:1px solid #FED7AA; border-radius:10px; padding:12px 14px; margin-bottom:10px; display:flex; align-items:flex-start; gap:10px; }
+    .rx-alert-item:last-child { margin-bottom:0; }
+    .rx-alert-icon { font-size:18px; flex-shrink:0; }
+    .rx-alert-text { font-size:13px; color:#92400E; font-weight:500; line-height:1.4; }
+    .rx-alert-text strong { color:#C2410C; }
+
+    /* AI Tips Panel */
+    .rx-tips-panel { background:linear-gradient(145deg,#F0F9FF,#E0F2FE); border:1px solid #BAE6FD; border-radius:16px; padding:20px; }
+    .rx-tips-title { font-size:14px; font-weight:700; color:#0369A1; margin-bottom:14px; display:flex; align-items:center; gap:6px; }
+    .rx-tip-item { font-size:13px; color:#0F172A; margin-bottom:10px; display:flex; align-items:flex-start; gap:8px; line-height:1.5; }
+    .rx-tip-item:last-child { margin-bottom:0; }
+    .rx-tip-item::before { content:"💡"; flex-shrink:0; }
+
+    /* Past Medications */
+    .rx-past-card { background:#fff; border:1px solid #E2E8F0; border-radius:16px; padding:20px; box-shadow:0 4px 10px rgba(15,23,42,.03); }
+    .rx-past-item { display:flex; align-items:center; justify-content:space-between; padding:14px 0; border-bottom:1px solid #F1F5F9; }
+    .rx-past-item:last-child { border-bottom:none; padding-bottom:0; }
+    .rx-past-info h4 { font-size:15px; font-weight:600; color:#0F172A; margin-bottom:3px; }
+    .rx-past-info p { font-size:12px; color:#94A3B8; }
+
+    /* Toast */
+    .rx-toast { position:fixed; bottom:28px; right:28px; background:#0F172A; color:#fff; padding:14px 20px; border-radius:12px; font-size:14px; font-weight:500; box-shadow:0 8px 24px rgba(15,23,42,.25); transform:translateY(80px); opacity:0; transition:all .35s; z-index:1000; display:flex; align-items:center; gap:10px; max-width:340px; }
+    .rx-toast.show { transform:translateY(0); opacity:1; }
+    .rx-toast.success { border-left:4px solid #22C55E; }
+    .rx-toast.warning { border-left:4px solid #F59E0B; }
+    .rx-toast.error { border-left:4px solid #EF4444; }
+
+    /* Empty State */
+    .rx-empty { text-align:center; padding:60px 20px; background:#fff; border-radius:16px; border:1px dashed #CBD5E1; color:#64748B; }
+    .rx-empty span { font-size:40px; display:block; margin-bottom:16px; }
+    .rx-empty h3 { font-size:18px; color:#0F172A; margin-bottom:8px; }
+
+    /* Skeleton */
+    .rx-skel { animation:skelPulse 1.5s infinite; background:#E2E8F0; border-radius:8px; color:transparent !important; }
+    @keyframes skelPulse { 0%,100%{opacity:1;} 50%{opacity:.5;} }
+
+    /* RESPONSIVE */
+    @media(max-width:1000px) { .rx-layout{grid-template-columns:1fr;} .rx-right{order:-1;} }
+    @media(max-width:640px) {
+        .rx-stats{grid-template-columns:repeat(2,1fr);}
+        .rx-info-grid{grid-template-columns:repeat(2,1fr);}
+        .rx-mc-top{flex-direction:column;}
+        .rx-dose-row{flex-direction:column; align-items:flex-start; gap:8px;}
+        .rx-dose-btns{width:100%; justify-content:flex-end;}
+        .rx-hero-row{flex-direction:column; align-items:flex-start;}
+    }
+</style>
+
+<!-- Toast -->
+<div class="rx-toast" id="rx-toast">
+    <span id="rx-toast-icon">✅</span>
+    <span id="rx-toast-msg">Action completed.</span>
+</div>
+
+<div class="rx-page">
+  <div class="rx-wrap">
+
+    <!-- HERO -->
+    <div class="rx-hero">
+        <div class="rx-breadcrumb"><a href="{% url 'patient_dashboard' %}">Dashboard</a> › Prescriptions</div>
+        <div class="rx-hero-row">
+            <div>
+                <h1 class="rx-hero-title">💊 Prescriptions</h1>
+                <p class="rx-hero-subtitle">View and manage your current medications and prescriptions.</p>
+            </div>
+            <div class="rx-hero-actions">
+                <a href="{% url 'patient_dashboard' %}" class="rx-btn-back">← Dashboard</a>
+                <button class="rx-btn-primary" onclick="openAddForm()">➕ Add Prescription</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- STATS -->
+    <div class="rx-stats" id="rx-stats">
+        <div class="rx-stat-card"><div class="rx-stat-icon blue">💊</div><div><div class="rx-stat-label">Active Meds</div><div class="rx-stat-value" id="stat-active">–</div></div></div>
+        <div class="rx-stat-card"><div class="rx-stat-icon green">✅</div><div><div class="rx-stat-label">Taken Today</div><div class="rx-stat-value" id="stat-taken">–</div></div></div>
+        <div class="rx-stat-card"><div class="rx-stat-icon red">⚠️</div><div><div class="rx-stat-label">Missed Today</div><div class="rx-stat-value" id="stat-missed">–</div></div></div>
+        <div class="rx-stat-card"><div class="rx-stat-icon orange">📊</div><div><div class="rx-stat-label">Adherence</div><div class="rx-stat-value" id="stat-adherence">–</div></div></div>
+    </div>
+
+    <!-- MAIN LAYOUT -->
+    <div class="rx-layout">
+
+        <!-- LEFT: Current + Past Medications -->
+        <div>
+            <h2 class="rx-section-title">🩺 Current Medications</h2>
+            <div class="rx-med-list" id="rx-med-list">
+                <!-- cards injected by JS -->
+            </div>
+
+            <!-- PAST MEDICATIONS -->
+            <h2 class="rx-section-title" style="margin-top:40px;">📁 Past Medications</h2>
+            <div class="rx-past-card" id="rx-past-list">
+                <!-- injected by JS -->
+            </div>
+        </div>
+
+        <!-- RIGHT COLUMN -->
+        <div class="rx-right">
+
+            <!-- ADD PRESCRIPTION FORM -->
+            <div class="rx-add-panel" id="rx-add-panel" style="display:none;">
+                <h2 class="rx-section-title" style="font-size:17px; margin-bottom:18px;">➕ Add Prescription</h2>
+                <div class="rx-form-group">
+                    <label class="rx-form-label" for="f-name">Medicine Name</label>
+                    <input class="rx-form-input" id="f-name" placeholder="e.g. Amoxicillin" />
+                </div>
+                <div class="rx-form-group">
+                    <label class="rx-form-label" for="f-dosage">Dosage</label>
+                    <input class="rx-form-input" id="f-dosage" placeholder="e.g. 500mg" />
+                </div>
+                <div class="rx-form-group">
+                    <label class="rx-form-label" for="f-freq">Frequency</label>
+                    <select class="rx-form-input" id="f-freq">
+                        <option value="Once daily">Once daily</option>
+                        <option value="Twice daily">Twice daily</option>
+                        <option value="3 times/day">3 times/day</option>
+                        <option value="Every 8 hours">Every 8 hours</option>
+                        <option value="As needed">As needed</option>
+                    </select>
+                </div>
+                <div class="rx-form-group">
+                    <label class="rx-form-label" for="f-duration">Duration</label>
+                    <input class="rx-form-input" id="f-duration" placeholder="e.g. 7 days" />
+                </div>
+                <div class="rx-form-group">
+                    <label class="rx-form-label" for="f-start">Start Date</label>
+                    <input class="rx-form-input" id="f-start" type="date" />
+                </div>
+                <div class="rx-form-group">
+                    <label class="rx-form-label" for="f-doctor">Doctor (optional)</label>
+                    <input class="rx-form-input" id="f-doctor" placeholder="e.g. Dr. Sharma" />
+                </div>
+                <button class="rx-btn-full" onclick="submitPrescription()">💾 Save Prescription</button>
+                <button class="rx-btn-cancel" onclick="closeAddForm()">Cancel</button>
+            </div>
+
+            <!-- REMINDERS -->
+            <div class="rx-alert-panel" id="rx-alert-panel">
+                <div class="rx-alert-title">🔔 Medication Reminders</div>
+                <div id="rx-reminders-list">
+                    <p style="font-size:13px;color:#92400E;text-align:center;">Checking for missed doses…</p>
+                </div>
+            </div>
+
+            <!-- AI TIPS -->
+            <div class="rx-tips-panel">
+                <div class="rx-tips-title">🧠 AI Health Tips</div>
+                <div class="rx-tip-item">Take antibiotics at evenly spaced intervals to maintain consistent drug levels.</div>
+                <div class="rx-tip-item">Never skip a dose of blood pressure medication — consistency is critical.</div>
+                <div class="rx-tip-item">Set alarms for each dose to build a strong adherence habit.</div>
+                <div class="rx-tip-item">Always complete the full prescribed duration, even if symptoms improve.</div>
+            </div>
+
+        </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ─────────────────────────────────────────────
+//  HELPERS
+// ─────────────────────────────────────────────
+const today     = new Date();
+const todayKey  = today.toISOString().split('T')[0];
+const nowHour   = today.getHours();
+
+function LS_get(k)    { try{return JSON.parse(localStorage.getItem(k));}catch{return null;} }
+function LS_set(k,v)  { localStorage.setItem(k,JSON.stringify(v)); }
+
+// Dose schedules by frequency label
+function doseTimes(freq) {
+    if (freq.includes('Once'))           return [{ label:'Morning', icon:'☀️', hour:8 }];
+    if (freq.includes('Twice'))          return [{ label:'Morning', icon:'☀️', hour:8 }, { label:'Night', icon:'🌙', hour:21 }];
+    if (freq.includes('3'))              return [{ label:'Morning', icon:'☀️', hour:8 }, { label:'Afternoon', icon:'🌤️', hour:13 }, { label:'Night', icon:'🌙', hour:21 }];
+    if (freq.includes('8 hours'))        return [{ label:'Morning', icon:'☀️', hour:8 }, { label:'Afternoon', icon:'🌤️', hour:16 }, { label:'Night', icon:'🌙', hour:0 }];
+    return [{ label:'As Needed', icon:'🕐', hour:-1 }];
+}
+
+// ─────────────────────────────────────────────
+//  MOCK DATA
+// ─────────────────────────────────────────────
+let SAMPLE_MEDS = [
+    { id:'med1', name:'Amoxicillin',   dosage:'500mg', freq:'3 times/day',  dur:'7 days',  start:'2026-04-04', doctor:'Dr. Aarav Sharma',  totalDays:7,  daysDone:4, status:'active'    },
+    { id:'med2', name:'Metformin',     dosage:'850mg', freq:'Twice daily',  dur:'30 days', start:'2026-03-15', doctor:'Dr. Riya Kapoor',   totalDays:30, daysDone:24, status:'active'   },
+    { id:'med3', name:'Paracetamol',   dosage:'650mg', freq:'As needed',    dur:'5 days',  start:'2026-04-06', doctor:'Dr. Kabir Das',     totalDays:5,  daysDone:2, status:'active'    },
+];
+
+let PAST_MEDS = [
+    { id:'past1', name:'Azithromycin', dosage:'250mg', freq:'Once daily',  dur:'5 days',  start:'2026-02-10', doctor:'Dr. Rohan Iyer',    adherence:100 },
+    { id:'past2', name:'Ibuprofen',    dosage:'400mg', freq:'Twice daily', dur:'3 days',  start:'2026-01-20', doctor:'Dr. Amit Verma',    adherence:83  },
+];
+
+// ─────────────────────────────────────────────
+//  STATE: dose status stored in localStorage
+//  doseState[medId][todayKey][slotLabel] = 'taken'|'missed'|'pending'
+// ─────────────────────────────────────────────
+function getDoseState(medId, slotLabel) {
+    const base = LS_get('rxDoseState') || {};
+    return base?.[medId]?.[todayKey]?.[slotLabel] || null;
+}
+
+function setDoseState(medId, slotLabel, newStatus) {
+    const base = LS_get('rxDoseState') || {};
+    if (!base[medId])             base[medId] = {};
+    if (!base[medId][todayKey])   base[medId][todayKey] = {};
+    base[medId][todayKey][slotLabel] = newStatus;
+    LS_set('rxDoseState', base);
+}
+
+// Auto-miss: if dose hour passed and still pending → mark missed
+function autoMissCheck(medId, slots) {
+    slots.forEach(slot => {
+        const cur = getDoseState(medId, slot.label);
+        if (!cur && slot.hour !== -1 && nowHour > slot.hour + 2) {
+            setDoseState(medId, slot.label, 'missed');
+        }
+    });
+}
+
+// ─────────────────────────────────────────────
+//  STATS
+// ─────────────────────────────────────────────
+function refreshStats() {
+    const active = SAMPLE_MEDS.length;
+    let takenToday = 0, missedToday = 0, totalDoses = 0;
+
+    SAMPLE_MEDS.forEach(m => {
+        const slots = doseTimes(m.freq);
+        slots.forEach(s => {
+            const st = getDoseState(m.id, s.label);
+            totalDoses++;
+            if (st === 'taken')  takenToday++;
+            if (st === 'missed') missedToday++;
+        });
+    });
+
+    const adherence = totalDoses ? Math.round((takenToday / totalDoses) * 100) : 0;
+    document.getElementById('stat-active').textContent    = active;
+    document.getElementById('stat-taken').textContent     = takenToday;
+    document.getElementById('stat-missed').textContent    = missedToday;
+    document.getElementById('stat-adherence').textContent = adherence + '%';
+}
+
+// ─────────────────────────────────────────────
+//  RENDER MEDICATION CARDS
+// ─────────────────────────────────────────────
+function progressClass(pct) {
+    if (pct < 40)  return 'low';
+    if (pct >= 80) return 'high';
+    return '';
+}
+
+function renderMedCards() {
+    const list = document.getElementById('rx-med-list');
+
+    if (SAMPLE_MEDS.length === 0) {
+        list.innerHTML = `<div class="rx-empty"><span>💊</span><h3>No active prescriptions</h3><p>Click "Add Prescription" to get started.</p></div>`;
+        return;
+    }
+
+    list.innerHTML = SAMPLE_MEDS.map(m => {
+        const slots   = doseTimes(m.freq);
+        autoMissCheck(m.id, slots);
+
+        const dayPct  = Math.round((m.daysDone / m.totalDays) * 100);
+        const hasMiss = slots.some(s => getDoseState(m.id, s.label) === 'missed');
+        const cardCls = hasMiss ? 'missed-card' : (dayPct === 100 ? 'completed-card' : '');
+
+        const doseRows = slots.map(s => {
+            const state = getDoseState(m.id, s.label) || (s.hour === -1 ? 'pending' : (nowHour < s.hour ? 'upcoming' : 'pending'));
+            const chipMap = { taken:'✅ Taken', missed:'❌ Missed', pending:'⏳ Pending', upcoming:'🔔 Upcoming' };
+            const chip    = chipMap[state] || '⏳ Pending';
+
+            const showBtns = (state === 'pending' || state === 'upcoming' || state === 'missed');
+
+            return `
+            <div class="rx-dose-row" id="row-${m.id}-${s.label}">
+                <div class="rx-dose-time">${s.icon} ${s.label}</div>
+                <div class="rx-dose-status">
+                    <span class="rx-dose-chip ${state}">${chip}</span>
+                    ${showBtns ? `
+                    <div class="rx-dose-btns">
+                        <button class="rx-dose-btn take" onclick="markDose('${m.id}','${s.label}','taken')">✔ Taken</button>
+                        <button class="rx-dose-btn skip" onclick="markDose('${m.id}','${s.label}','missed')">✘ Skip</button>
+                    </div>` : ''}
+                </div>
+            </div>`;
+        }).join('');
+
+        return `
+        <div class="rx-med-card ${cardCls}" id="card-${m.id}">
+            <div class="rx-mc-top">
+                <div>
+                    <div class="rx-mc-name">💊 ${m.name} <span class="rx-badge active">Active</span>${hasMiss ? '<span class="rx-badge missed" style="margin-left:4px;">⚠️ Missed</span>':''}</div>
+                    <div class="rx-mc-meta">
+                        <span>💉 ${m.dosage}</span>
+                        <span>🕐 ${m.freq}</span>
+                        ${m.doctor ? `<span>👨‍⚕️ ${m.doctor}</span>` : ''}
+                    </div>
+                </div>
+            </div>
+
+            <div class="rx-info-grid">
+                <div class="rx-info-item"><div class="rx-info-lbl">Dosage</div><div class="rx-info-val">${m.dosage}</div></div>
+                <div class="rx-info-item"><div class="rx-info-lbl">Frequency</div><div class="rx-info-val">${m.freq}</div></div>
+                <div class="rx-info-item"><div class="rx-info-lbl">Duration</div><div class="rx-info-val">${m.dur}</div></div>
+                <div class="rx-info-item"><div class="rx-info-lbl">Started</div><div class="rx-info-val">${m.start}</div></div>
+            </div>
+
+            <div class="rx-progress-area">
+                <div class="rx-progress-header">
+                    <span class="rx-progress-title">📅 ${m.daysDone}/${m.totalDays} days completed</span>
+                    <span class="rx-progress-pct">${dayPct}%</span>
+                </div>
+                <div class="rx-progress-bar-bg">
+                    <div class="rx-progress-bar-fill ${progressClass(dayPct)}" style="width:${dayPct}%"></div>
+                </div>
+            </div>
+
+            <div class="rx-dose-section">
+                <div class="rx-dose-label">Today's Dose Schedule</div>
+                ${doseRows}
+            </div>
+        </div>`;
+    }).join('');
+}
+
+// ─────────────────────────────────────────────
+//  MARK DOSE
+// ─────────────────────────────────────────────
+function markDose(medId, slotLabel, newStatus) {
+    setDoseState(medId, slotLabel, newStatus);
+    renderMedCards();
+    refreshStats();
+    buildReminders();
+
+    const msg   = newStatus === 'taken'
+        ? `✅ Dose marked as taken for ${slotLabel.toLowerCase()}!`
+        : `⚠️ Dose skipped for ${slotLabel.toLowerCase()}.`;
+    showToast(msg, newStatus === 'taken' ? 'success' : 'warning');
+}
+
+// ─────────────────────────────────────────────
+//  REMINDERS
+// ─────────────────────────────────────────────
+function buildReminders() {
+    const el    = document.getElementById('rx-reminders-list');
+    let alerts  = [];
+
+    SAMPLE_MEDS.forEach(m => {
+        const slots = doseTimes(m.freq);
+        slots.forEach(s => {
+            const st = getDoseState(m.id, s.label);
+            if (st === 'missed') {
+                alerts.push({ type:'missed', text:`<strong>${m.name} ${m.dosage}</strong> — ${s.icon} ${s.label} dose was missed!` });
+            } else if (!st && s.hour !== -1 && nowHour >= s.hour - 1 && nowHour <= s.hour + 2) {
+                alerts.push({ type:'due', text:`<strong>${m.name} ${m.dosage}</strong> — ${s.icon} ${s.label} dose is due now.` });
+            }
+        });
+    });
+
+    if (alerts.length === 0) {
+        el.innerHTML = `<div style="font-size:13px;color:#92400E;text-align:center;padding:8px 0;">🎉 All doses on track for today!</div>`;
+        return;
+    }
+
+    el.innerHTML = alerts.map(a => `
+        <div class="rx-alert-item">
+            <div class="rx-alert-icon">${a.type === 'missed' ? '🚨' : '🔔'}</div>
+            <div class="rx-alert-text">${a.text}</div>
+        </div>
+    `).join('');
+}
+
+// ─────────────────────────────────────────────
+//  PAST MEDICATIONS
+// ─────────────────────────────────────────────
+function renderPast() {
+    const el = document.getElementById('rx-past-list');
+    if (PAST_MEDS.length === 0) {
+        el.innerHTML = `<p style="font-size:13px;color:#64748B;text-align:center;padding:20px;">No past medications found.</p>`;
+        return;
+    }
+    el.innerHTML = PAST_MEDS.map(m => `
+        <div class="rx-past-item">
+            <div class="rx-past-info">
+                <h4>💊 ${m.name} <span style="font-weight:400;color:#94A3B8;font-size:12px;">(${m.dosage})</span></h4>
+                <p>${m.freq} · ${m.dur} · Started ${m.start} · ${m.doctor}</p>
+            </div>
+            <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;">
+                <span class="rx-badge completed">✅ Completed</span>
+                <span style="font-size:12px;color:#64748B;">${m.adherence}% adherence</span>
+            </div>
+        </div>
+    `).join('');
+}
+
+// ─────────────────────────────────────────────
+//  ADD PRESCRIPTION FORM
+// ─────────────────────────────────────────────
+function openAddForm() {
+    const p = document.getElementById('rx-add-panel');
+    p.style.display = 'block';
+    p.scrollIntoView({ behavior:'smooth', block:'start' });
+    document.getElementById('f-start').value = todayKey;
+}
+function closeAddForm() {
+    document.getElementById('rx-add-panel').style.display = 'none';
+}
+
+function submitPrescription() {
+    const name   = document.getElementById('f-name').value.trim();
+    const dosage = document.getElementById('f-dosage').value.trim();
+    const freq   = document.getElementById('f-freq').value;
+    const dur    = document.getElementById('f-duration').value.trim();
+    const start  = document.getElementById('f-start').value;
+    const doctor = document.getElementById('f-doctor').value.trim();
+
+    if (!name || !dosage || !dur || !start) {
+        showToast('❗ Please fill in all required fields.', 'error');
+        return;
+    }
+
+    const newMed = {
+        id: 'med' + Date.now(),
+        name, dosage, freq, dur,
+        start, doctor,
+        totalDays: parseInt(dur) || 7,
+        daysDone: 0,
+        status: 'active'
+    };
+
+    SAMPLE_MEDS.push(newMed);
+    closeAddForm();
+    renderMedCards();
+    refreshStats();
+    buildReminders();
+    showToast(`✅ ${name} added to your prescriptions!`, 'success');
+
+    // Clear form
+    ['f-name','f-dosage','f-duration','f-doctor'].forEach(id => document.getElementById(id).value = '');
+}
+
+// ─────────────────────────────────────────────
+//  TOAST
+// ─────────────────────────────────────────────
+let toastTimer;
+function showToast(msg, type='success') {
+    const t   = document.getElementById('rx-toast');
+    const icons = { success:'✅', warning:'⚠️', error:'❌' };
+    document.getElementById('rx-toast-icon').textContent = icons[type] || '✅';
+    document.getElementById('rx-toast-msg').textContent  = msg;
+    t.className = `rx-toast ${type} show`;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { t.classList.remove('show'); }, 3500);
+}
+
+// ─────────────────────────────────────────────
+//  INIT
+// ─────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', () => {
+    // Skeleton pulse, then load
+    document.getElementById('rx-med-list').innerHTML = [1,2,3].map(() => `
+        <div class="rx-med-card">
+            <div class="rx-skel" style="width:200px;height:22px;margin-bottom:10px;"></div>
+            <div class="rx-skel" style="width:100%;height:14px;margin-bottom:6px;"></div>
+            <div class="rx-skel" style="width:80%;height:14px;"></div>
+        </div>
+    `).join('');
+
+    setTimeout(() => {
+        renderMedCards();
+        renderPast();
+        refreshStats();
+        buildReminders();
+    }, 600);
+});
+</script>
+{% endblock %}

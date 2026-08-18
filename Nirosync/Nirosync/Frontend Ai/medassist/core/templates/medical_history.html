@@ -1,0 +1,238 @@
+{% extends "layout/base.html" %}
+
+{% block content %}
+<style>
+    .mh-page { background: radial-gradient(circle at top left,#F8FAFC 0,#FFFFFF 40%,#FAFBFC 100%); min-height: calc(100vh - 64px); padding-bottom: 80px; }
+    .mh-wrap { max-width: 1000px; margin: 0 auto; padding: 0 24px; }
+    h1,h2,h3,h4,p { margin: 0; }
+
+    /* HERO */
+    .mh-hero { padding: 36px 0 24px; }
+    .mh-breadcrumb { font-size: 13px; color: #64748B; margin-bottom: 14px; }
+    .mh-breadcrumb a { color: #3B82F6; text-decoration: none; font-weight: 500; }
+    .mh-breadcrumb a:hover { text-decoration: underline; }
+    .mh-hero-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px; margin-bottom: 6px; }
+    .mh-title { font-size: 28px; font-weight: 700; color: #0F172A; letter-spacing: -.4px; }
+    .mh-subtitle { font-size: 15px; color: #64748B; margin-bottom: 28px; }
+    .mh-back-btn { display: inline-flex; align-items: center; gap: 8px; background: #fff; color: #475569; border: 1px solid #CBD5E1; padding: 10px 18px; border-radius: 10px; font-size: 13px; font-weight: 600; text-decoration: none; transition: all .2s; box-shadow: 0 2px 6px rgba(15,23,42,.05); }
+    .mh-back-btn:hover { background: #F1F5F9; border-color: #94A3B8; transform: translateY(-1px); }
+
+    /* SEARCH + FILTER */
+    .mh-filter-row { display: flex; gap: 12px; margin-bottom: 24px; flex-wrap: wrap; }
+    .mh-search { flex: 1; min-width: 200px; position: relative; }
+    .mh-search input { width: 100%; padding: 10px 14px 10px 38px; border: 1px solid #CBD5E1; border-radius: 10px; font-size: 13px; background: #fff; outline: none; transition: all .2s; }
+    .mh-search input:focus { border-color: #3B82F6; box-shadow: 0 0 0 3px rgba(59,130,246,.1); }
+    .mh-search-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); font-size: 14px; color: #94A3B8; pointer-events: none; }
+    .mh-select { padding: 10px 30px 10px 12px; border: 1px solid #CBD5E1; border-radius: 10px; font-size: 13px; color: #475569; background: #fff url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 12 12"><path d="M2 4l4 4 4-4" stroke="%2364748B" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg>') no-repeat right 10px center; appearance: none; outline: none; cursor: pointer; }
+
+    /* CARDS */
+    .mh-list { display: flex; flex-direction: column; gap: 14px; }
+    .mh-card { background: #fff; border: 1px solid #E2E8F0; border-radius: 16px; padding: 22px 24px; box-shadow: 0 4px 12px rgba(15,23,42,.03); transition: all .2s; position: relative; overflow: hidden; }
+    .mh-card:hover { transform: translateY(-2px); box-shadow: 0 10px 26px rgba(15,23,42,.08); border-color: #CBD5E1; }
+    .mh-card::before { content: ''; position: absolute; top: 0; left: 0; width: 4px; height: 100%; border-radius: 4px 0 0 4px; }
+    .mh-card.low::before    { background: #22C55E; }
+    .mh-card.medium::before { background: #F59E0B; }
+    .mh-card.high::before   { background: #EF4444; }
+
+    .mh-card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
+    .mh-card-title { font-size: 16px; font-weight: 700; color: #0F172A; margin-bottom: 4px; }
+    .mh-card-date  { font-size: 12px; color: #94A3B8; display: flex; align-items: center; gap: 5px; }
+
+    /* Badge */
+    .mh-badge { padding: 4px 10px; border-radius: 99px; font-size: 11px; font-weight: 700; display: inline-flex; align-items: center; gap: 4px; }
+    .mh-badge.low    { background: #F0FDF4; color: #16A34A; }
+    .mh-badge.medium { background: #FFF7ED; color: #D97706; }
+    .mh-badge.high   { background: #FEF2F2; color: #DC2626; }
+
+    /* Info grid */
+    .mh-info-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .mh-info-item { background: #F8FAFC; border-radius: 10px; padding: 10px 12px; border: 1px solid #F1F5F9; }
+    .mh-info-lbl  { font-size: 10px; font-weight: 700; color: #94A3B8; text-transform: uppercase; letter-spacing: .5px; margin-bottom: 4px; }
+    .mh-info-val  { font-size: 13px; font-weight: 600; color: #334155; }
+
+    /* AI note */
+    .mh-ai-note { margin-top: 14px; background: linear-gradient(145deg,#F0F9FF,#E0F2FE); border: 1px solid #BAE6FD; border-radius: 10px; padding: 12px 14px; font-size: 13px; color: #0369A1; line-height: 1.6; display: flex; gap: 8px; align-items: flex-start; }
+
+    /* Stats row */
+    .mh-stats { display: grid; grid-template-columns: repeat(3,1fr); gap: 14px; margin-bottom: 24px; }
+    .mh-stat  { background: #fff; border: 1px solid #E2E8F0; border-radius: 14px; padding: 18px 20px; display: flex; align-items: center; gap: 12px; box-shadow: 0 3px 10px rgba(15,23,42,.03); }
+    .mh-stat-icon  { width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+    .mh-stat-icon.blue   { background: #EFF6FF; }
+    .mh-stat-icon.green  { background: #F0FDF4; }
+    .mh-stat-icon.orange { background: #FFF7ED; }
+    .mh-stat-lbl   { font-size: 11px; font-weight: 600; color: #94A3B8; text-transform: uppercase; letter-spacing: .5px; margin-bottom: 3px; }
+    .mh-stat-value { font-size: 22px; font-weight: 700; color: #0F172A; }
+
+    /* Empty */
+    .mh-empty { text-align: center; padding: 60px 20px; background: #fff; border: 1px dashed #CBD5E1; border-radius: 16px; color: #64748B; }
+    .mh-empty span { font-size: 36px; display: block; margin-bottom: 14px; }
+
+    @media(max-width:640px) { .mh-info-grid { grid-template-columns: repeat(2,1fr); } .mh-stats { grid-template-columns: repeat(2,1fr); } }
+</style>
+
+<div class="mh-page">
+  <div class="mh-wrap">
+
+    <div class="mh-hero">
+        <div class="mh-breadcrumb">
+            <a href="{% url 'patient_dashboard' %}">Dashboard</a> › Medical History
+        </div>
+        <div class="mh-hero-row">
+            <div>
+                <h1 class="mh-title">🩺 Medical History</h1>
+                <p class="mh-subtitle">A complete log of your past AI-assisted symptom analyses and consultations.</p>
+            </div>
+            <a href="{% url 'patient_dashboard' %}" class="mh-back-btn">← Back to Dashboard</a>
+        </div>
+    </div>
+
+    <!-- STATS -->
+    <div class="mh-stats">
+        <div class="mh-stat"><div class="mh-stat-icon blue">📋</div><div><div class="mh-stat-lbl">Total Records</div><div class="mh-stat-value" id="st-total">–</div></div></div>
+        <div class="mh-stat"><div class="mh-stat-icon green">🟢</div><div><div class="mh-stat-lbl">Low Risk</div><div class="mh-stat-value" id="st-low">–</div></div></div>
+        <div class="mh-stat"><div class="mh-stat-icon orange">🟠</div><div><div class="mh-stat-lbl">Medium / High</div><div class="mh-stat-value" id="st-urgent">–</div></div></div>
+    </div>
+
+    <!-- FILTERS -->
+    <div class="mh-filter-row">
+        <div class="mh-search">
+            <span class="mh-search-icon">🔍</span>
+            <input id="mh-search" type="text" placeholder="Search symptoms, doctor, diagnosis…" oninput="filterHistory()">
+        </div>
+        <select class="mh-select" id="mh-severity" onchange="filterHistory()">
+            <option value="all">All Severity</option>
+            <option value="low">Low Risk</option>
+            <option value="medium">Medium</option>
+            <option value="high">High Risk</option>
+        </select>
+        <select class="mh-select" id="mh-sort" onchange="filterHistory()">
+            <option value="newest">Newest First</option>
+            <option value="oldest">Oldest First</option>
+        </select>
+    </div>
+
+    <!-- CARDS -->
+    <div class="mh-list" id="mh-list"></div>
+
+  </div>
+</div>
+
+<script>
+const HISTORY = [
+    {
+        id: 1,
+        date: 'Mar 2, 2025',
+        symptoms: 'Fever, Headache',
+        duration: '2 days',
+        doctor: 'General Physician',
+        severity: 'low',
+        diagnosis: 'Likely viral episode',
+        ai_note: 'Patient reported onset of fever (100.4°F) and frontal headache. AI assessment indicates a viral episode. Recommended paracetamol, increased fluid intake, and rest.',
+        ts: new Date('2025-03-02')
+    },
+    {
+        id: 2,
+        date: 'Feb 20, 2025',
+        symptoms: 'Cough, Cold, Sore Throat',
+        duration: '4 days',
+        doctor: 'ENT Specialist',
+        severity: 'medium',
+        diagnosis: 'Upper Respiratory Infection',
+        ai_note: 'Persistent cough and nasal congestion noted. ENT referral advised. Prescribed antihistamines and steam inhalation therapy.',
+        ts: new Date('2025-02-20')
+    },
+    {
+        id: 3,
+        date: 'Jan 10, 2025',
+        symptoms: 'Chest tightness, Shortness of breath',
+        duration: '1 day',
+        doctor: 'Cardiologist',
+        severity: 'high',
+        diagnosis: 'Anxiety-induced hyperventilation',
+        ai_note: 'Chest tightness reported with no prior cardiac history. ECG normal. Stress and anxiety identified as root cause. Breathing exercises and follow-up recommended.',
+        ts: new Date('2025-01-10')
+    },
+    {
+        id: 4,
+        date: 'Nov 15, 2024',
+        symptoms: 'Lower back pain, Stiffness',
+        duration: '6 days',
+        doctor: 'Orthopaedic Surgeon',
+        severity: 'medium',
+        diagnosis: 'Lumbar Muscle Strain',
+        ai_note: 'Lower back pain following prolonged sitting. Muscle relaxants and physiotherapy exercises prescribed. 2-week follow-up scheduled.',
+        ts: new Date('2024-11-15')
+    },
+    {
+        id: 5,
+        date: 'Sep 5, 2024',
+        symptoms: 'Nausea, Stomach cramps, Diarrhoea',
+        duration: '2 days',
+        doctor: 'Gastroenterologist',
+        severity: 'low',
+        diagnosis: 'Viral Gastroenteritis',
+        ai_note: 'Acute onset of GI symptoms with no blood in stool. ORS and light diet recommended. Symptoms resolved within 48 hours.',
+        ts: new Date('2024-09-05')
+    },
+    {
+        id: 6,
+        date: 'Jul 22, 2024',
+        symptoms: 'Skin rash, Itching, Redness',
+        duration: '3 days',
+        doctor: 'Dermatologist',
+        severity: 'low',
+        diagnosis: 'Contact Dermatitis',
+        ai_note: 'Localised rash consistent with allergic contact reaction. Trigger identified as new laundry detergent. Hydrocortisone cream and antihistamine prescribed.',
+        ts: new Date('2024-07-22')
+    },
+];
+
+const severityLabel = { low: 'Low Risk', medium: 'Medium Risk', high: 'High Risk' };
+const severityIcon  = { low: '🟢', medium: '🟠', high: '🔴' };
+
+function filterHistory() {
+    const q   = document.getElementById('mh-search').value.toLowerCase();
+    const sev = document.getElementById('mh-severity').value;
+    const srt = document.getElementById('mh-sort').value;
+
+    let data = HISTORY.filter(r =>
+        (sev === 'all' || r.severity === sev) &&
+        (r.symptoms.toLowerCase().includes(q) || r.doctor.toLowerCase().includes(q) || r.diagnosis.toLowerCase().includes(q))
+    );
+
+    data = data.sort((a,b) => srt === 'newest' ? b.ts - a.ts : a.ts - b.ts);
+
+    // Update stats
+    document.getElementById('st-total').textContent  = HISTORY.length;
+    document.getElementById('st-low').textContent    = HISTORY.filter(r=>r.severity==='low').length;
+    document.getElementById('st-urgent').textContent = HISTORY.filter(r=>r.severity==='medium'||r.severity==='high').length;
+
+    const el = document.getElementById('mh-list');
+    if (!data.length) {
+        el.innerHTML = `<div class="mh-empty"><span>📭</span><h3 style="color:#0F172A;margin-bottom:6px;">No records found</h3><p>Try adjusting your search or filters.</p></div>`;
+        return;
+    }
+
+    el.innerHTML = data.map(r => `
+        <div class="mh-card ${r.severity}">
+            <div class="mh-card-top">
+                <div>
+                    <div class="mh-card-title">🩺 ${r.symptoms}</div>
+                    <div class="mh-card-date">📅 ${r.date} &nbsp;·&nbsp; ${r.diagnosis}</div>
+                </div>
+                <span class="mh-badge ${r.severity}">${severityIcon[r.severity]} ${severityLabel[r.severity]}</span>
+            </div>
+            <div class="mh-info-grid">
+                <div class="mh-info-item"><div class="mh-info-lbl">Duration</div><div class="mh-info-val">⏱ ${r.duration}</div></div>
+                <div class="mh-info-item"><div class="mh-info-lbl">Suggested Doctor</div><div class="mh-info-val">👨‍⚕️ ${r.doctor}</div></div>
+                <div class="mh-info-item"><div class="mh-info-lbl">Severity</div><div class="mh-info-val">${severityIcon[r.severity]} ${severityLabel[r.severity]}</div></div>
+            </div>
+            <div class="mh-ai-note">🤖 <span><strong style="display:block;margin-bottom:2px;">AI Notes</strong>${r.ai_note}</span></div>
+        </div>
+    `).join('');
+}
+
+document.addEventListener('DOMContentLoaded', filterHistory);
+</script>
+
+{% endblock %}

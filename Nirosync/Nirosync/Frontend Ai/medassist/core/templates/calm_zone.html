@@ -1,0 +1,4465 @@
+{% extends "layout/base.html" %}
+{% load static %}
+
+{% block content %}
+<style>
+    /* Calm Zone - Premium Pastel Theme */
+    :root {
+        /* Pastel Color Palette - Soft and Calming */
+        --pastel-pink: #ffe4ec;
+        --pastel-pink-dark: #ffb6c1;
+        --pastel-blue: #d6ecff;
+        --pastel-blue-dark: #a8d4ff;
+        --pastel-green: #e6f7ed;
+        --pastel-green-dark: #b8e6d3;
+        --pastel-yellow: #fff7cc;
+        --pastel-yellow-dark: #ffec99;
+        --pastel-lavender: #f0e6ff;
+        --pastel-lavender-dark: #e0ccff;
+        --pastel-peach: #ffe8d6;
+        --pastel-mint: #d6ffe8;
+        
+        /* UI Colors */
+        --bg-primary: #fafbfc;
+        --bg-secondary: #f5f7fa;
+        --text-primary: #2d3748;
+        --text-secondary: #4a5568;
+        --text-muted: #718096;
+        --border-light: #e2e8f0;
+        --white: #ffffff;
+        
+        /* Accent Colors */
+        --accent-rose: #ff7eb3;
+        --accent-sky: #60a5fa;
+        --accent-mint: #34d399;
+        --accent-sun: #fbbf24;
+        --accent-lavender: #a78bfa;
+        
+        /* Shadows */
+        --shadow-soft: 0 4px 20px rgba(0, 0, 0, 0.06);
+        --shadow-card: 0 8px 32px rgba(0, 0, 0, 0.08);
+        --shadow-hover: 0 12px 40px rgba(0, 0, 0, 0.12);
+        --shadow-glow-pink: 0 0 30px rgba(255, 182, 193, 0.4);
+        --shadow-glow-blue: 0 0 30px rgba(168, 212, 255, 0.4);
+        --shadow-glow-green: 0 0 30px rgba(184, 230, 211, 0.4);
+        --shadow-glow-yellow: 0 0 30px rgba(255, 236, 153, 0.4);
+        --shadow-glow-lavender: 0 0 30px rgba(224, 204, 255, 0.4);
+        
+        /* Transitions */
+        --transition-fast: 0.2s ease;
+        --transition-smooth: 0.3s ease;
+        --transition-slow: 0.5s ease;
+    }
+
+    .content {
+        margin-left: 0;
+        margin-top: 64px;
+        padding: 0;
+        background: linear-gradient(180deg, 
+            #fafbfc 0%, 
+            #f5f7fa 50%,
+            #fafbfc 100%);
+        min-height: calc(100vh - 64px);
+        position: relative;
+        overflow-x: hidden;
+    }
+
+    .content::before {
+        content: '';
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: 
+            radial-gradient(circle at 15% 20%, rgba(255, 228, 236, 0.6) 0%, transparent 40%),
+            radial-gradient(circle at 85% 80%, rgba(214, 236, 255, 0.6) 0%, transparent 40%),
+            radial-gradient(circle at 50% 50%, rgba(230, 247, 237, 0.4) 0%, transparent 40%),
+            radial-gradient(circle at 80% 30%, rgba(255, 247, 204, 0.4) 0%, transparent 35%);
+        pointer-events: none;
+        z-index: 1;
+    }
+
+    .container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 0 20px;
+    }
+
+    /* Header Styles */
+    .header {
+        background: rgba(255, 255, 255, 0.9);
+        backdrop-filter: blur(20px);
+        border-bottom: 1px solid var(--border-light);
+        position: sticky;
+        top: 0;
+        z-index: 100;
+        animation: slideDown 0.6s ease-out;
+        box-shadow: var(--shadow-soft);
+    }
+
+    .header-content {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 1rem 0;
+    }
+
+    .logo {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .logo i {
+        font-size: 1.8rem;
+        color: var(--primary-lavender);
+        animation: float 3s ease-in-out infinite;
+    }
+
+    .logo h1 {
+        font-family: 'Comfortaa', cursive;
+        font-size: 1.8rem;
+        color: var(--text-primary);
+        font-weight: 700;
+    }
+
+    .header-actions {
+        display: flex;
+        align-items: center;
+        gap: 1.5rem;
+    }
+
+    .quick-relief-btn {
+        background: linear-gradient(135deg, var(--pastel-pink-dark) 0%, var(--pastel-lavender-dark) 100%);
+        border: none;
+        padding: 0.75rem 1.5rem;
+        border-radius: 25px;
+        color: var(--text-primary);
+        font-weight: 600;
+        cursor: pointer;
+        transition: var(--transition-smooth);
+        box-shadow: var(--shadow-soft);
+    }
+
+    .quick-relief-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-glow-pink);
+    }
+
+    .mood-indicator {
+        padding: 0.5rem 1rem;
+        background: var(--pastel-green);
+        border: 1px solid var(--pastel-green-dark);
+        border-radius: 20px;
+        font-size: 0.9rem;
+        color: var(--text-secondary);
+    }
+
+    /* Main Content */
+    .main-content {
+        padding: 2rem 0;
+        min-height: 100vh;
+        position: relative;
+        z-index: 2;
+    }
+
+    /* Welcome Section */
+    .welcome-section {
+        margin-bottom: 3rem;
+        animation: fadeInUp 0.8s ease-out;
+    }
+
+    .welcome-card {
+        background: linear-gradient(135deg, var(--white) 0%, var(--pastel-blue) 100%);
+        backdrop-filter: blur(20px);
+        border-radius: 24px;
+        padding: 2.5rem;
+        text-align: center;
+        box-shadow: var(--shadow-card);
+        border: 1px solid var(--pastel-blue-dark);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .welcome-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: linear-gradient(90deg, var(--pastel-pink-dark), var(--pastel-blue-dark), var(--pastel-green-dark), var(--pastel-yellow-dark));
+    }
+
+    .welcome-card h2 {
+        font-family: 'Comfortaa', cursive;
+        font-size: 2rem;
+        margin-bottom: 1rem;
+        color: var(--text-primary);
+        font-weight: 700;
+    }
+
+    .welcome-card p {
+        font-size: 1.1rem;
+        color: var(--text-secondary);
+        margin-bottom: 1.5rem;
+        font-style: italic;
+    }
+
+    .mood-prompt-btn {
+        background: linear-gradient(135deg, var(--pastel-pink) 0%, var(--pastel-pink-dark) 100%);
+        border: none;
+        padding: 1rem 2rem;
+        border-radius: 30px;
+        font-size: 1rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition: var(--transition-smooth);
+        box-shadow: var(--shadow-glow);
+        color: white;
+    }
+
+    .mood-prompt-btn:hover {
+        transform: scale(1.05);
+        box-shadow: var(--shadow-glow-pink);
+    }
+
+    /* Dashboard Section */
+    .dashboard-section {
+        margin-bottom: 3rem;
+        animation: fadeInUp 1s ease-out;
+    }
+
+    .dashboard-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 2rem;
+        margin-bottom: 2rem;
+        max-width: 800px;
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    .dashboard-card {
+        background: var(--white);
+        border-radius: 24px;
+        padding: 2rem;
+        cursor: pointer;
+        transition: var(--transition-smooth);
+        box-shadow: var(--shadow-card);
+        border: 2px solid transparent;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .dashboard-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        opacity: 0;
+        transition: opacity 0.3s ease;
+    }
+
+    .dashboard-card:hover::before {
+        opacity: 1;
+    }
+
+    .dashboard-card:hover {
+        transform: translateY(-8px);
+        box-shadow: var(--shadow-hover);
+    }
+
+    .dashboard-card:active {
+        transform: translateY(-4px);
+        transition: all 0.1s ease;
+    }
+
+    /* Card-specific colors with pastel theme */
+    .breathe-card {
+        background: linear-gradient(135deg, var(--pastel-blue) 0%, var(--white) 100%);
+        border: 2px solid var(--pastel-blue-dark);
+    }
+
+    .breathe-card::before {
+        background: var(--pastel-blue-dark);
+    }
+
+    .breathe-card:hover {
+        box-shadow: var(--shadow-glow-blue);
+        border-color: var(--pastel-blue-dark);
+    }
+
+    .breathe-card .card-icon {
+        background: linear-gradient(135deg, var(--pastel-blue-dark) 0%, var(--accent-sky) 100%);
+        box-shadow: 0 8px 20px rgba(168, 212, 255, 0.5);
+    }
+
+    .games-card {
+        background: linear-gradient(135deg, var(--pastel-pink) 0%, var(--white) 100%);
+        border: 2px solid var(--pastel-pink-dark);
+    }
+
+    .games-card::before {
+        background: var(--pastel-pink-dark);
+    }
+
+    .games-card:hover {
+        box-shadow: var(--shadow-glow-pink);
+        border-color: var(--pastel-pink-dark);
+    }
+
+    .games-card .card-icon {
+        background: linear-gradient(135deg, var(--pastel-pink-dark) 0%, var(--accent-rose) 100%);
+        box-shadow: 0 8px 20px rgba(255, 182, 193, 0.5);
+    }
+
+    .quotes-card {
+        background: linear-gradient(135deg, var(--pastel-lavender) 0%, var(--white) 100%);
+        border: 2px solid var(--pastel-lavender-dark);
+    }
+
+    .quotes-card::before {
+        background: var(--pastel-lavender-dark);
+    }
+
+    .quotes-card:hover {
+        box-shadow: var(--shadow-glow-lavender);
+        border-color: var(--pastel-lavender-dark);
+    }
+
+    .quotes-card .card-icon {
+        background: linear-gradient(135deg, var(--pastel-lavender-dark) 0%, var(--accent-lavender) 100%);
+        box-shadow: 0 8px 20px rgba(224, 204, 255, 0.5);
+    }
+
+    .journal-card {
+        background: linear-gradient(135deg, var(--pastel-yellow) 0%, var(--white) 100%);
+        border: 2px solid var(--pastel-yellow-dark);
+    }
+
+    .journal-card::before {
+        background: var(--pastel-yellow-dark);
+    }
+
+    .journal-card:hover {
+        box-shadow: var(--shadow-glow-yellow);
+        border-color: var(--pastel-yellow-dark);
+    }
+
+    .journal-card .card-icon {
+        background: linear-gradient(135deg, var(--pastel-yellow-dark) 0%, var(--accent-sun) 100%);
+        box-shadow: 0 8px 20px rgba(255, 236, 153, 0.5);
+    }
+
+    .card-icon {
+        width: 70px;
+        height: 70px;
+        border-radius: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 1.5rem;
+        font-size: 2rem;
+        color: white;
+        transition: var(--transition-smooth);
+    }
+
+    .dashboard-card:hover .card-icon {
+        transform: scale(1.1) rotate(5deg);
+    }
+
+    .dashboard-card h3 {
+        font-family: 'Comfortaa', cursive;
+        font-size: 1.5rem;
+        margin-bottom: 0.75rem;
+        color: var(--text-primary);
+        font-weight: 700;
+    }
+
+    .dashboard-card p {
+        font-size: 0.95rem;
+        color: var(--text-secondary);
+        margin-bottom: 1.5rem;
+        line-height: 1.5;
+    }
+
+    .card-arrow {
+        position: absolute;
+        bottom: 1.5rem;
+        right: 1.5rem;
+        width: 40px;
+        height: 40px;
+        border-radius: 12px;
+        background: var(--bg-secondary);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--text-muted);
+        transition: var(--transition-smooth);
+        border: 1px solid var(--border-light);
+    }
+
+    .dashboard-card:hover .card-arrow {
+        background: var(--pastel-lavender);
+        color: var(--text-primary);
+        transform: translateX(5px);
+    }
+
+    /* Section Content */
+    .section-content {
+        display: none;
+        animation: fadeIn 0.5s ease-out;
+    }
+
+    .section-content.active {
+        display: block;
+    }
+
+    .hidden-section {
+        display: none;
+        animation: slideInRight 0.5s ease-out;
+    }
+
+    .hidden-section.active {
+        display: block;
+    }
+
+    .back-btn {
+        background: var(--white);
+        border: 2px solid var(--pastel-lavender);
+        padding: 0.75rem 1.5rem;
+        border-radius: 25px;
+        color: var(--text-primary);
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        margin-bottom: 2rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        box-shadow: var(--shadow-soft);
+    }
+
+    .back-btn:hover {
+        background: var(--pastel-lavender);
+        color: var(--text-primary);
+        border-color: var(--pastel-lavender-dark);
+        transform: translateX(-4px);
+        box-shadow: var(--shadow-card);
+    }
+
+    /* Animations */
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+        }
+        to {
+            opacity: 1;
+        }
+    }
+
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @keyframes slideDown {
+        from {
+            opacity: 0;
+            transform: translateY(-20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @keyframes slideInRight {
+        from {
+            opacity: 0;
+            transform: translateX(100px);
+        }
+        to {
+            opacity: 1;
+            transform: translateX(0);
+        }
+    }
+
+    @keyframes float {
+        0%, 100% {
+            transform: translateY(0);
+        }
+        50% {
+            transform: translateY(-10px);
+        }
+    }
+
+    @keyframes bounce {
+        0%, 20%, 50%, 80%, 100% {
+            transform: translateY(0);
+        }
+        40% {
+            transform: translateY(-5px);
+        }
+        60% {
+            transform: translateY(-3px);
+        }
+    }
+
+    /* Responsive Design */
+    @media (max-width: 768px) {
+        .header-content {
+            flex-direction: column;
+            gap: 1rem;
+        }
+        
+        .dashboard-grid {
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.5rem;
+            max-width: 100%;
+        }
+        
+        .dashboard-card {
+            padding: 1.5rem;
+        }
+        
+        .card-icon {
+            width: 60px;
+            height: 60px;
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+        }
+        
+        .dashboard-card h3 {
+            font-size: 1.3rem;
+        }
+        
+        .dashboard-card p {
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+        }
+        
+        .card-arrow {
+            width: 35px;
+            height: 35px;
+            top: 1.5rem;
+            right: 1.5rem;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .container {
+            padding: 0 15px;
+        }
+        
+        .dashboard-grid {
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+            max-width: 100%;
+        }
+        
+        .dashboard-card {
+            padding: 1.5rem;
+        }
+        
+        .welcome-card {
+            padding: 1.5rem;
+        }
+    }
+
+    /* Scrollbar Styling */
+    ::-webkit-scrollbar {
+        width: 8px;
+    }
+
+    ::-webkit-scrollbar-track {
+        background: var(--light-gray);
+        border-radius: 4px;
+    }
+
+    ::-webkit-scrollbar-thumb {
+        background: var(--primary-lavender);
+        border-radius: 4px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+        background: var(--primary-blue);
+    }
+
+    /* Modal Styles */
+    .modal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.5);
+        backdrop-filter: blur(5px);
+        z-index: 1000;
+        animation: fadeIn 0.3s ease-out;
+    }
+
+    .modal.show {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .modal-content {
+        background: white;
+        border-radius: 20px;
+        width: 90%;
+        max-width: 600px;
+        max-height: 80vh;
+        overflow-y: auto;
+        box-shadow: var(--shadow-hover);
+        animation: slideUp 0.3s ease-out;
+    }
+
+    .modal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 1.5rem;
+        border-bottom: 1px solid var(--medium-gray);
+    }
+
+    .modal-header h3 {
+        font-family: 'Comfortaa', cursive;
+        color: var(--text-dark);
+    }
+
+    .close-btn {
+        background: none;
+        border: none;
+        font-size: 1.5rem;
+        color: var(--text-light);
+        cursor: pointer;
+        transition: var(--transition-smooth);
+    }
+
+    .close-btn:hover {
+        color: var(--text-dark);
+        transform: rotate(90deg);
+    }
+
+    .modal-body {
+        padding: 2rem;
+    }
+
+    @keyframes slideUp {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    /* Success Message */
+    .success-message {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        background: var(--primary-green);
+        color: white;
+        padding: 1rem 1.5rem;
+        border-radius: 10px;
+        box-shadow: var(--shadow-soft);
+        display: none;
+        align-items: center;
+        gap: 0.5rem;
+        z-index: 1001;
+        animation: slideInRight 0.3s ease-out;
+    }
+
+    .success-message.show {
+        display: flex;
+    }
+</style>
+
+<!-- Header -->
+<header class="header">
+    <div class="container">
+        <div class="header-content">
+            <div class="logo">
+                <i class="fas fa-spa"></i>
+                <h1>Calm Zone</h1>
+            </div>
+            <div class="header-actions">
+                <button class="quick-relief-btn" onclick="openRandomActivity()">
+                    <i class="fas fa-magic"></i>
+                    Quick Relief
+                </button>
+                <div class="mood-indicator">
+                    <span id="currentMood">How are you feeling?</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</header>
+
+<!-- Main Content -->
+<main class="main-content">
+    <div class="container">
+        <!-- Welcome Section -->
+        <section class="welcome-section">
+            <div class="welcome-card">
+                <h2>Welcome to Your Peaceful Space</h2>
+                <p id="motivationalQuote">Take a moment for yourself today. You deserve this peace.</p>
+                <div class="daily-mood-prompt">
+                    <button class="mood-prompt-btn" onclick="showMoodPrompt()">
+                        <i class="fas fa-heart"></i>
+                        How are you feeling today?
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Dashboard Section -->
+        <section class="dashboard-section">
+            <div class="dashboard-grid">
+                <!-- Breathe Card -->
+                <div class="dashboard-card breathe-card" onclick="openSection('breathe')">
+                    <div class="card-icon">
+                        <i class="fas fa-wind"></i>
+                    </div>
+                    <h3>Breathe</h3>
+                    <p>Guided breathing exercises for instant calm</p>
+                    <div class="card-arrow">
+                        <i class="fas fa-arrow-right"></i>
+                    </div>
+                </div>
+
+                <!-- Games Card -->
+                <div class="dashboard-card games-card" onclick="openSection('games')">
+                    <div class="card-icon">
+                        <i class="fas fa-gamepad"></i>
+                    </div>
+                    <h3>Games</h3>
+                    <p>Gentle games to soothe your mind</p>
+                    <div class="card-arrow">
+                        <i class="fas fa-arrow-right"></i>
+                    </div>
+                </div>
+
+                <!-- Quotes Card -->
+                <div class="dashboard-card quotes-card" onclick="openSection('quotes')">
+                    <div class="card-icon">
+                        <i class="fas fa-quote-left"></i>
+                    </div>
+                    <h3>Quotes</h3>
+                    <p>Inspiring words for peace and mindfulness</p>
+                    <div class="card-arrow">
+                        <i class="fas fa-arrow-right"></i>
+                    </div>
+                </div>
+
+                <!-- Mood Journal Card -->
+                <div class="dashboard-card journal-card" onclick="openSection('journal')">
+                    <div class="card-icon">
+                        <i class="fas fa-journal-whills"></i>
+                    </div>
+                    <h3>Mood Journal</h3>
+                    <p>Track your emotional journey</p>
+                    <div class="card-arrow">
+                        <i class="fas fa-arrow-right"></i>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section Content (Hidden by default) -->
+        <div id="sectionContent" class="section-content">
+            <!-- Content will be loaded here dynamically -->
+        </div>
+
+        <!-- Hidden Sections (Initial Content) -->
+        <div id="breatheSection" class="hidden-section">
+            <div class="section-header">
+                <button class="back-btn" onclick="closeSection()">
+                    <i class="fas fa-arrow-left"></i>
+                    Back to Dashboard
+                </button>
+                <h3><i class="fas fa-wind"></i> Breathing Exercises</h3>
+                <p>Find your calm with guided breathing</p>
+            </div>
+            
+            <!-- Breathing Exercise Modal -->
+            <div class="breathing-modal">
+                <div class="breathing-container">
+                    <div class="breathing-circle" id="breathingCircle">
+                        <div class="breathing-inner-circle"></div>
+                        <div class="breathing-text" id="breathingText">Ready to Begin</div>
+                    </div>
+                    
+                    <div class="breathing-controls">
+                        <div class="timer-options">
+                            <button class="timer-btn active" data-duration="1" onclick="setBreathingDuration(1)">1 min</button>
+                            <button class="timer-btn" data-duration="3" onclick="setBreathingDuration(3)">3 min</button>
+                            <button class="timer-btn" data-duration="5" onclick="setBreathingDuration(5)">5 min</button>
+                        </div>
+                        
+                        <div class="breathing-actions">
+                            <button class="start-breathing-btn" id="startBreathingBtn" onclick="toggleBreathing()">
+                                <i class="fas fa-play"></i> Start Breathing
+                            </button>
+                            <button class="reset-breathing-btn" onclick="resetBreathing()">
+                                <i class="fas fa-redo"></i> Reset
+                            </button>
+                        </div>
+                        
+                        <div class="breathing-info">
+                            <div class="breathing-technique">
+                                <h4>4-7-8 Breathing Technique</h4>
+                                <p>Inhale for 4 seconds • Hold for 7 seconds • Exhale for 8 seconds</p>
+                            </div>
+                            <div class="breathing-progress">
+                                <div class="progress-bar">
+                                    <div class="progress-fill" id="breathingProgress"></div>
+                                </div>
+                                <div class="progress-text">
+                                    <span id="breathingCycle">Cycle 0</span> • <span id="breathingTime">0:00</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="gamesSection" class="hidden-section">
+            <div class="section-header">
+                <button class="back-btn" onclick="closeSection()">
+                    <i class="fas fa-arrow-left"></i>
+                    Back to Dashboard
+                </button>
+                <h3><i class="fas fa-gamepad"></i> Relaxation Games</h3>
+                <p>Gentle activities to soothe your mind</p>
+            </div>
+            
+            <!-- Games Dashboard -->
+            <div class="games-dashboard" id="gamesDashboard">
+                <div class="games-row">
+                    <!-- Color Therapy Card -->
+                    <div class="game-card-wrapper">
+                        <div class="game-card" onclick="openGame('colorTherapy')">
+                            <div class="game-card-icon pink">
+                                <i class="fas fa-palette"></i>
+                            </div>
+                            <h4>Color Therapy</h4>
+                            <p class="card-tagline">Test your mind with the Stroop Effect challenge</p>
+                            <span class="play-btn">Play Now <i class="fas fa-arrow-right"></i></span>
+                        </div>
+                        <div class="game-description">
+                            <h5>🧠 Color Therapy Game</h5>
+                            <div class="desc-item">
+                                <span class="desc-label">Description:</span>
+                                <span class="desc-text">A brain-challenging Stroop effect game</span>
+                            </div>
+                            <div class="desc-item">
+                                <span class="desc-label">How to Play:</span>
+                                <span class="desc-text">Select the actual color of the text, not the word</span>
+                            </div>
+                            <div class="desc-item benefit">
+                                <span class="desc-label">Benefit:</span>
+                                <span class="desc-text">Improves focus and reduces mental stress</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Bubble Pop Card -->
+                    <div class="game-card-wrapper">
+                        <div class="game-card" onclick="openGame('bubblePop')">
+                            <div class="game-card-icon blue">
+                                <i class="fas fa-circle"></i>
+                            </div>
+                            <h4>Bubble Pop</h4>
+                            <p class="card-tagline">Pop bubbles and relax your mind</p>
+                            <span class="play-btn">Play Now <i class="fas fa-arrow-right"></i></span>
+                        </div>
+                        <div class="game-description">
+                            <h5>🫧 Bubble Pop Game</h5>
+                            <div class="desc-item">
+                                <span class="desc-label">Description:</span>
+                                <span class="desc-text">A relaxing bubble popping game</span>
+                            </div>
+                            <div class="desc-item">
+                                <span class="desc-label">How to Play:</span>
+                                <span class="desc-text">Click on floating bubbles to pop them</span>
+                            </div>
+                            <div class="desc-item benefit">
+                                <span class="desc-label">Benefit:</span>
+                                <span class="desc-text">Provides satisfaction and reduces anxiety</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Memory Match Card -->
+                    <div class="game-card-wrapper">
+                        <div class="game-card" onclick="openGame('memoryMatch')">
+                            <div class="game-card-icon green">
+                                <i class="fas fa-brain"></i>
+                            </div>
+                            <h4>Memory Match</h4>
+                            <p class="card-tagline">Find matching pairs of calming symbols</p>
+                            <span class="play-btn">Play Now <i class="fas fa-arrow-right"></i></span>
+                        </div>
+                        <div class="game-description">
+                            <h5>🧩 Memory Match Game</h5>
+                            <div class="desc-item">
+                                <span class="desc-label">Description:</span>
+                                <span class="desc-text">A visual memory enhancement game</span>
+                            </div>
+                            <div class="desc-item">
+                                <span class="desc-label">How to Play:</span>
+                                <span class="desc-text">Match identical cards by remembering positions</span>
+                            </div>
+                            <div class="desc-item benefit">
+                                <span class="desc-label">Benefit:</span>
+                                <span class="desc-text">Improves memory and concentration</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Games Container -->
+            <div class="games-container" id="gamesContainer" style="display: none;">
+                <!-- Back to Games Button -->
+                <div class="back-to-games">
+                    <button class="back-btn" onclick="backToGames()">
+                        <i class="fas fa-arrow-left"></i> Back to Games
+                    </button>
+                </div>
+                
+                <!-- Color Therapy Game - Stroop Effect -->
+                <div class="game-section" id="colorTherapyGame">
+                    <div class="game-header">
+                        <h4><i class="fas fa-palette"></i> Color Therapy - Stroop Effect</h4>
+                        <p>Select the COLOR of the text (not the word itself)</p>
+                    </div>
+                    
+                    <div class="stroop-game">
+                        <div class="game-stats">
+                            <div class="stat">
+                                <span class="stat-label">Score</span>
+                                <span class="stat-value" id="stroopScore">0</span>
+                            </div>
+                            <div class="stat">
+                                <span class="stat-label">Round</span>
+                                <span class="stat-value" id="stroopRound">1</span>
+                            </div>
+                            <div class="stat">
+                                <span class="stat-label">Timer</span>
+                                <span class="stat-value" id="stroopTimer">30s</span>
+                            </div>
+                        </div>
+                        
+                        <div class="stroop-display">
+                            <div class="word-display" id="stroopWord">Purple</div>
+                            <p class="instruction">What color is this text?</p>
+                        </div>
+                        
+                        <div class="color-options" id="colorOptions">
+                            <!-- Options will be dynamically generated -->
+                        </div>
+                        
+                        <div class="game-controls">
+                            <button class="game-btn" onclick="startStroopGame()">
+                                <i class="fas fa-play"></i> Start Game
+                            </button>
+                            <button class="game-btn" onclick="resetStroopGame()">
+                                <i class="fas fa-redo"></i> Reset
+                            </button>
+                        </div>
+                        
+                        <div class="feedback-message" id="stroopFeedback"></div>
+                    </div>
+                </div>
+                
+                <!-- Bubble Pop Game -->
+                <div class="game-section" id="bubblePopGame">
+                    <div class="game-header">
+                        <h4><i class="fas fa-circle"></i> Bubble Pop</h4>
+                        <p>Click the bubbles to pop them and relax</p>
+                    </div>
+                    
+                    <div class="bubble-game">
+                        <div class="game-stats">
+                            <div class="stat">
+                                <span class="stat-label">Popped</span>
+                                <span class="stat-value" id="bubbleScore">0</span>
+                            </div>
+                            <div class="stat">
+                                <span class="stat-label">Time</span>
+                                <span class="stat-value" id="bubbleTime">60s</span>
+                            </div>
+                        </div>
+                        
+                        <div class="bubble-container" id="bubbleContainer">
+                            <!-- Bubbles will be generated here -->
+                        </div>
+                        
+                        <div class="game-controls">
+                            <button class="game-btn" onclick="startBubbleGame()">
+                                <i class="fas fa-play"></i> Start Popping
+                            </button>
+                            <button class="game-btn" onclick="resetBubbleGame()">
+                                <i class="fas fa-redo"></i> Reset
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Memory Match Game -->
+                <div class="game-section" id="memoryMatchGame">
+                    <div class="game-header">
+                        <h4><i class="fas fa-brain"></i> Memory Match</h4>
+                        <p>Find matching pairs of calming symbols</p>
+                    </div>
+                    
+                    <div class="memory-game">
+                        <div class="game-stats">
+                            <div class="stat">
+                                <span class="stat-label">Moves</span>
+                                <span class="stat-value" id="memoryMoves">0</span>
+                            </div>
+                            <div class="stat">
+                                <span class="stat-label">Pairs</span>
+                                <span class="stat-value" id="memoryPairs">0/6</span>
+                            </div>
+                        </div>
+                        
+                        <div class="memory-grid" id="memoryGrid">
+                            <!-- Memory cards will be generated here -->
+                        </div>
+                        
+                        <div class="game-controls">
+                            <button class="game-btn" onclick="startMemoryGame()">
+                                <i class="fas fa-play"></i> New Game
+                            </button>
+                            <button class="game-btn" onclick="resetMemoryGame()">
+                                <i class="fas fa-redo"></i> Reset
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+            </div>
+        </div>
+
+        <div id="quotesSection" class="hidden-section">
+            <div class="section-header">
+                <button class="back-btn" onclick="closeSection()">
+                    <i class="fas fa-arrow-left"></i>
+                    Back to Dashboard
+                </button>
+                <h3><i class="fas fa-quote-left"></i> Daily Quotes</h3>
+                <p>Inspiring words for inner peace and mindfulness</p>
+            </div>
+
+            <div class="quotes-container">
+                <!-- Quote Categories -->
+                <div class="quotes-categories">
+                    <button class="quote-category-btn active" data-category="emotional" onclick="filterQuotes('emotional')">
+                        <span class="category-icon">💙</span>
+                        <span>Emotional</span>
+                    </button>
+                    <button class="quote-category-btn" data-category="motivational" onclick="filterQuotes('motivational')">
+                        <span class="category-icon">💪</span>
+                        <span>Motivational</span>
+                    </button>
+                    <button class="quote-category-btn" data-category="calm" onclick="filterQuotes('calm')">
+                        <span class="category-icon">🌿</span>
+                        <span>Calm</span>
+                    </button>
+                    <button class="quote-category-btn" data-category="happiness" onclick="filterQuotes('happiness')">
+                        <span class="category-icon">😊</span>
+                        <span>Happiness</span>
+                    </button>
+                    <button class="quote-category-btn" data-category="focus" onclick="filterQuotes('focus')">
+                        <span class="category-icon">🧠</span>
+                        <span>Focus</span>
+                    </button>
+                    <button class="quote-category-btn" data-category="sleep" onclick="filterQuotes('sleep')">
+                        <span class="category-icon">🌙</span>
+                        <span>Sleep</span>
+                    </button>
+                    <button class="quote-category-btn" data-category="selflove" onclick="filterQuotes('selflove')">
+                        <span class="category-icon">❤️</span>
+                        <span>Self-Love</span>
+                    </button>
+                </div>
+
+                <!-- Quote Display Card -->
+                <div class="quote-display-card">
+                    <div class="quote-content">
+                        <div class="quote-icon">
+                            <i class="fas fa-quote-left"></i>
+                        </div>
+                        <p class="quote-text" id="quoteText">Loading...</p>
+                        <p class="quote-author" id="quoteAuthor">— Unknown</p>
+                    </div>
+                    <div class="quote-actions">
+                        <button class="quote-btn primary" onclick="nextQuote()">
+                            <i class="fas fa-forward"></i>
+                            <span>Next Quote</span>
+                        </button>
+                        <button class="quote-btn secondary" onclick="randomQuote()">
+                            <i class="fas fa-random"></i>
+                            <span>Random</span>
+                        </button>
+                        <button class="quote-btn secondary" onclick="copyQuote()">
+                            <i class="fas fa-copy"></i>
+                            <span>Copy</span>
+                        </button>
+                        <button class="quote-btn secondary" onclick="saveQuote()">
+                            <i class="fas fa-heart"></i>
+                            <span>Save</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Saved Quotes Section -->
+                <div class="saved-quotes-section" id="savedQuotesSection">
+                    <h3><i class="fas fa-bookmark"></i> Your Saved Quotes</h3>
+                    <div class="saved-quotes-grid" id="savedQuotesGrid">
+                        <!-- Saved quotes will be dynamically added here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="journalSection" class="hidden-section">
+            <div class="section-header">
+                <button class="back-btn" onclick="closeSection()">
+                    <i class="fas fa-arrow-left"></i>
+                    Back to Dashboard
+                </button>
+                <h3><i class="fas fa-journal-whills"></i> Mood Journal</h3>
+                <p>Track your emotional journey</p>
+            </div>
+            
+            <div class="mood-journal-content">
+                <!-- Mood Entry Form -->
+                <div class="mood-entry-form">
+                    <div class="form-header">
+                        <h4>How are you feeling right now?</h4>
+                        <p>Select your mood and add a note to track your emotional journey</p>
+                    </div>
+                    
+                    <div class="mood-selector">
+                        <div class="emoji-grid">
+                            <div class="mood-emoji" data-mood="happy" onclick="selectMood('happy')">
+                                <span class="emoji">😊</span>
+                                <span class="mood-label">Happy</span>
+                            </div>
+                            <div class="mood-emoji" data-mood="calm" onclick="selectMood('calm')">
+                                <span class="emoji">😌</span>
+                                <span class="mood-label">Calm</span>
+                            </div>
+                            <div class="mood-emoji" data-mood="anxious" onclick="selectMood('anxious')">
+                                <span class="emoji">😰</span>
+                                <span class="mood-label">Anxious</span>
+                            </div>
+                            <div class="mood-emoji" data-mood="sad" onclick="selectMood('sad')">
+                                <span class="emoji">😢</span>
+                                <span class="mood-label">Sad</span>
+                            </div>
+                            <div class="mood-emoji" data-mood="excited" onclick="selectMood('excited')">
+                                <span class="emoji">🤗</span>
+                                <span class="mood-label">Excited</span>
+                            </div>
+                            <div class="mood-emoji" data-mood="tired" onclick="selectMood('tired')">
+                                <span class="emoji">😴</span>
+                                <span class="mood-label">Tired</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mood-note-section">
+                        <div class="note-header">
+                            <i class="fas fa-pen"></i>
+                            <span>Add a note (optional)</span>
+                        </div>
+                        <textarea id="moodNote" placeholder="What's on your mind? How was your day? What made you feel this way?"></textarea>
+                        <div class="note-actions">
+                            <button class="save-mood-btn" onclick="saveMoodEntry()">
+                                <i class="fas fa-save"></i>
+                                Save Entry
+                            </button>
+                            <button class="clear-mood-btn" onclick="clearMoodForm()">
+                                <i class="fas fa-eraser"></i>
+                                Clear
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Mood History & Analytics -->
+                <div class="mood-analytics">
+                    <div class="analytics-header">
+                        <h4>Your Mood Journey</h4>
+                        <div class="view-toggle">
+                            <button class="view-btn active" onclick="toggleMoodView('history')">History</button>
+                            <button class="view-btn" onclick="toggleMoodView('analytics')">Analytics</button>
+                        </div>
+                    </div>
+                    
+                    <!-- Mood History View -->
+                    <div id="moodHistoryView" class="mood-view active">
+                        <div class="history-filters">
+                            <select id="historyFilter" onchange="filterMoodHistory()">
+                                <option value="all">All Moods</option>
+                                <option value="happy">Happy</option>
+                                <option value="calm">Calm</option>
+                                <option value="anxious">Anxious</option>
+                                <option value="sad">Sad</option>
+                                <option value="excited">Excited</option>
+                                <option value="tired">Tired</option>
+                            </select>
+                            <button class="export-btn" onclick="exportMoodHistory()">
+                                <i class="fas fa-download"></i>
+                                Export
+                            </button>
+                        </div>
+                        
+                        <div id="moodHistoryList" class="mood-history-list">
+                            <!-- Mood entries will be populated here -->
+                        </div>
+                    </div>
+                    
+                    <!-- Mood Analytics View -->
+                    <div id="moodAnalyticsView" class="mood-view">
+                        <div class="analytics-grid">
+                            <div class="stat-card">
+                                <div class="stat-icon">📊</div>
+                                <div class="stat-info">
+                                    <span class="stat-number" id="totalEntries">0</span>
+                                    <span class="stat-label">Total Entries</span>
+                                </div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-icon">😊</div>
+                                <div class="stat-info">
+                                    <span class="stat-number" id="dominantMood">-</span>
+                                    <span class="stat-label">Most Common Mood</span>
+                                </div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-icon">📈</div>
+                                <div class="stat-info">
+                                    <span class="stat-number" id="currentStreak">0</span>
+                                    <span class="stat-label">Day Streak</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="mood-chart-container">
+                            <canvas id="moodChart" width="400" height="200"></canvas>
+                        </div>
+                        
+                        <div class="mood-insights">
+                            <h5>Personal Insights</h5>
+                            <div id="moodInsights">
+                                <!-- Insights will be generated here -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<!-- Game Modal -->
+<div id="gameModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3 id="gameTitle">Game</h3>
+            <button class="close-btn" onclick="closeGame()">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="modal-body">
+            <div id="gameContainer">
+                <!-- Game content will be loaded here -->
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Success Message -->
+<div id="successMessage" class="success-message">
+    <i class="fas fa-check-circle"></i>
+    <span id="successText">Saved successfully!</span>
+</div>
+
+<!-- Scripts -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Comfortaa:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+    /* Enhanced Section Styles */
+    .section-header {
+        text-align: center;
+        margin-bottom: 2rem;
+        animation: fadeIn 1s ease-out;
+    }
+
+    .section-header h3 {
+        font-family: 'Comfortaa', cursive;
+        font-size: 1.8rem;
+        margin-bottom: 0.5rem;
+        color: var(--text-primary);
+        background: var(--gradient-primary);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+
+    .section-header p {
+        color: var(--text-secondary);
+        font-size: 1rem;
+    }
+
+    /* Breathing Exercise Styles */
+    .breathing-modal {
+        background: var(--card-bg);
+        backdrop-filter: blur(20px);
+        border-radius: 20px;
+        padding: 2rem;
+        box-shadow: var(--shadow-card);
+        border: 1px solid var(--border-light);
+        margin: 2rem auto;
+        max-width: 600px;
+    }
+
+    .breathing-container {
+        text-align: center;
+    }
+
+    .breathing-circle {
+        width: 220px;
+        height: 220px;
+        margin: 2rem auto;
+        position: relative;
+        border-radius: 50%;
+        background: linear-gradient(135deg, var(--pastel-blue) 0%, var(--pastel-blue-dark) 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: var(--shadow-glow-blue);
+        transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+        border: 4px solid var(--white);
+    }
+
+    .breathing-inner-circle {
+        width: 160px;
+        height: 160px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.8);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.1);
+    }
+
+    .breathing-text {
+        font-family: 'Comfortaa', cursive;
+        font-size: 1.3rem;
+        font-weight: 700;
+        color: var(--text-primary);
+    }
+
+    .breathing-controls {
+        margin-top: 2rem;
+    }
+
+    .timer-options {
+        display: flex;
+        justify-content: center;
+        gap: 1rem;
+        margin-bottom: 2rem;
+    }
+
+    .timer-btn {
+        background: var(--white);
+        border: 2px solid var(--pastel-blue);
+        padding: 0.75rem 1.5rem;
+        border-radius: 25px;
+        color: var(--text-secondary);
+        font-weight: 600;
+        cursor: pointer;
+        transition: var(--transition-smooth);
+    }
+
+    .timer-btn.active,
+    .timer-btn:hover {
+        background: var(--pastel-blue);
+        color: var(--text-primary);
+        border-color: var(--pastel-blue-dark);
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-glow-blue);
+    }
+
+    .breathing-actions {
+        display: flex;
+        justify-content: center;
+        gap: 1rem;
+        margin-bottom: 2rem;
+    }
+
+    .start-breathing-btn,
+    .reset-breathing-btn {
+        background: linear-gradient(135deg, var(--pastel-blue) 0%, var(--pastel-blue-dark) 100%);
+        border: none;
+        padding: 1rem 2rem;
+        border-radius: 25px;
+        color: var(--text-primary);
+        font-weight: 600;
+        cursor: pointer;
+        transition: var(--transition-smooth);
+        box-shadow: var(--shadow-soft);
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .start-breathing-btn:hover,
+    .reset-breathing-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-glow-blue);
+    }
+
+    .reset-breathing-btn {
+        background: var(--white);
+        color: var(--text-secondary);
+        border: 2px solid var(--pastel-pink);
+    }
+
+    .reset-breathing-btn:hover {
+        background: var(--pastel-pink);
+        border-color: var(--pastel-pink-dark);
+        color: var(--text-primary);
+    }
+
+    .breathing-info {
+        background: rgba(255, 255, 255, 0.05);
+        border-radius: 15px;
+        padding: 1.5rem;
+        border: 1px solid var(--border-light);
+    }
+
+    .breathing-technique h4 {
+        color: var(--text-primary);
+        margin-bottom: 0.5rem;
+        font-family: 'Comfortaa', cursive;
+    }
+
+    .breathing-technique p {
+        color: var(--text-secondary);
+        font-size: 0.9rem;
+    }
+
+    .breathing-progress {
+        margin-top: 1rem;
+    }
+
+    .progress-bar {
+        background: rgba(255, 255, 255, 0.1);
+        height: 8px;
+        border-radius: 4px;
+        overflow: hidden;
+        margin-bottom: 0.5rem;
+    }
+
+    .progress-fill {
+        height: 100%;
+        background: var(--gradient-primary);
+        width: 0%;
+        transition: width 0.3s ease;
+    }
+
+    .progress-text {
+        display: flex;
+        justify-content: space-between;
+        color: var(--text-secondary);
+        font-size: 0.9rem;
+    }
+
+    /* Quotes Module Styles */
+    .quotes-container {
+        max-width: 900px;
+        margin: 2rem auto;
+        padding: 0 1rem;
+    }
+
+    .quotes-categories {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 0.75rem;
+        margin-bottom: 2.5rem;
+    }
+
+    .quote-category-btn {
+        background: var(--white);
+        border: 2px solid var(--border-light);
+        padding: 0.6rem 1.2rem;
+        border-radius: 25px;
+        cursor: pointer;
+        transition: var(--transition-smooth);
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-weight: 500;
+        color: var(--text-secondary);
+    }
+
+    .quote-category-btn:hover {
+        transform: translateY(-2px);
+        border-color: var(--accent-lavender);
+        background: var(--pastel-lavender-light);
+    }
+
+    .quote-category-btn.active {
+        background: var(--gradient-primary);
+        color: white;
+        border-color: transparent;
+        box-shadow: var(--shadow-glow);
+    }
+
+    .quote-display-card {
+        background: var(--white);
+        border-radius: 30px;
+        padding: 3rem 2rem;
+        text-align: center;
+        box-shadow: var(--shadow-card);
+        border: 1px solid var(--border-light);
+        margin-bottom: 3rem;
+        position: relative;
+        overflow: hidden;
+        min-height: 300px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        transition: var(--transition-smooth);
+    }
+
+    .quote-display-card::before {
+        content: '"';
+        position: absolute;
+        top: 10px;
+        left: 30px;
+        font-size: 8rem;
+        color: var(--pastel-lavender);
+        opacity: 0.2;
+        font-family: 'Georgia', serif;
+    }
+
+    .quote-content {
+        position: relative;
+        z-index: 1;
+        animation: fadeIn 0.5s ease-out;
+    }
+
+    .quote-text {
+        font-size: 1.8rem;
+        color: var(--text-primary);
+        font-family: 'Comfortaa', cursive;
+        line-height: 1.6;
+        margin-bottom: 1.5rem;
+        font-weight: 500;
+    }
+
+    .quote-author {
+        font-size: 1.1rem;
+        color: var(--text-secondary);
+        font-style: italic;
+    }
+
+    .quote-actions {
+        display: flex;
+        justify-content: center;
+        gap: 1rem;
+        margin-top: 2.5rem;
+        flex-wrap: wrap;
+    }
+
+    .quote-btn {
+        padding: 0.8rem 1.5rem;
+        border-radius: 20px;
+        border: none;
+        cursor: pointer;
+        transition: var(--transition-smooth);
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-weight: 600;
+        font-size: 0.95rem;
+    }
+
+    .quote-btn.primary {
+        background: var(--gradient-primary);
+        color: white;
+        box-shadow: var(--shadow-glow);
+    }
+
+    .quote-btn.secondary {
+        background: var(--pastel-lavender-light);
+        color: var(--accent-lavender-dark);
+        border: 1px solid var(--pastel-lavender);
+    }
+
+    .quote-btn:hover {
+        transform: translateY(-3px);
+        box-shadow: var(--shadow-hover);
+    }
+
+    /* Saved Quotes Styles */
+    .saved-quotes-section {
+        margin-top: 4rem;
+        padding-top: 2rem;
+        border-top: 1px solid var(--border-light);
+    }
+
+    .saved-quotes-section h3 {
+        font-family: 'Comfortaa', cursive;
+        margin-bottom: 2rem;
+        color: var(--text-primary);
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+
+    .saved-quotes-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 1.5rem;
+    }
+
+    .saved-quote-card {
+        background: var(--white);
+        border-radius: 20px;
+        padding: 1.5rem;
+        border: 1px solid var(--border-light);
+        transition: var(--transition-smooth);
+        position: relative;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .saved-quote-card:hover {
+        transform: translateY(-5px);
+        box-shadow: var(--shadow-hover);
+        border-color: var(--pastel-lavender);
+    }
+
+    .saved-quote-text {
+        font-size: 1.1rem;
+        color: var(--text-primary);
+        line-height: 1.5;
+        margin-bottom: 1rem;
+        font-style: italic;
+    }
+
+    .saved-quote-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: auto;
+    }
+
+    .saved-quote-author {
+        font-size: 0.9rem;
+        color: var(--text-secondary);
+    }
+
+    .delete-quote-btn {
+        background: none;
+        border: none;
+        color: #ffb3b3;
+        cursor: pointer;
+        transition: var(--transition-smooth);
+        font-size: 1.1rem;
+        padding: 5px;
+    }
+
+    .delete-quote-btn:hover {
+        color: #ff4d4d;
+        transform: scale(1.2);
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+
+    /* Games Styles */
+    .games-dashboard {
+        padding: 2rem;
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+
+    .games-row {
+        display: flex;
+        justify-content: center;
+        gap: 2rem;
+        flex-wrap: wrap;
+    }
+
+    .game-card-wrapper {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        width: 320px;
+        flex: 0 0 320px;
+    }
+
+    .game-card {
+        background: var(--white);
+        border-radius: 20px;
+        padding: 1.5rem;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        border: 3px solid transparent;
+        box-shadow: var(--shadow-soft);
+        position: relative;
+        overflow: hidden;
+        width: 100%;
+        height: 240px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .game-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 5px;
+        background: linear-gradient(90deg, var(--pastel-pink), var(--pastel-blue), var(--pastel-green));
+        opacity: 0;
+        transition: opacity 0.3s ease;
+    }
+
+    .game-card:hover::before {
+        opacity: 1;
+    }
+
+    .game-card:hover {
+        transform: translateY(-5px) scale(1.02);
+        box-shadow: var(--shadow-hover);
+        border-color: var(--pastel-lavender);
+    }
+
+    .game-card-icon {
+        width: 70px;
+        height: 70px;
+        border-radius: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 1.25rem;
+        font-size: 1.75rem;
+        color: white;
+        box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
+        transition: transform 0.3s ease;
+    }
+
+    .game-card-icon.pink {
+        background: linear-gradient(135deg, #ffd6e0 0%, #ffb3c6 100%);
+        color: #c44569;
+    }
+
+    .game-card-icon.blue {
+        background: linear-gradient(135deg, #d6ecff 0%, #a8d4ff 100%);
+        color: #0984e3;
+    }
+
+    .game-card-icon.green {
+        background: linear-gradient(135deg, #e6f7ed 0%, #b8e6d3 100%);
+        color: #00b894;
+    }
+
+    .game-card:hover .game-card-icon {
+        transform: scale(1.1) rotate(5deg);
+    }
+
+    .game-card h4 {
+        font-family: 'Comfortaa', cursive;
+        font-size: 1.25rem;
+        color: var(--text-primary);
+        margin-bottom: 0.5rem;
+    }
+
+    .game-card .card-tagline {
+        color: var(--text-secondary);
+        font-size: 0.9rem;
+        margin-bottom: 1.25rem;
+        line-height: 1.4;
+    }
+
+    .play-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        background: linear-gradient(135deg, var(--pastel-pink) 0%, var(--pastel-pink-dark) 100%);
+        color: var(--text-primary);
+        padding: 0.6rem 1.25rem;
+        border-radius: 20px;
+        font-weight: 600;
+        font-size: 0.9rem;
+        transition: all 0.3s ease;
+        box-shadow: var(--shadow-soft);
+    }
+
+    .game-card:hover .play-btn {
+        background: linear-gradient(135deg, var(--pastel-green) 0%, var(--pastel-green-dark) 100%);
+        transform: scale(1.05);
+    }
+
+    /* Game Description Section */
+    .game-description {
+        margin-top: 1rem;
+        padding: 1rem;
+        background: linear-gradient(135deg, var(--pastel-lavender) 0%, var(--white) 100%);
+        border-radius: 16px;
+        border: 2px solid var(--pastel-lavender);
+        width: 100%;
+        min-height: 240px;
+        text-align: left;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .game-description h5 {
+        font-family: 'Comfortaa', cursive;
+        font-size: 1rem;
+        color: var(--text-primary);
+        margin-bottom: 0.75rem;
+        text-align: center;
+    }
+
+    .desc-item {
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+        margin-bottom: 0.6rem;
+        font-size: 0.85rem;
+        line-height: 1.4;
+    }
+
+    .desc-item:last-child {
+        margin-bottom: 0;
+    }
+
+    .desc-label {
+        font-weight: 600;
+        color: var(--text-primary);
+    }
+
+    .desc-text {
+        color: var(--text-secondary);
+    }
+
+    .desc-item.benefit {
+        background: var(--pastel-green);
+        padding: 0.5rem 0.75rem;
+        border-radius: 10px;
+        margin-top: 0.5rem;
+    }
+
+    .desc-item.benefit .desc-label {
+        color: var(--text-primary);
+    }
+
+    .desc-item.benefit .desc-text {
+        color: var(--text-primary);
+        font-weight: 500;
+    }
+
+    /* Responsive Design */
+    @media (max-width: 1100px) {
+        .games-row {
+            gap: 1.5rem;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .games-row {
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .game-card-wrapper {
+            width: 100%;
+            max-width: 320px;
+            flex: 0 0 auto;
+        }
+    }
+
+    .back-to-games {
+        margin-bottom: 1.5rem;
+    }
+
+    .games-container {
+        background: linear-gradient(135deg, var(--white) 0%, var(--pastel-yellow) 100%);
+        border-radius: 24px;
+        padding: 2rem;
+        box-shadow: var(--shadow-card);
+        border: 2px solid var(--pastel-yellow-dark);
+        margin: 2rem auto;
+        max-width: 900px;
+    }
+
+    .game-section {
+        display: none;
+        animation: fadeIn 0.5s ease-out;
+    }
+
+    .game-section.active {
+        display: block;
+    }
+
+    .game-header {
+        text-align: center;
+        margin-bottom: 2rem;
+    }
+
+    .game-header h4 {
+        color: var(--text-primary);
+        margin-bottom: 0.5rem;
+        font-family: 'Comfortaa', cursive;
+        font-size: 1.5rem;
+    }
+
+    .game-header p {
+        color: var(--text-secondary);
+    }
+
+    .game-stats {
+        display: flex;
+        justify-content: center;
+        gap: 2rem;
+        margin-bottom: 2rem;
+    }
+
+    .stat {
+        text-align: center;
+        background: var(--white);
+        padding: 1rem 2rem;
+        border-radius: 20px;
+        border: 2px solid var(--pastel-lavender);
+        box-shadow: var(--shadow-soft);
+    }
+
+    .stat-label {
+        display: block;
+        color: var(--text-secondary);
+        font-size: 0.9rem;
+        margin-bottom: 0.5rem;
+    }
+
+    .stat-value {
+        color: var(--text-primary);
+        font-size: 1.5rem;
+        font-weight: 600;
+        font-family: 'Comfortaa', cursive;
+    }
+
+    /* Stroop Game Styles */
+    .stroop-display {
+        text-align: center;
+        margin-bottom: 2rem;
+        padding: 2rem;
+        background: linear-gradient(135deg, var(--white) 0%, var(--pastel-blue) 100%);
+        border-radius: 20px;
+        border: 2px solid var(--pastel-blue-dark);
+        box-shadow: var(--shadow-soft);
+    }
+
+    .word-display {
+        font-size: 3.5rem;
+        font-weight: bold;
+        margin-bottom: 1rem;
+        font-family: 'Comfortaa', cursive;
+        text-transform: uppercase;
+        letter-spacing: 3px;
+        text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+    }
+
+    .instruction {
+        color: var(--text-secondary);
+        font-size: 1.1rem;
+        font-weight: 500;
+    }
+
+    .color-options {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1rem;
+        margin-bottom: 2rem;
+        max-width: 400px;
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    .color-option-btn {
+        background: var(--white);
+        border: 2px solid var(--pastel-lavender);
+        padding: 1rem;
+        border-radius: 15px;
+        cursor: pointer;
+        transition: var(--transition-smooth);
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        color: var(--text-primary);
+        font-weight: 600;
+        box-shadow: var(--shadow-soft);
+    }
+
+    .color-option-btn:hover {
+        transform: translateY(-3px) scale(1.02);
+        box-shadow: var(--shadow-hover);
+        border-color: var(--pastel-pink-dark);
+        background: linear-gradient(135deg, var(--pastel-pink) 0%, var(--pastel-lavender) 100%);
+    }
+
+    .color-option-btn:disabled {
+        cursor: not-allowed;
+        opacity: 0.9;
+    }
+
+    .color-option-btn.correct {
+        background: var(--pastel-green) !important;
+        border-color: var(--pastel-green-dark) !important;
+        transform: scale(1.05);
+        animation: correctPulse 0.5s ease;
+    }
+
+    .color-option-btn.wrong {
+        background: var(--pastel-pink) !important;
+        border-color: var(--pastel-pink-dark) !important;
+        animation: shake 0.5s ease;
+    }
+
+    @keyframes correctPulse {
+        0%, 100% { transform: scale(1.05); }
+        50% { transform: scale(1.1); }
+    }
+
+    @keyframes shake {
+        0%, 100% { transform: translateX(0); }
+        25% { transform: translateX(-5px); }
+        75% { transform: translateX(5px); }
+    }
+
+    .color-preview {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        border: 3px solid var(--white);
+        box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+        transition: transform 0.2s ease;
+    }
+
+    .color-option-btn:hover .color-preview {
+        transform: scale(1.1);
+    }
+
+    .word-display {
+        animation: wordAppear 0.4s ease-out;
+    }
+
+    @keyframes wordAppear {
+        0% {
+            opacity: 0;
+            transform: scale(0.8) translateY(-10px);
+        }
+        100% {
+            opacity: 1;
+            transform: scale(1) translateY(0);
+        }
+    }
+
+    .game-controls {
+        display: flex;
+        justify-content: center;
+        gap: 1rem;
+        margin-bottom: 1rem;
+    }
+
+    .game-btn {
+        background: linear-gradient(135deg, var(--pastel-pink) 0%, var(--pastel-pink-dark) 100%);
+        border: 2px solid var(--pastel-pink-dark);
+        padding: 1rem 2rem;
+        border-radius: 25px;
+        color: var(--text-primary);
+        font-weight: 600;
+        cursor: pointer;
+        transition: var(--transition-smooth);
+        box-shadow: var(--shadow-soft);
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .game-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-glow-pink);
+    }
+
+    .feedback-message {
+        text-align: center;
+        padding: 1rem 1.5rem;
+        border-radius: 15px;
+        margin-top: 1rem;
+        font-weight: 600;
+        font-size: 1.1rem;
+        opacity: 0;
+        transform: translateY(-10px);
+        transition: all 0.3s ease;
+        box-shadow: var(--shadow-soft);
+    }
+
+    .feedback-message.show {
+        opacity: 1;
+        transform: translateY(0);
+        animation: feedbackPop 0.4s ease;
+    }
+
+    @keyframes feedbackPop {
+        0% { transform: translateY(-10px) scale(0.9); }
+        50% { transform: translateY(5px) scale(1.02); }
+        100% { transform: translateY(0) scale(1); }
+    }
+
+    .feedback-message.correct {
+        background: linear-gradient(135deg, var(--pastel-green) 0%, var(--pastel-green-dark) 100%);
+        color: var(--text-primary);
+        border: 2px solid var(--pastel-green-dark);
+    }
+
+    .feedback-message.wrong {
+        background: linear-gradient(135deg, var(--pastel-pink) 0%, var(--pastel-pink-dark) 100%);
+        color: var(--text-primary);
+        border: 2px solid var(--pastel-pink-dark);
+    }
+
+    /* Bubble Game Styles */
+    .bubble-container {
+        position: relative;
+        height: 400px;
+        background: linear-gradient(180deg, var(--pastel-blue) 0%, var(--white) 100%);
+        border-radius: 20px;
+        border: 2px solid var(--pastel-blue-dark);
+        overflow: hidden;
+        margin-bottom: 2rem;
+        box-shadow: var(--shadow-soft);
+    }
+
+    .bubble {
+        position: absolute;
+        background: linear-gradient(135deg, var(--pastel-pink) 0%, var(--pastel-pink-dark) 100%);
+        border-radius: 50%;
+        cursor: pointer;
+        transition: transform 0.1s ease;
+        box-shadow: var(--shadow-glow-pink);
+        animation: float-up linear;
+        border: 2px solid var(--white);
+    }
+
+    .bubble:hover {
+        transform: scale(1.1);
+        box-shadow: var(--shadow-hover);
+    }
+
+    .bubble:active {
+        transform: scale(0.9);
+    }
+
+    @keyframes float-up {
+        to {
+            transform: translateY(-450px);
+        }
+    }
+
+    /* Memory Game Styles */
+    .memory-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 1rem;
+        margin-bottom: 2rem;
+        max-width: 400px;
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    .memory-card {
+        aspect-ratio: 1;
+        background: linear-gradient(135deg, var(--pastel-pink) 0%, var(--pastel-pink-dark) 100%);
+        border-radius: 16px;
+        cursor: pointer;
+        transition: var(--transition-smooth);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2rem;
+        color: var(--text-primary);
+        font-weight: 700;
+        position: relative;
+        transform-style: preserve-3d;
+        box-shadow: var(--shadow-soft);
+        border: 2px solid var(--pastel-pink-dark);
+    }
+
+    .memory-card:hover {
+        transform: scale(1.05);
+        box-shadow: var(--shadow-glow-pink);
+    }
+
+    .memory-card.flipped {
+        background: linear-gradient(135deg, var(--pastel-blue) 0%, var(--pastel-blue-dark) 100%);
+        border-color: var(--pastel-blue-dark);
+    }
+
+    .memory-card.matched {
+        opacity: 0.8;
+        cursor: default;
+        background: linear-gradient(135deg, var(--pastel-green) 0%, var(--pastel-green-dark) 100%);
+        border-color: var(--pastel-green-dark);
+    }
+
+    .game-tabs {
+        display: flex;
+        justify-content: center;
+        gap: 1rem;
+        margin-top: 2rem;
+        padding-top: 2rem;
+        border-top: 1px solid var(--border-light);
+    }
+
+    .game-tab {
+        background: var(--white);
+        border: 2px solid var(--pastel-lavender);
+        padding: 0.75rem 1.5rem;
+        border-radius: 25px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: var(--transition-smooth);
+        color: var(--text-secondary);
+    }
+
+    .game-tab.active {
+        background: linear-gradient(135deg, var(--pastel-pink) 0%, var(--pastel-pink-dark) 100%);
+        color: var(--text-primary);
+        border-color: var(--pastel-pink-dark);
+        box-shadow: var(--shadow-glow-pink);
+    }
+
+    .game-tab:hover {
+        transform: translateY(-2px);
+        background: var(--pastel-lavender);
+    }
+
+    /* Mood Journal Styles */
+    .mood-journal-content {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 2rem;
+    }
+
+    .mood-entry-form {
+        background: var(--card-bg);
+        backdrop-filter: blur(20px);
+        border-radius: 20px;
+        padding: 2rem;
+        box-shadow: var(--shadow-card);
+        border: 1px solid var(--border-light);
+    }
+
+    .form-header {
+        text-align: center;
+        margin-bottom: 2rem;
+    }
+
+    .form-header h4 {
+        color: var(--text-primary);
+        margin-bottom: 0.5rem;
+        font-family: 'Comfortaa', cursive;
+    }
+
+    .form-header p {
+        color: var(--text-secondary);
+        font-size: 0.9rem;
+    }
+
+    .emoji-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1rem;
+        margin-bottom: 2rem;
+    }
+
+    .mood-emoji {
+        text-align: center;
+        padding: 1rem;
+        background: var(--card-bg);
+        border: 2px solid var(--border-light);
+        border-radius: 15px;
+        cursor: pointer;
+        transition: var(--transition-smooth);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .mood-emoji::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: var(--gradient-primary);
+        opacity: 0;
+        transition: opacity 0.3s ease;
+    }
+
+    .mood-emoji:hover::before {
+        opacity: 1;
+    }
+
+    .mood-emoji:hover {
+        transform: translateY(-3px);
+        box-shadow: var(--shadow-glow);
+        border-color: var(--accent-purple);
+    }
+
+    .mood-emoji.selected {
+        background: var(--gradient-primary);
+        border-color: var(--accent-purple);
+        transform: scale(1.05);
+        box-shadow: var(--shadow-hover);
+    }
+
+    .mood-emoji.selected .emoji {
+        animation: bounce 0.5s ease-in-out infinite;
+    }
+
+    .mood-emoji .emoji {
+        font-size: 2rem;
+        display: block;
+        margin-bottom: 0.5rem;
+        animation: bounce 2s ease-in-out infinite;
+    }
+
+    .mood-label {
+        font-size: 0.9rem;
+        color: var(--text-primary);
+        font-weight: 500;
+    }
+
+    .mood-emoji.selected .mood-label {
+        color: white;
+    }
+
+    .mood-note-section {
+        margin-top: 2rem;
+    }
+
+    .note-header {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin-bottom: 1rem;
+        color: var(--text-secondary);
+        font-weight: 500;
+    }
+
+    .mood-note-section textarea {
+        width: 100%;
+        min-height: 120px;
+        padding: 1rem;
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid var(--border-light);
+        border-radius: 15px;
+        font-family: inherit;
+        font-size: 0.95rem;
+        resize: vertical;
+        transition: var(--transition-smooth);
+        color: var(--text-primary);
+    }
+
+    .mood-note-section textarea:focus {
+        outline: none;
+        border-color: var(--accent-purple);
+        background: rgba(255, 255, 255, 0.08);
+    }
+
+    .mood-note-section textarea::placeholder {
+        color: var(--text-muted);
+    }
+
+    .note-actions {
+        display: flex;
+        gap: 1rem;
+        margin-top: 1rem;
+    }
+
+    .save-mood-btn,
+    .clear-mood-btn {
+        flex: 1;
+        padding: 1rem;
+        border-radius: 25px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: var(--transition-smooth);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+    }
+
+    .save-mood-btn {
+        background: var(--gradient-primary);
+        border: none;
+        color: white;
+        box-shadow: var(--shadow-glow);
+    }
+
+    .clear-mood-btn {
+        background: var(--card-bg);
+        border: 1px solid var(--border-light);
+        color: var(--text-secondary);
+    }
+
+    .save-mood-btn:hover,
+    .clear-mood-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-hover);
+    }
+
+    .clear-mood-btn:hover {
+        background: var(--accent-pink);
+        color: white;
+        border-color: var(--accent-pink);
+    }
+
+    /* Mood Analytics */
+    .mood-analytics {
+        background: var(--card-bg);
+        backdrop-filter: blur(20px);
+        border-radius: 20px;
+        padding: 2rem;
+        box-shadow: var(--shadow-card);
+        border: 1px solid var(--border-light);
+    }
+
+    .analytics-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 2rem;
+    }
+
+    .analytics-header h4 {
+        color: var(--text-primary);
+        font-family: 'Comfortaa', cursive;
+    }
+
+    .view-toggle {
+        display: flex;
+        gap: 0.5rem;
+    }
+
+    .view-btn {
+        background: var(--card-bg);
+        border: 1px solid var(--border-light);
+        padding: 0.5rem 1rem;
+        border-radius: 20px;
+        font-size: 0.9rem;
+        cursor: pointer;
+        transition: var(--transition-smooth);
+        color: var(--text-secondary);
+    }
+
+    .view-btn.active {
+        background: var(--gradient-primary);
+        color: white;
+        border-color: transparent;
+    }
+
+    .mood-view {
+        display: none;
+    }
+
+    .mood-view.active {
+        display: block;
+        animation: fadeIn 0.5s ease-out;
+    }
+
+    .history-filters {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1.5rem;
+        gap: 1rem;
+    }
+
+    .history-filters select {
+        background: var(--card-bg);
+        border: 1px solid var(--border-light);
+        padding: 0.5rem 1rem;
+        border-radius: 10px;
+        color: var(--text-primary);
+        cursor: pointer;
+    }
+
+    .export-btn {
+        background: var(--gradient-primary);
+        border: none;
+        padding: 0.5rem 1rem;
+        border-radius: 10px;
+        color: white;
+        font-size: 0.9rem;
+        cursor: pointer;
+        transition: var(--transition-smooth);
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .export-btn:hover {
+        transform: translateY(-1px);
+    }
+
+    .mood-history-list {
+        max-height: 400px;
+        overflow-y: auto;
+        padding-right: 0.5rem;
+    }
+
+    .mood-entry {
+        background: rgba(255, 255, 255, 0.05);
+        border-radius: 15px;
+        padding: 1.5rem;
+        margin-bottom: 1rem;
+        transition: var(--transition-smooth);
+        border-left: 4px solid var(--accent-purple);
+        position: relative;
+    }
+
+    .mood-entry:hover {
+        transform: translateX(5px);
+        box-shadow: var(--shadow-glow);
+    }
+
+    .mood-entry-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 0.75rem;
+    }
+
+    .mood-entry-emoji {
+        font-size: 1.5rem;
+    }
+
+    .mood-entry-date {
+        font-size: 0.8rem;
+        color: var(--text-muted);
+    }
+
+    .mood-entry-note {
+        font-size: 0.9rem;
+        color: var(--text-secondary);
+        line-height: 1.4;
+    }
+
+    .analytics-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1rem;
+        margin-bottom: 2rem;
+    }
+
+    .stat-card {
+        background: rgba(255, 255, 255, 0.05);
+        border-radius: 15px;
+        padding: 1.5rem;
+        text-align: center;
+        border: 1px solid var(--border-light);
+    }
+
+    .stat-icon {
+        font-size: 2rem;
+        margin-bottom: 0.5rem;
+    }
+
+    .stat-number {
+        display: block;
+        font-size: 1.8rem;
+        font-weight: 600;
+        color: var(--text-primary);
+        font-family: 'Comfortaa', cursive;
+    }
+
+    .stat-label {
+        font-size: 0.9rem;
+        color: var(--text-secondary);
+    }
+
+    .mood-chart-container {
+        background: rgba(255, 255, 255, 0.05);
+        border-radius: 15px;
+        padding: 1.5rem;
+        margin-bottom: 2rem;
+        border: 1px solid var(--border-light);
+    }
+
+    .mood-insights {
+        background: rgba(255, 255, 255, 0.05);
+        border-radius: 15px;
+        padding: 1.5rem;
+        border: 1px solid var(--border-light);
+    }
+
+    .mood-insights h5 {
+        color: var(--text-primary);
+        margin-bottom: 1rem;
+        font-family: 'Comfortaa', cursive;
+    }
+
+    .mood-insights div {
+        color: var(--text-secondary);
+        line-height: 1.6;
+    }
+
+    .breathing-options {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 2rem;
+        margin-top: 2rem;
+    }
+
+    .breathing-card {
+        background: rgba(255, 255, 255, 0.9);
+        backdrop-filter: blur(10px);
+        border-radius: 20px;
+        padding: 2rem;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        box-shadow: var(--shadow-soft);
+        border: 1px solid rgba(168, 213, 232, 0.2);
+    }
+
+    .breathing-card:hover {
+        transform: translateY(-4px);
+        box-shadow: var(--shadow-hover);
+        background: rgba(255, 255, 255, 1);
+    }
+
+    .breathing-icon {
+        width: 60px;
+        height: 60px;
+        margin: 0 auto 1rem;
+        background: var(--gradient-soft);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        color: white;
+        transition: all 0.3s ease;
+    }
+
+    .breathing-card:hover .breathing-icon {
+        transform: scale(1.1);
+    }
+
+    .breathing-card h4 {
+        font-family: 'Comfortaa', cursive;
+        margin-bottom: 0.5rem;
+        color: var(--text-dark);
+    }
+
+    .breathing-card p {
+        color: var(--text-light);
+        font-size: 0.9rem;
+    }
+
+    .games-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 2rem;
+    }
+
+    .game-card {
+        background: rgba(255, 255, 255, 0.9);
+        backdrop-filter: blur(10px);
+        border-radius: 20px;
+        padding: 2rem;
+        text-align: center;
+        cursor: pointer;
+        transition: var(--transition-smooth);
+        box-shadow: var(--shadow-soft);
+        border: 1px solid rgba(168, 213, 232, 0.2);
+    }
+
+    .game-card:hover {
+        transform: translateY(-5px);
+        box-shadow: var(--shadow-hover);
+        background: rgba(255, 255, 255, 1);
+    }
+
+    .game-icon {
+        width: 80px;
+        height: 80px;
+        margin: 0 auto 1rem;
+        background: var(--gradient-soft);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2rem;
+        color: white;
+        transition: var(--transition-smooth);
+    }
+
+    .game-card:hover .game-icon {
+        transform: scale(1.1) rotate(5deg);
+    }
+
+    .game-card h4 {
+        font-family: 'Comfortaa', cursive;
+        margin-bottom: 0.5rem;
+        color: var(--text-dark);
+    }
+
+    .game-card p {
+        color: var(--text-light);
+        font-size: 0.9rem;
+    }
+
+    /* Quotes responsive styles */
+    @media (max-width: 768px) {
+        .quote-text {
+            font-size: 1.4rem;
+        }
+        
+        .quote-display-card {
+            padding: 2rem 1.5rem;
+        }
+        
+        .quotes-categories {
+            gap: 0.5rem;
+        }
+        
+        .quote-category-btn {
+            padding: 0.5rem 1rem;
+            font-size: 0.85rem;
+        }
+    }
+
+    .mood-journal-content {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 2rem;
+    }
+
+    .mood-selector {
+        background: rgba(255, 255, 255, 0.9);
+        backdrop-filter: blur(10px);
+        border-radius: 20px;
+        padding: 2rem;
+        box-shadow: var(--shadow-soft);
+        border: 1px solid rgba(168, 213, 232, 0.2);
+    }
+
+    .mood-selector h4 {
+        text-align: center;
+        margin-bottom: 1.5rem;
+        color: var(--text-dark);
+    }
+
+    .emoji-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1rem;
+        margin-bottom: 2rem;
+    }
+
+    .mood-emoji {
+        text-align: center;
+        padding: 1rem;
+        border-radius: 15px;
+        cursor: pointer;
+        transition: var(--transition-smooth);
+        background: var(--light-gray);
+        border: 2px solid transparent;
+    }
+
+    .mood-emoji:hover {
+        transform: translateY(-3px);
+        box-shadow: var(--shadow-gentle);
+        background: var(--cream);
+    }
+
+    .mood-emoji.selected {
+        background: var(--gradient-soft);
+        border-color: var(--primary-lavender);
+        transform: scale(1.1);
+        box-shadow: var(--shadow-soft);
+    }
+
+    .mood-emoji .emoji {
+        font-size: 2rem;
+        display: block;
+        margin-bottom: 0.5rem;
+        animation: bounce 2s ease-in-out infinite;
+    }
+
+    .mood-emoji.selected .emoji {
+        animation: bounce 0.5s ease-in-out infinite;
+    }
+
+    .mood-label {
+        font-size: 0.9rem;
+        color: var(--text-dark);
+        font-weight: 500;
+    }
+
+    .mood-note textarea {
+        width: 100%;
+        min-height: 100px;
+        padding: 1rem;
+        border: 2px solid var(--medium-gray);
+        border-radius: 15px;
+        font-family: inherit;
+        font-size: 0.95rem;
+        resize: vertical;
+        transition: var(--transition-smooth);
+        background: var(--light-gray);
+    }
+
+    .mood-note textarea:focus {
+        outline: none;
+        border-color: var(--primary-lavender);
+        background: var(--white);
+    }
+
+    .save-mood-btn {
+        background: var(--gradient-soft);
+        border: none;
+        padding: 0.75rem 1.5rem;
+        border-radius: 25px;
+        color: white;
+        font-weight: 500;
+        cursor: pointer;
+        transition: var(--transition-smooth);
+        margin-top: 1rem;
+        width: 100%;
+        box-shadow: var(--shadow-gentle);
+    }
+
+    .save-mood-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-soft);
+    }
+
+    .mood-history {
+        background: rgba(255, 255, 255, 0.9);
+        backdrop-filter: blur(10px);
+        border-radius: 20px;
+        padding: 2rem;
+        box-shadow: var(--shadow-soft);
+        border: 1px solid rgba(168, 213, 232, 0.2);
+    }
+
+    .mood-history h4 {
+        margin-bottom: 1.5rem;
+        color: var(--text-dark);
+    }
+
+    .mood-history-list {
+        max-height: 400px;
+        overflow-y: auto;
+    }
+
+    .mood-entry {
+        background: var(--light-gray);
+        border-radius: 15px;
+        padding: 1rem;
+        margin-bottom: 1rem;
+        transition: var(--transition-smooth);
+        border-left: 4px solid var(--primary-blue);
+    }
+
+    .mood-entry:hover {
+        transform: translateX(5px);
+        box-shadow: var(--shadow-gentle);
+    }
+
+    .mood-entry-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 0.5rem;
+    }
+
+    .mood-entry-emoji {
+        font-size: 1.5rem;
+    }
+
+    .mood-entry-date {
+        font-size: 0.8rem;
+        color: var(--text-light);
+    }
+
+    .mood-entry-note {
+        font-size: 0.9rem;
+        color: var(--text-dark);
+        line-height: 1.4;
+    }
+
+    @media (max-width: 768px) {
+        .mood-journal-content {
+            grid-template-columns: 1fr;
+        }
+        
+        .emoji-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+        
+        .games-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+<script>
+// Enhanced Calm Zone JavaScript - Complete Functionality
+let selectedMood = null;
+
+// Game State Variables
+let stroopGameState = {
+    score: 0,
+    round: 1,
+    timeLeft: 30,
+    isPlaying: false,
+    currentWord: '',
+    currentColor: '',
+    timer: null
+};
+
+let bubbleGameState = {
+    score: 0,
+    timeLeft: 60,
+    isPlaying: false,
+    timer: null,
+    bubbleInterval: null
+};
+
+let memoryGameState = {
+    cards: [],
+    flippedCards: [],
+    matchedPairs: 0,
+    moves: 0,
+    isPlaying: false
+};
+
+// Breathing Exercise State
+let breathingState = {
+    isPlaying: false,
+    duration: 1, // minutes
+    currentTime: 0,
+    cycle: 0,
+    phase: 'inhale',
+    timer: null,
+    phaseTimer: null
+};
+
+// Motivational Quotes
+const motivationalQuotes = [
+    "Take a moment for yourself today. You deserve this peace.",
+    "Every breath is a new beginning.",
+    "You are stronger than you think.",
+    "Peace begins with a mindful moment.",
+    "Your mental health matters.",
+    "Embrace the calm within you.",
+    "Today is a gift, that's why it's called the present.",
+    "You are capable of amazing things.",
+    "Rest is not a luxury, it's a necessity.",
+    "Your well-being is worth prioritizing."
+];
+
+// Stroop Effect Game Data - 18 colors for high difficulty
+const stroopColorData = [
+    { name: 'red', hex: '#ef4444', label: 'Red' },
+    { name: 'blue', hex: '#3b82f6', label: 'Blue' },
+    { name: 'green', hex: '#10b981', label: 'Green' },
+    { name: 'yellow', hex: '#fbbf24', label: 'Yellow' },
+    { name: 'pink', hex: '#ec4899', label: 'Pink' },
+    { name: 'purple', hex: '#8b5cf6', label: 'Purple' },
+    { name: 'orange', hex: '#f97316', label: 'Orange' },
+    { name: 'cyan', hex: '#06b6d4', label: 'Cyan' },
+    { name: 'magenta', hex: '#d946ef', label: 'Magenta' },
+    { name: 'brown', hex: '#92400e', label: 'Brown' },
+    { name: 'black', hex: '#1f2937', label: 'Black' },
+    { name: 'gray', hex: '#6b7280', label: 'Gray' },
+    { name: 'lime', hex: '#84cc16', label: 'Lime' },
+    { name: 'indigo', hex: '#6366f1', label: 'Indigo' },
+    { name: 'violet', hex: '#a855f7', label: 'Violet' },
+    { name: 'teal', hex: '#14b8a6', label: 'Teal' },
+    { name: 'gold', hex: '#f59e0b', label: 'Gold' },
+    { name: 'coral', hex: '#f87171', label: 'Coral' }
+];
+
+// Memory Game Symbols
+const memorySymbols = ['🌸', '🌺', '🌻', '🌷', '🌹', '🌼'];
+
+// Initialize the application
+document.addEventListener('DOMContentLoaded', function() {
+    initializeApp();
+    initializeGames();
+    loadMoodHistory();
+    updateMoodAnalytics();
+});
+
+function initializeApp() {
+    // Update motivational quote
+    updateMotivationalQuote();
+    
+    // Set up periodic quote updates
+    setInterval(updateMotivationalQuote, 30000);
+    
+    // Check for daily mood prompt
+    checkDailyMoodPrompt();
+    
+    // Initialize first game tab
+    document.getElementById('colorTherapyGame').classList.add('active');
+    
+    // Initialize mood view
+    document.getElementById('moodHistoryView').classList.add('active');
+}
+
+// Dashboard Navigation Functions
+function openSection(sectionName) {
+    // Hide dashboard
+    document.querySelector('.dashboard-section').style.display = 'none';
+    document.querySelector('.welcome-section').style.display = 'none';
+    
+    // Hide all sections
+    document.querySelectorAll('.hidden-section').forEach(section => {
+        section.classList.remove('active');
+    });
+    
+    // Show selected section
+    const targetSection = document.getElementById(sectionName + 'Section');
+    if (targetSection) {
+        targetSection.classList.add('active');
+        targetSection.scrollIntoView({ behavior: 'smooth' });
+    }
+    
+    // Initialize quotes module when section opens
+    if (sectionName === 'quotes') {
+        initQuotesModule();
+    }
+}
+
+function closeSection() {
+    // Hide all sections
+    document.querySelectorAll('.hidden-section').forEach(section => {
+        section.classList.remove('active');
+    });
+    
+    // Show dashboard
+    document.querySelector('.dashboard-section').style.display = 'block';
+    document.querySelector('.welcome-section').style.display = 'block';
+    
+    // Scroll to top
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ==================== BREATHING EXERCISE ====================
+
+function setBreathingDuration(minutes) {
+    breathingState.duration = minutes;
+    
+    // Update button states
+    document.querySelectorAll('.timer-btn').forEach(btn => {
+        btn.classList.remove('active');
+    });
+    document.querySelector(`[data-duration="${minutes}"]`).classList.add('active');
+    
+    // Reset if currently playing
+    if (breathingState.isPlaying) {
+        resetBreathing();
+    }
+}
+
+function toggleBreathing() {
+    if (breathingState.isPlaying) {
+        pauseBreathing();
+    } else {
+        startBreathingExercise();
+    }
+}
+
+function startBreathingExercise() {
+    breathingState.isPlaying = true;
+    breathingState.currentTime = 0;
+    breathingState.cycle = 0;
+    breathingState.phase = 'inhale';
+    
+    // Update button
+    const btn = document.getElementById('startBreathingBtn');
+    btn.innerHTML = '<i class="fas fa-pause"></i> Pause Breathing';
+    
+    // Start breathing cycles
+    runBreathingCycle();
+    
+    // Start timer
+    const totalSeconds = breathingState.duration * 60;
+    breathingState.timer = setInterval(() => {
+        breathingState.currentTime++;
+        
+        // Update progress
+        const progress = (breathingState.currentTime / totalSeconds) * 100;
+        document.getElementById('breathingProgress').style.width = progress + '%';
+        
+        // Update time display
+        const minutes = Math.floor((totalSeconds - breathingState.currentTime) / 60);
+        const seconds = (totalSeconds - breathingState.currentTime) % 60;
+        document.getElementById('breathingTime').textContent = `${minutes}:${seconds.toString().padStart(2, '0')}`;
+        
+        // Check if completed
+        if (breathingState.currentTime >= totalSeconds) {
+            completeBreathing();
+        }
+    }, 1000);
+}
+
+function runBreathingCycle() {
+    if (!breathingState.isPlaying) return;
+    
+    const circle = document.getElementById('breathingCircle');
+    const text = document.getElementById('breathingText');
+    
+    const phases = [
+        { name: 'inhale', duration: 4000, text: 'Breathe In', scale: 1.5 },
+        { name: 'hold', duration: 7000, text: 'Hold', scale: 1.5 },
+        { name: 'exhale', duration: 8000, text: 'Breathe Out', scale: 1 },
+        { name: 'rest', duration: 1000, text: 'Rest', scale: 1 }
+    ];
+    
+    const phaseIndex = ['inhale', 'hold', 'exhale', 'rest'].indexOf(breathingState.phase);
+    const currentPhase = phases[phaseIndex];
+    
+    // Update UI
+    circle.style.transform = `scale(${currentPhase.scale})`;
+    text.textContent = currentPhase.text;
+    
+    // Move to next phase
+    breathingState.phaseTimer = setTimeout(() => {
+        const nextPhaseIndex = (phaseIndex + 1) % phases.length;
+        breathingState.phase = phases[nextPhaseIndex].name;
+        
+        // Update cycle counter
+        if (breathingState.phase === 'inhale') {
+            breathingState.cycle++;
+            document.getElementById('breathingCycle').textContent = `Cycle ${breathingState.cycle}`;
+        }
+        
+        runBreathingCycle();
+    }, currentPhase.duration);
+}
+
+function pauseBreathing() {
+    breathingState.isPlaying = false;
+    
+    // Clear timers
+    if (breathingState.timer) {
+        clearInterval(breathingState.timer);
+        breathingState.timer = null;
+    }
+    if (breathingState.phaseTimer) {
+        clearTimeout(breathingState.phaseTimer);
+        breathingState.phaseTimer = null;
+    }
+    
+    // Update button
+    const btn = document.getElementById('startBreathingBtn');
+    btn.innerHTML = '<i class="fas fa-play"></i> Resume Breathing';
+    
+    // Update text
+    document.getElementById('breathingText').textContent = 'Paused';
+}
+
+function resetBreathing() {
+    breathingState.isPlaying = false;
+    breathingState.currentTime = 0;
+    breathingState.cycle = 0;
+    breathingState.phase = 'inhale';
+    
+    // Clear timers
+    if (breathingState.timer) {
+        clearInterval(breathingState.timer);
+        breathingState.timer = null;
+    }
+    if (breathingState.phaseTimer) {
+        clearTimeout(breathingState.phaseTimer);
+        breathingState.phaseTimer = null;
+    }
+    
+    // Reset UI
+    const circle = document.getElementById('breathingCircle');
+    const text = document.getElementById('breathingText');
+    circle.style.transform = 'scale(1)';
+    text.textContent = 'Ready to Begin';
+    
+    // Reset progress
+    document.getElementById('breathingProgress').style.width = '0%';
+    document.getElementById('breathingCycle').textContent = 'Cycle 0';
+    document.getElementById('breathingTime').textContent = '0:00';
+    
+    // Update button
+    const btn = document.getElementById('startBreathingBtn');
+    btn.innerHTML = '<i class="fas fa-play"></i> Start Breathing';
+}
+
+function completeBreathing() {
+    pauseBreathing();
+    
+    // Show completion message
+    document.getElementById('breathingText').textContent = 'Complete! Well done!';
+    
+    // Show success message
+    showMessage('Breathing exercise completed! Great job!', 'success');
+}
+
+// ==================== QUOTES MODULE ====================
+
+// Predefined Quotes Dataset
+const quotesData = {
+    emotional: [
+        { text: "Your feelings are valid. You are allowed to feel whatever you're feeling.", author: "Unknown" },
+        { text: "It's okay to not be okay. Healing is not linear.", author: "Unknown" },
+        { text: "Self-care is how you take your power back.", author: "Lalah Delia" },
+        { text: "You are worthy of love and care, especially from yourself.", author: "Unknown" },
+        { text: "Softness is not weakness. It takes courage to remain delicate in a world this cruel.", author: "Beau Taplin" },
+        { text: "Give yourself the same grace you give to others.", author: "Unknown" },
+        { text: "The only way out is through.", author: "Robert Frost" }
+    ],
+    motivational: [
+        { text: "Believe you can and you're halfway there.", author: "Theodore Roosevelt" },
+        { text: "It does not matter how slowly you go as long as you do not stop.", author: "Confucius" },
+        { text: "Everything you've ever wanted is on the other side of fear.", author: "George Addair" },
+        { text: "The future belongs to those who believe in the beauty of their dreams.", author: "Eleanor Roosevelt" },
+        { text: "Your only limit is your mind.", author: "Unknown" },
+        { text: "Start where you are. Use what you have. Do what you can.", author: "Arthur Ashe" },
+        { text: "Success is not final, failure is not fatal: it is the courage to continue that counts.", author: "Winston Churchill" }
+    ],
+    calm: [
+        { text: "Calmness is the cradle of power.", author: "Josiah Gilbert Holland" },
+        { text: "Peace is a daily, a weekly, a monthly process, gradually changing opinions, slowly eroding old barriers, quietly building new structures.", author: "John F. Kennedy" },
+        { text: "Within you, there is a stillness and a sanctuary to which you can retreat at any time and be yourself.", author: "Hermann Hesse" },
+        { text: "Feelings come and go like clouds in a windy sky. Conscious breathing is my anchor.", author: "Thich Nhat Hanh" },
+        { text: "The nearer a man comes to a calm mind, the closer he is to strength.", author: "Marcus Aurelius" },
+        { text: "Breath is the power behind all things. I breathe in and know that good things will happen.", author: "Tao Porchon-Lynch" }
+    ],
+    happiness: [
+        { text: "Happiness is not something ready made. It comes from your own actions.", author: "Dalai Lama" },
+        { text: "For every minute you are angry you lose sixty seconds of happiness.", author: "Ralph Waldo Emerson" },
+        { text: "The most important thing is to enjoy your life—to be happy—it's all that matters.", author: "Audrey Hepburn" },
+        { text: "Happiness is when what you think, what you say, and what you do are in harmony.", author: "Mahatma Gandhi" },
+        { text: "Count your age by friends, not years. Count your life by smiles, not tears.", author: "John Lennon" }
+    ],
+    focus: [
+        { text: "Focus on being productive instead of busy.", author: "Tim Ferriss" },
+        { text: "The successful warrior is the average man, with laser-like focus.", author: "Bruce Lee" },
+        { text: "Your focus determines your reality.", author: "George Lucas" },
+        { text: "Concentrate all your thoughts upon the work at hand. The sun's rays do not burn until brought to a focus.", author: "Alexander Graham Bell" },
+        { text: "Focus is a matter of deciding what things you're not going to do.", author: "John Carmack" }
+    ],
+    sleep: [
+        { text: "Sleep is the best meditation.", author: "Dalai Lama" },
+        { text: "A good laugh and a long sleep are the best cures in the doctor's book.", author: "Irish Proverb" },
+        { text: "Your future depends on your dreams, so go to sleep.", author: "Mesut Barazany" },
+        { text: "Man should forget his anger before he lies down to sleep.", author: "Mahatma Gandhi" },
+        { text: "The bridge between despair and hope is a good night's sleep.", author: "E. Joseph Cossman" }
+    ],
+    selflove: [
+        { text: "To love oneself is the beginning of a lifelong romance.", author: "Oscar Wilde" },
+        { text: "You yourself, as much as anybody in the entire universe, deserve your love and affection.", author: "Buddha" },
+        { text: "Self-love is not selfish; you cannot truly love another until you know how to love yourself.", author: "Unknown" },
+        { text: "Owning our story and loving ourselves through that process is the bravest thing that we’ll ever do.", author: "Brené Brown" },
+        { text: "How you love yourself is how you teach others to love you.", author: "Rupi Kaur" }
+    ]
+};
+
+// Quotes Module State
+let currentQuoteCategory = 'emotional';
+let currentQuoteIndex = 0;
+let savedQuotes = JSON.parse(localStorage.getItem('savedQuotes') || '[]');
+
+// Initialize Quotes Module
+function initQuotesModule() {
+    filterQuotes('emotional');
+    displaySavedQuotes();
+}
+
+function filterQuotes(category) {
+    currentQuoteCategory = category;
+    currentQuoteIndex = 0;
+    
+    // Update active button UI
+    document.querySelectorAll('.quote-category-btn').forEach(btn => {
+        btn.classList.remove('active');
+        if (btn.getAttribute('data-category') === category) {
+            btn.classList.add('active');
+        }
+    });
+    
+    displayQuote();
+}
+
+function displayQuote() {
+    const quotes = quotesData[currentQuoteCategory];
+    if (!quotes || quotes.length === 0) return;
+    
+    const quote = quotes[currentQuoteIndex];
+    const quoteText = document.getElementById('quoteText');
+    const quoteAuthor = document.getElementById('quoteAuthor');
+    
+    // Add fade-out effect if element exists
+    if (quoteText) {
+        quoteText.parentElement.style.opacity = '0';
+        
+        setTimeout(() => {
+            quoteText.textContent = quote.text;
+            quoteAuthor.textContent = `— ${quote.author}`;
+            quoteText.parentElement.style.opacity = '1';
+        }, 300);
+    }
+}
+
+function nextQuote() {
+    const quotes = quotesData[currentQuoteCategory];
+    currentQuoteIndex = (currentQuoteIndex + 1) % quotes.length;
+    displayQuote();
+}
+
+function randomQuote() {
+    const categories = Object.keys(quotesData);
+    const randomCat = categories[Math.floor(Math.random() * categories.length)];
+    const quotes = quotesData[randomCat];
+    const randomIndex = Math.floor(Math.random() * quotes.length);
+    
+    // Switch category and index
+    currentQuoteCategory = randomCat;
+    currentQuoteIndex = randomIndex;
+    
+    // Update UI buttons
+    document.querySelectorAll('.quote-category-btn').forEach(btn => {
+        btn.classList.remove('active');
+        if (btn.getAttribute('data-category') === randomCat) {
+            btn.classList.add('active');
+        }
+    });
+    
+    displayQuote();
+}
+
+function copyQuote() {
+    const quotes = quotesData[currentQuoteCategory];
+    const quote = quotes[currentQuoteIndex];
+    const fullText = `"${quote.text}" — ${quote.author}`;
+    
+    navigator.clipboard.writeText(fullText).then(() => {
+        showMessage('Quote copied to clipboard!', 'success');
+    }).catch(err => {
+        console.error('Failed to copy: ', err);
+    });
+}
+
+function saveQuote() {
+    const quotes = quotesData[currentQuoteCategory];
+    const quote = quotes[currentQuoteIndex];
+    
+    // Check if already saved
+    const exists = savedQuotes.some(q => q.text === quote.text);
+    if (exists) {
+        showMessage('Quote already in your favorites!', 'info');
+        return;
+    }
+    
+    savedQuotes.push({
+        ...quote,
+        category: currentQuoteCategory,
+        savedAt: new Date().toISOString()
+    });
+    
+    localStorage.setItem('savedQuotes', JSON.stringify(savedQuotes));
+    displaySavedQuotes();
+    showMessage('Quote saved to your collection!', 'success');
+}
+
+function displaySavedQuotes() {
+    const grid = document.getElementById('savedQuotesGrid');
+    if (!grid) return;
+    
+    if (savedQuotes.length === 0) {
+        grid.innerHTML = '<p class="empty-msg">No saved quotes yet. Heart a quote to save it here!</p>';
+        return;
+    }
+    
+    grid.innerHTML = '';
+    
+    // Show last 6 saved quotes
+    savedQuotes.slice().reverse().forEach((quote, index) => {
+        const card = document.createElement('div');
+        card.className = 'saved-quote-card';
+        card.innerHTML = `
+            <p class="saved-quote-text">"${quote.text}"</p>
+            <div class="saved-quote-footer">
+                <span class="saved-quote-author">— ${quote.author}</span>
+                <button class="delete-quote-btn" onclick="deleteSavedQuote(${savedQuotes.length - 1 - index})">
+                    <i class="fas fa-trash"></i>
+                </button>
+            </div>
+        `;
+        grid.appendChild(card);
+    });
+}
+
+function deleteSavedQuote(index) {
+    savedQuotes.splice(index, 1);
+    localStorage.setItem('savedQuotes', JSON.stringify(savedQuotes));
+    displaySavedQuotes();
+    showMessage('Quote removed from collection', 'info');
+}
+
+// ==================== GAMES ====================
+
+function initializeGames() {
+    // Ensure dashboard is visible and games container is hidden
+    const dashboard = document.getElementById('gamesDashboard');
+    const container = document.getElementById('gamesContainer');
+    
+    if (dashboard) dashboard.style.display = 'block';
+    if (container) container.style.display = 'none';
+    
+    // Hide all game sections initially
+    document.querySelectorAll('.game-section').forEach(section => {
+        section.classList.remove('active');
+    });
+}
+
+function openGame(gameName) {
+    // Hide dashboard, show games container
+    document.getElementById('gamesDashboard').style.display = 'none';
+    document.getElementById('gamesContainer').style.display = 'block';
+    
+    // Hide all games
+    document.querySelectorAll('.game-section').forEach(section => {
+        section.classList.remove('active');
+    });
+    
+    // Show selected game
+    document.getElementById(gameName + 'Game').classList.add('active');
+    
+    // Initialize the specific game
+    if (gameName === 'colorTherapy') {
+        resetStroopGame();
+    } else if (gameName === 'bubblePop') {
+        resetBubbleGame();
+    } else if (gameName === 'memoryMatch') {
+        resetMemoryGame();
+    }
+}
+
+function backToGames() {
+    // Stop all running games
+    stopAllGames();
+    
+    // Show dashboard, hide games container
+    document.getElementById('gamesDashboard').style.display = 'block';
+    document.getElementById('gamesContainer').style.display = 'none';
+    
+    // Hide all game sections
+    document.querySelectorAll('.game-section').forEach(section => {
+        section.classList.remove('active');
+    });
+}
+
+// Legacy function for compatibility
+function switchGame(gameName) {
+    openGame(gameName);
+}
+
+// ==================== STROOP EFFECT GAME ====================
+
+function startStroopGame() {
+    stroopGameState.isPlaying = true;
+    stroopGameState.score = 0;
+    stroopGameState.round = 1;
+    stroopGameState.timeLeft = 30;
+    stroopGameState.consecutiveCorrect = 0;
+    
+    // Update UI
+    updateStroopUI();
+    
+    // Generate first challenge
+    generateStroopChallenge();
+    
+    // Start timer
+    stroopGameState.timer = setInterval(() => {
+        stroopGameState.timeLeft--;
+        document.getElementById('stroopTimer').textContent = stroopGameState.timeLeft + 's';
+        
+        if (stroopGameState.timeLeft <= 0) {
+            endStroopGame();
+        }
+    }, 1000);
+    
+    showMessage('Stroop game started! Select the COLOR of the text (not the word).', 'success');
+}
+
+function generateStroopChallenge() {
+    // Select random word and color indices
+    let wordIndex = Math.floor(Math.random() * stroopColorData.length);
+    let colorIndex = Math.floor(Math.random() * stroopColorData.length);
+    
+    // 90% chance of mismatch (high confusion), 10% chance of match (tricky)
+    const shouldMatch = Math.random() < 0.1;
+    
+    if (shouldMatch) {
+        // Make word match color (tricky case)
+        colorIndex = wordIndex;
+    } else {
+        // Ensure word doesn't match color
+        while (wordIndex === colorIndex) {
+            colorIndex = Math.floor(Math.random() * stroopColorData.length);
+        }
+    }
+    
+    const wordData = stroopColorData[wordIndex];
+    const colorData = stroopColorData[colorIndex];
+    
+    stroopGameState.currentWordLabel = wordData.label;
+    stroopGameState.currentWordName = wordData.name;
+    stroopGameState.currentColorHex = colorData.hex;
+    stroopGameState.currentColorName = colorData.name;
+    
+    // Update display
+    const wordDisplay = document.getElementById('stroopWord');
+    wordDisplay.textContent = wordData.label;
+    wordDisplay.style.color = colorData.hex;
+    
+    // Generate options (always include correct answer)
+    generateColorOptions(colorData);
+}
+
+function generateColorOptions(correctColorData) {
+    const numOptions = 5; // Show 5 options for balanced difficulty
+    const options = [correctColorData]; // Start with correct answer
+    
+    // Add random distractors
+    const availableColors = stroopColorData.filter(c => c.name !== correctColorData.name);
+    
+    // Shuffle available colors
+    for (let i = availableColors.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [availableColors[i], availableColors[j]] = [availableColors[j], availableColors[i]];
+    }
+    
+    // Add distractors until we have numOptions
+    for (let i = 0; i < numOptions - 1 && i < availableColors.length; i++) {
+        options.push(availableColors[i]);
+    }
+    
+    // Shuffle options so correct answer isn't always first
+    for (let i = options.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [options[i], options[j]] = [options[j], options[i]];
+    }
+    
+    // Render options
+    const container = document.getElementById('colorOptions');
+    container.innerHTML = '';
+    
+    options.forEach(color => {
+        const btn = document.createElement('button');
+        btn.className = 'color-option-btn';
+        btn.setAttribute('data-color', color.name);
+        btn.innerHTML = `
+            <span class="color-preview" style="background: ${color.hex};"></span>
+            ${color.label}
+        `;
+        btn.onclick = () => checkStroopAnswer(color.name, btn);
+        container.appendChild(btn);
+    });
+}
+
+function checkStroopAnswer(selectedColorName, btnElement) {
+    if (!stroopGameState.isPlaying) return;
+    
+    const correctColorName = stroopGameState.currentColorName;
+    const feedback = document.getElementById('stroopFeedback');
+    const correctColorData = stroopColorData.find(c => c.name === correctColorName);
+    
+    // Disable all buttons temporarily
+    document.querySelectorAll('.color-option-btn').forEach(btn => {
+        btn.disabled = true;
+    });
+    
+    if (selectedColorName === correctColorName) {
+        // Correct answer
+        stroopGameState.score++;
+        stroopGameState.round++;
+        stroopGameState.consecutiveCorrect++;
+        
+        // Visual feedback
+        btnElement.style.background = 'var(--pastel-green)';
+        btnElement.style.borderColor = 'var(--pastel-green-dark)';
+        
+        feedback.textContent = '✓ Correct! Well done!';
+        feedback.className = 'feedback-message correct show';
+        
+        // Auto move to next round after delay
+        setTimeout(() => {
+            feedback.classList.remove('show');
+            updateStroopUI();
+            generateStroopChallenge();
+        }, 1200);
+    } else {
+        // Wrong answer
+        stroopGameState.consecutiveCorrect = 0;
+        
+        // Visual feedback
+        btnElement.style.background = 'var(--pastel-pink)';
+        btnElement.style.borderColor = 'var(--pastel-pink-dark)';
+        
+        // Highlight correct answer
+        document.querySelectorAll('.color-option-btn').forEach(btn => {
+            if (btn.getAttribute('data-color') === correctColorName) {
+                btn.style.background = 'var(--pastel-green)';
+                btn.style.borderColor = 'var(--pastel-green-dark)';
+                btn.style.transform = 'scale(1.05)';
+            }
+        });
+        
+        feedback.textContent = `✗ Wrong! The text color was ${correctColorData.label}`;
+        feedback.className = 'feedback-message wrong show';
+        
+        // Move to next round after delay
+        setTimeout(() => {
+            stroopGameState.round++;
+            feedback.classList.remove('show');
+            updateStroopUI();
+            generateStroopChallenge();
+        }, 2000);
+    }
+}
+
+function updateStroopUI() {
+    document.getElementById('stroopScore').textContent = stroopGameState.score;
+    document.getElementById('stroopRound').textContent = stroopGameState.round;
+    document.getElementById('stroopTimer').textContent = stroopGameState.timeLeft + 's';
+}
+
+function endStroopGame() {
+    stroopGameState.isPlaying = false;
+    
+    // Clear timer
+    if (stroopGameState.timer) {
+        clearInterval(stroopGameState.timer);
+        stroopGameState.timer = null;
+    }
+    
+    // Show final score
+    showMessage(`Game Over! Final Score: ${stroopGameState.score} in ${stroopGameState.round} rounds`, 'success');
+    
+    // Reset display
+    document.getElementById('stroopWord').textContent = 'Game Over';
+    document.getElementById('stroopWord').style.color = 'var(--text-primary)';
+    document.getElementById('colorOptions').innerHTML = '<p style="color: var(--text-secondary);">Click "Start Game" to play again</p>';
+}
+
+function resetStroopGame() {
+    stopStroopGame();
+    
+    // Reset state
+    stroopGameState.score = 0;
+    stroopGameState.round = 1;
+    stroopGameState.timeLeft = 30;
+    stroopGameState.consecutiveCorrect = 0;
+    
+    // Update UI
+    updateStroopUI();
+    
+    // Reset display
+    document.getElementById('stroopWord').textContent = 'Ready to Start';
+    document.getElementById('stroopWord').style.color = 'var(--text-primary)';
+    document.getElementById('stroopFeedback').classList.remove('show');
+    document.getElementById('colorOptions').innerHTML = '<p style="color: var(--text-secondary);">Click "Start Game" to begin</p>';
+}
+
+function stopStroopGame() {
+    stroopGameState.isPlaying = false;
+    
+    // Clear timer
+    if (stroopGameState.timer) {
+        clearInterval(stroopGameState.timer);
+        stroopGameState.timer = null;
+    }
+}
+
+// ==================== BUBBLE POP GAME ====================
+
+function startBubbleGame() {
+    bubbleGameState.isPlaying = true;
+    bubbleGameState.score = 0;
+    bubbleGameState.timeLeft = 60;
+    
+    // Update UI
+    updateBubbleUI();
+    
+    // Start bubble generation
+    bubbleGameState.bubbleInterval = setInterval(createBubble, 1000);
+    
+    // Start timer
+    bubbleGameState.timer = setInterval(() => {
+        bubbleGameState.timeLeft--;
+        document.getElementById('bubbleTime').textContent = bubbleGameState.timeLeft + 's';
+        
+        if (bubbleGameState.timeLeft <= 0) {
+            endBubbleGame();
+        }
+    }, 1000);
+    
+    showMessage('Bubble game started! Pop as many bubbles as you can!', 'success');
+}
+
+function createBubble() {
+    const container = document.getElementById('bubbleContainer');
+    const bubble = document.createElement('div');
+    
+    // Random properties
+    const size = Math.random() * 40 + 30; // 30-70px
+    const leftPosition = Math.random() * 80 + 10; // 10-90%
+    const duration = Math.random() * 3 + 2; // 2-5 seconds
+    const delay = Math.random() * 2; // 0-2 seconds delay
+    
+    // Style bubble
+    bubble.className = 'bubble';
+    bubble.style.cssText = `
+        width: ${size}px;
+        height: ${size}px;
+        left: ${leftPosition}%;
+        bottom: -50px;
+        animation-duration: ${duration}s;
+        animation-delay: ${delay}s;
+    `;
+    
+    // Click handler
+    bubble.addEventListener('click', function() {
+        popBubble(this);
+    });
+    
+    container.appendChild(bubble);
+    
+    // Remove bubble after animation
+    setTimeout(() => {
+        if (bubble.parentNode) {
+            bubble.remove();
+        }
+    }, (duration + delay) * 1000);
+}
+
+function popBubble(bubble) {
+    if (!bubbleGameState.isPlaying) return;
+    
+    bubbleGameState.score++;
+    updateBubbleUI();
+    
+    // Create pop effect
+    bubble.style.transform = 'scale(1.5)';
+    bubble.style.opacity = '0';
+    
+    setTimeout(() => {
+        bubble.remove();
+    }, 200);
+}
+
+function updateBubbleUI() {
+    document.getElementById('bubbleScore').textContent = bubbleGameState.score;
+    document.getElementById('bubbleTime').textContent = bubbleGameState.timeLeft + 's';
+}
+
+function endBubbleGame() {
+    bubbleGameState.isPlaying = false;
+    
+    // Clear intervals
+    if (bubbleGameState.timer) {
+        clearInterval(bubbleGameState.timer);
+        bubbleGameState.timer = null;
+    }
+    if (bubbleGameState.bubbleInterval) {
+        clearInterval(bubbleGameState.bubbleInterval);
+        bubbleGameState.bubbleInterval = null;
+    }
+    
+    // Clear remaining bubbles
+    document.getElementById('bubbleContainer').innerHTML = '';
+    
+    // Show final score
+    showMessage(`Time's up! You popped ${bubbleGameState.score} bubbles!`, 'success');
+}
+
+function resetBubbleGame() {
+    stopBubbleGame();
+    
+    // Reset state
+    bubbleGameState.score = 0;
+    bubbleGameState.timeLeft = 60;
+    
+    // Update UI
+    updateBubbleUI();
+    
+    // Clear container
+    document.getElementById('bubbleContainer').innerHTML = '';
+}
+
+function stopBubbleGame() {
+    bubbleGameState.isPlaying = false;
+    
+    // Clear intervals
+    if (bubbleGameState.timer) {
+        clearInterval(bubbleGameState.timer);
+        bubbleGameState.timer = null;
+    }
+    if (bubbleGameState.bubbleInterval) {
+        clearInterval(bubbleGameState.bubbleInterval);
+        bubbleGameState.bubbleInterval = null;
+    }
+}
+
+// ==================== MEMORY MATCH GAME ====================
+
+function startMemoryGame() {
+    memoryGameState.cards = [];
+    memoryGameState.flippedCards = [];
+    memoryGameState.matchedPairs = 0;
+    memoryGameState.moves = 0;
+    memoryGameState.isPlaying = true;
+    
+    // Create card pairs
+    const cardPairs = [...memorySymbols, ...memorySymbols];
+    cardPairs.sort(() => Math.random() - 0.5); // Shuffle
+    
+    // Create grid
+    const grid = document.getElementById('memoryGrid');
+    grid.innerHTML = '';
+    
+    cardPairs.forEach((symbol, index) => {
+        const card = document.createElement('div');
+        card.className = 'memory-card';
+        card.dataset.symbol = symbol;
+        card.dataset.index = index;
+        card.textContent = '?';
+        
+        card.addEventListener('click', function() {
+            flipMemoryCard(this);
+        });
+        
+        grid.appendChild(card);
+        memoryGameState.cards.push(card);
+    });
+    
+    updateMemoryUI();
+    showMessage('Memory game started! Find all matching pairs!', 'success');
+}
+
+function flipMemoryCard(card) {
+    if (!memoryGameState.isPlaying) return;
+    if (card.classList.contains('flipped')) return;
+    if (card.classList.contains('matched')) return;
+    if (memoryGameState.flippedCards.length >= 2) return;
+    
+    // Flip card
+    card.classList.add('flipped');
+    card.textContent = card.dataset.symbol;
+    memoryGameState.flippedCards.push(card);
+    
+    // Check for match
+    if (memoryGameState.flippedCards.length === 2) {
+        memoryGameState.moves++;
+        updateMemoryUI();
+        
+        const [card1, card2] = memoryGameState.flippedCards;
+        
+        if (card1.dataset.symbol === card2.dataset.symbol) {
+            // Match found
+            setTimeout(() => {
+                card1.classList.add('matched');
+                card2.classList.add('matched');
+                memoryGameState.matchedPairs++;
+                memoryGameState.flippedCards = [];
+                updateMemoryUI();
+                
+                // Check for win
+                if (memoryGameState.matchedPairs === memorySymbols.length) {
+                    winMemoryGame();
+                }
+            }, 1000);
+        } else {
+            // No match
+            setTimeout(() => {
+                card1.classList.remove('flipped');
+                card2.classList.remove('flipped');
+                card1.textContent = '?';
+                card2.textContent = '?';
+                memoryGameState.flippedCards = [];
+            }, 1500);
+        }
+    }
+}
+
+function updateMemoryUI() {
+    document.getElementById('memoryMoves').textContent = memoryGameState.moves;
+    document.getElementById('memoryPairs').textContent = `${memoryGameState.matchedPairs}/${memorySymbols.length}`;
+}
+
+function winMemoryGame() {
+    memoryGameState.isPlaying = false;
+    showMessage(`Congratulations! You won in ${memoryGameState.moves} moves!`, 'success');
+}
+
+function resetMemoryGame() {
+    memoryGameState.isPlaying = false;
+    document.getElementById('memoryGrid').innerHTML = '';
+    updateMemoryUI();
+}
+
+function stopAllGames() {
+    stopStroopGame();
+    stopBubbleGame();
+    resetMemoryGame();
+}
+
+// ==================== MOOD JOURNAL ====================
+
+function selectMood(mood) {
+    // Remove previous selection
+    document.querySelectorAll('.mood-emoji').forEach(emoji => {
+        emoji.classList.remove('selected');
+    });
+    
+    // Add selection to clicked mood
+    const selectedEmoji = document.querySelector(`[data-mood="${mood}"]`);
+    selectedEmoji.classList.add('selected');
+    
+    selectedMood = mood;
+    
+    // Update current mood indicator
+    updateCurrentMood(mood);
+}
+
+function updateCurrentMood(mood) {
+    const moodIndicator = document.getElementById('currentMood');
+    const moodEmojis = {
+        happy: '😊',
+        calm: '😌',
+        anxious: '😰',
+        sad: '😢',
+        excited: '🤗',
+        tired: '😴'
+    };
+    
+    moodIndicator.textContent = `Current mood: ${moodEmojis[mood]} ${mood.charAt(0).toUpperCase() + mood.slice(1)}`;
+}
+
+function saveMoodEntry() {
+    if (!selectedMood) {
+        showMessage('Please select a mood first', 'warning');
+        return;
+    }
+    
+    const note = document.getElementById('moodNote').value;
+    const entry = {
+        mood: selectedMood,
+        note: note,
+        date: new Date().toISOString(),
+        timestamp: Date.now()
+    };
+    
+    // Get existing entries
+    let entries = JSON.parse(localStorage.getItem('moodEntries') || '[]');
+    entries.unshift(entry); // Add to beginning
+    
+    // Keep only last 100 entries
+    if (entries.length > 100) {
+        entries = entries.slice(0, 100);
+    }
+    
+    // Save to localStorage
+    localStorage.setItem('moodEntries', JSON.stringify(entries));
+    
+    // Clear form
+    clearMoodForm();
+    
+    // Update UI
+    loadMoodHistory();
+    updateMoodAnalytics();
+    
+    // Show success message
+    showMessage('Mood entry saved successfully!', 'success');
+}
+
+function clearMoodForm() {
+    document.getElementById('moodNote').value = '';
+    document.querySelectorAll('.mood-emoji').forEach(emoji => {
+        emoji.classList.remove('selected');
+    });
+    selectedMood = null;
+}
+
+function loadMoodHistory() {
+    const entries = JSON.parse(localStorage.getItem('moodEntries') || '[]');
+    const historyList = document.getElementById('moodHistoryList');
+    
+    if (entries.length === 0) {
+        historyList.innerHTML = '<p style="text-align: center; color: var(--text-muted);">No mood entries yet. Start tracking your mood!</p>';
+        return;
+    }
+    
+    const moodEmojis = {
+        happy: '😊',
+        calm: '😌',
+        anxious: '😰',
+        sad: '😢',
+        excited: '🤗',
+        tired: '😴'
+    };
+    
+    historyList.innerHTML = entries.map(entry => {
+        const date = new Date(entry.date);
+        const dateStr = date.toLocaleDateString() + ' ' + date.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+        
+        return `
+            <div class="mood-entry">
+                <div class="mood-entry-header">
+                    <span class="mood-entry-emoji">${moodEmojis[entry.mood]}</span>
+                    <span class="mood-entry-date">${dateStr}</span>
+                </div>
+                ${entry.note ? `<div class="mood-entry-note">${entry.note}</div>` : ''}
+            </div>
+        `;
+    }).join('');
+}
+
+function updateMoodAnalytics() {
+    const entries = JSON.parse(localStorage.getItem('moodEntries') || '[]');
+    
+    if (entries.length === 0) {
+        document.getElementById('totalEntries').textContent = '0';
+        document.getElementById('dominantMood').textContent = '-';
+        document.getElementById('currentStreak').textContent = '0';
+        return;
+    }
+    
+    // Calculate statistics
+    const moodCounts = {};
+    entries.forEach(entry => {
+        moodCounts[entry.mood] = (moodCounts[entry.mood] || 0) + 1;
+    });
+    
+    // Find dominant mood
+    const dominantMood = Object.keys(moodCounts).reduce((a, b) => moodCounts[a] > moodCounts[b] ? a : b);
+    
+    // Calculate streak (consecutive days with entries)
+    const streak = calculateStreak(entries);
+    
+    // Update UI
+    document.getElementById('totalEntries').textContent = entries.length;
+    document.getElementById('dominantMood').textContent = dominantMood.charAt(0).toUpperCase() + dominantMood.slice(1);
+    document.getElementById('currentStreak').textContent = streak;
+    
+    // Generate insights
+    generateMoodInsights(entries, moodCounts);
+    
+    // Create chart
+    createMoodChart(moodCounts);
+}
+
+function calculateStreak(entries) {
+    if (entries.length === 0) return 0;
+    
+    const today = new Date().toDateString();
+    const entryDates = new Set();
+    
+    entries.forEach(entry => {
+        entryDates.add(new Date(entry.date).toDateString());
+    });
+    
+    let streak = 0;
+    let currentDate = new Date();
+    
+    while (entryDates.has(currentDate.toDateString())) {
+        streak++;
+        currentDate.setDate(currentDate.getDate() - 1);
+    }
+    
+    return streak;
+}
+
+function generateMoodInsights(entries, moodCounts) {
+    const insights = [];
+    
+    // Most common mood insight
+    const dominantMood = Object.keys(moodCounts).reduce((a, b) => moodCounts[a] > moodCounts[b] ? a : b);
+    insights.push(`Your most common mood is ${dominantMood} (${moodCounts[dominantMood]} times)`);
+    
+    // Recent trend insight
+    if (entries.length >= 7) {
+        const recentEntries = entries.slice(0, 7);
+        const recentMoods = recentEntries.map(e => e.mood);
+        const recentDominant = recentMoods.sort((a,b) =>
+            recentMoods.filter(v => v===a).length - recentMoods.filter(v => v===b).length
+        ).pop();
+        insights.push(`This week you've been feeling mostly ${recentDominant}`);
+    }
+    
+    // Positive patterns
+    const positiveMoods = ['happy', 'excited', 'calm'];
+    const positiveCount = entries.filter(e => positiveMoods.includes(e.mood)).length;
+    const positivePercentage = Math.round((positiveCount / entries.length) * 100);
+    
+    if (positivePercentage >= 70) {
+        insights.push(`Great! ${positivePercentage}% of your moods have been positive`);
+    } else if (positivePercentage >= 50) {
+        insights.push(`${positivePercentage}% of your moods have been positive - keep it up!`);
+    }
+    
+    // Update insights display
+    document.getElementById('moodInsights').innerHTML = insights.map(insight => 
+        `<p>• ${insight}</p>`
+    ).join('');
+}
+
+function createMoodChart(moodCounts) {
+    const ctx = document.getElementById('moodChart');
+    if (!ctx) return;
+    
+    // Destroy existing chart if it exists
+    if (window.moodChartInstance) {
+        window.moodChartInstance.destroy();
+    }
+    
+    // Create new chart
+    window.moodChartInstance = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+            labels: Object.keys(moodCounts).map(mood => mood.charAt(0).toUpperCase() + mood.slice(1)),
+            datasets: [{
+                data: Object.values(moodCounts),
+                backgroundColor: [
+                    '#8b5cf6',
+                    '#ec4899',
+                    '#3b82f6',
+                    '#10b981',
+                    '#eab308',
+                    '#f97316'
+                ],
+                borderWidth: 0
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: {
+                        color: '#cbd5e1',
+                        padding: 20
+                    }
+                }
+            }
+        }
+    });
+}
+
+function toggleMoodView(view) {
+    // Update buttons
+    document.querySelectorAll('.view-btn').forEach(btn => {
+        btn.classList.remove('active');
+    });
+    event.target.classList.add('active');
+    
+    // Update views
+    document.querySelectorAll('.mood-view').forEach(view => {
+        view.classList.remove('active');
+    });
+    
+    if (view === 'history') {
+        document.getElementById('moodHistoryView').classList.add('active');
+    } else {
+        document.getElementById('moodAnalyticsView').classList.add('active');
+    }
+}
+
+function filterMoodHistory() {
+    const filter = document.getElementById('historyFilter').value;
+    const entries = JSON.parse(localStorage.getItem('moodEntries') || '[]');
+    
+    let filteredEntries = entries;
+    if (filter !== 'all') {
+        filteredEntries = entries.filter(entry => entry.mood === filter);
+    }
+    
+    // Update display
+    const historyList = document.getElementById('moodHistoryList');
+    
+    if (filteredEntries.length === 0) {
+        historyList.innerHTML = '<p style="text-align: center; color: var(--text-muted);">No entries found for this mood.</p>';
+        return;
+    }
+    
+    const moodEmojis = {
+        happy: '😊',
+        calm: '😌',
+        anxious: '😰',
+        sad: '😢',
+        excited: '🤗',
+        tired: '😴'
+    };
+    
+    historyList.innerHTML = filteredEntries.map(entry => {
+        const date = new Date(entry.date);
+        const dateStr = date.toLocaleDateString() + ' ' + date.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+        
+        return `
+            <div class="mood-entry">
+                <div class="mood-entry-header">
+                    <span class="mood-entry-emoji">${moodEmojis[entry.mood]}</span>
+                    <span class="mood-entry-date">${dateStr}</span>
+                </div>
+                ${entry.note ? `<div class="mood-entry-note">${entry.note}</div>` : ''}
+            </div>
+        `;
+    }).join('');
+}
+
+function exportMoodHistory() {
+    const entries = JSON.parse(localStorage.getItem('moodEntries') || '[]');
+    
+    if (entries.length === 0) {
+        showMessage('No entries to export', 'warning');
+        return;
+    }
+    
+    // Create CSV content
+    let csv = 'Date,Mood,Note\n';
+    entries.forEach(entry => {
+        const date = new Date(entry.date).toLocaleString();
+        const note = entry.note.replace(/"/g, '""'); // Escape quotes
+        csv += `"${date}","${entry.mood}","${note}"\n`;
+    });
+    
+    // Create download link
+    const blob = new Blob([csv], { type: 'text/csv' });
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `mood-journal-${new Date().toISOString().split('T')[0]}.csv`;
+    a.click();
+    window.URL.revokeObjectURL(url);
+    
+    showMessage('Mood history exported successfully!', 'success');
+}
+
+// ==================== UTILITY FUNCTIONS ====================
+
+function updateMotivationalQuote() {
+    const quoteElement = document.getElementById('motivationalQuote');
+    const randomQuote = motivationalQuotes[Math.floor(Math.random() * motivationalQuotes.length)];
+    quoteElement.textContent = randomQuote;
+}
+
+function showMoodPrompt() {
+    openSection('journal');
+    
+    // Highlight mood selector
+    setTimeout(() => {
+        const moodSelector = document.querySelector('.mood-selector');
+        moodSelector.style.animation = 'pulse 2s ease-in-out 3';
+        setTimeout(() => {
+            moodSelector.style.animation = '';
+        }, 6000);
+    }, 500);
+}
+
+function checkDailyMoodPrompt() {
+    const lastPrompt = localStorage.getItem('lastMoodPrompt');
+    const today = new Date().toDateString();
+    
+    if (lastPrompt !== today) {
+        setTimeout(() => {
+            showMoodPrompt();
+            localStorage.setItem('lastMoodPrompt', today);
+        }, 3000);
+    }
+}
+
+function openRandomActivity() {
+    const activities = ['colorTherapy', 'bubblePop', 'memoryMatch'];
+    const randomActivity = activities[Math.floor(Math.random() * activities.length)];
+    
+    openSection('games');
+    setTimeout(() => {
+        switchGame(randomActivity);
+    }, 500);
+}
+
+function showMessage(message, type = 'success') {
+    const messageElement = document.getElementById('successMessage');
+    const messageText = document.getElementById('successText');
+    
+    messageText.textContent = message;
+    
+    // Set background color based on type
+    if (type === 'warning') {
+        messageElement.style.background = 'var(--accent-pink)';
+    } else if (type === 'info') {
+        messageElement.style.background = 'var(--accent-blue)';
+    } else {
+        messageElement.style.background = 'var(--accent-green)';
+    }
+    
+    messageElement.classList.add('show');
+    
+    setTimeout(() => {
+        messageElement.classList.remove('show');
+    }, 3000);
+}
+
+// Add missing animations
+const style = document.createElement('style');
+style.textContent = `
+    @keyframes pulse {
+        0%, 100% { transform: scale(1); }
+        50% { transform: scale(1.05); }
+    }
+    
+    @keyframes bounce {
+        0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+        40% { transform: translateY(-5px); }
+        60% { transform: translateY(-3px); }
+    }
+    
+    @keyframes float {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-10px); }
+    }
+    
+    @keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+    
+    @keyframes fadeInUp {
+        from { 
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to { 
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    @keyframes slideDown {
+        from { 
+            opacity: 0;
+            transform: translateY(-20px);
+        }
+        to { 
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    @keyframes slideInRight {
+        from { 
+            opacity: 0;
+            transform: translateX(100px);
+        }
+        to { 
+            opacity: 1;
+            transform: translateX(0);
+        }
+    }
+    
+    @keyframes shake {
+        0%, 100% { transform: translateX(0); }
+        25% { transform: translateX(-8px); }
+        75% { transform: translateX(8px); }
+    }
+`;
+document.head.appendChild(style);
+
+// Responsive design adjustments
+function handleResponsive() {
+    if (window.innerWidth <= 768) {
+        // Mobile adjustments
+        document.querySelectorAll('.dashboard-grid').forEach(grid => {
+            grid.style.gridTemplateColumns = '1fr';
+        });
+        
+        document.querySelectorAll('.mood-journal-content').forEach(content => {
+            content.style.gridTemplateColumns = '1fr';
+        });
+        
+        document.querySelectorAll('.analytics-grid').forEach(grid => {
+            grid.style.gridTemplateColumns = '1fr';
+        });
+        
+        document.querySelectorAll('.game-stats').forEach(stats => {
+            stats.style.flexDirection = 'column';
+            stats.style.gap = '1rem';
+        });
+    }
+}
+
+// Handle window resize
+window.addEventListener('resize', handleResponsive);
+handleResponsive(); // Initial call
+</script>
+
+{% endblock %}

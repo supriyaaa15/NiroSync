@@ -1,0 +1,386 @@
+{% extends "layout/base.html" %}
+
+{% block content %}
+
+<style>
+    .content {
+        margin-left: 0;
+        margin-top: 20px;
+        padding: 24px 40px 40px;
+        background: radial-gradient(circle at top left, #F8FAFC 0, #FFFFFF 40%, #FAFBFC 100%);
+    }
+
+    .profile-container {
+        max-width: 900px;
+        margin: 0 auto;
+    }
+
+    .profile-header {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        margin-bottom: 32px;
+        padding-bottom: 16px;
+        border-bottom: 2px solid #E8EAED;
+    }
+
+    .back-link {
+        color: #0EA5E9;
+        text-decoration: none;
+        font-weight: 500;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        font-size: 14px;
+        margin-bottom: 20px;
+    }
+
+    .back-link:hover {
+        text-decoration: underline;
+    }
+
+    .profile-title {
+        margin: 0;
+        font-size: 28px;
+        color: #0F172A;
+        font-weight: 700;
+    }
+
+    .profile-section {
+        background: #FFFFFF;
+        border-radius: 16px;
+        padding: 24px;
+        margin-bottom: 20px;
+        box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+        border: 1px solid #E8EAED;
+    }
+
+    .section-header {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 18px;
+        font-weight: 700;
+        color: #0F172A;
+        margin-bottom: 16px;
+        padding-bottom: 12px;
+        border-bottom: 2px solid #F0F4F8;
+    }
+
+    .section-header-icon {
+        font-size: 22px;
+    }
+
+    .info-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 20px;
+    }
+
+    .info-item {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .info-label {
+        font-size: 12px;
+        font-weight: 600;
+        color: #64748B;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 4px;
+    }
+
+    .info-value {
+        font-size: 15px;
+        color: #0F172A;
+        font-weight: 500;
+    }
+
+    .conditions-list,
+    .medications-list,
+    .contacts-grid {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+
+    .condition-item,
+    .medication-item {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 12px;
+        margin-bottom: 8px;
+        background: #F8FAFC;
+        border-radius: 10px;
+        border: 1px solid #E2E8F0;
+        font-size: 14px;
+        color: #0F172A;
+    }
+
+    .condition-item:before,
+    .medication-item:before {
+        content: "";
+        display: inline-block;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #10B981;
+        flex-shrink: 0;
+    }
+
+    .medication-details {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        flex: 1;
+    }
+
+    .medication-name {
+        font-weight: 600;
+        color: #0F172A;
+    }
+
+    .medication-dosage {
+        font-size: 12px;
+        color: #64748B;
+    }
+
+    .contacts-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 16px;
+    }
+
+    .contact-card {
+        padding: 16px;
+        border: 1px solid #E2E8F0;
+        border-radius: 12px;
+        background: #F8FAFC;
+    }
+
+    .contact-name {
+        font-weight: 700;
+        font-size: 15px;
+        color: #0F172A;
+        margin-bottom: 4px;
+    }
+
+    .contact-relationship {
+        font-size: 12px;
+        color: #64748B;
+        margin-bottom: 8px;
+    }
+
+    .contact-phone {
+        font-size: 14px;
+        color: #0EA5E9;
+        text-decoration: none;
+        font-weight: 500;
+    }
+
+    .contact-phone:hover {
+        text-decoration: underline;
+    }
+
+    .single-column {
+        grid-template-columns: 1fr;
+    }
+
+    .action-buttons {
+        display: flex;
+        gap: 12px;
+        margin-top: 20px;
+        justify-content: flex-end;
+    }
+
+    .btn-primary {
+        background: linear-gradient(135deg, #3B82F6, #10B981);
+        color: #FFFFFF;
+        border-radius: 10px;
+        padding: 10px 22px;
+        border: none;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        box-shadow: 0 6px 16px rgba(59, 130, 246, 0.25);
+        transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .btn-primary:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 8px 20px rgba(59, 130, 246, 0.3);
+    }
+
+    .btn-secondary {
+        border-radius: 10px;
+        border: 1px solid #D1D5DB;
+        background: #FFFFFF;
+        padding: 9px 18px;
+        font-size: 14px;
+        cursor: pointer;
+        color: #0F172A;
+        box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+        transition: background-color 0.18s ease;
+        font-weight: 500;
+    }
+
+    .btn-secondary:hover {
+        background: #F8FAFC;
+    }
+
+    @media (max-width: 640px) {
+        .content {
+            padding: 16px 20px 32px;
+        }
+
+        .info-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .contacts-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .profile-title {
+            font-size: 22px;
+        }
+
+        .action-buttons {
+            flex-direction: column;
+        }
+    }
+</style>
+
+<div class="content">
+    <div class="profile-container">
+        <a href="{% url 'patient_dashboard' %}" class="back-link">← Back to Dashboard</a>
+        <h1 class="profile-title">Patient Profile</h1>
+
+        <!-- Personal Information Section -->
+        <div class="profile-section">
+            <div class="section-header">
+                <span class="section-header-icon">👤</span>
+                <span>Personal Information</span>
+            </div>
+            <div class="info-grid">
+                <div class="info-item">
+                    <div class="info-label">Full Name</div>
+                    <div class="info-value">{{ user.first_name }}</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Date of Birth</div>
+                    <div class="info-value">{{ profile.date_of_birth|default:"Not provided" }}</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Age</div>
+                    <div class="info-value">
+                        {% if age %}
+                            {{ age }} years
+                        {% else %}
+                            Not provided
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Gender</div>
+                    <div class="info-value">{{ profile.get_gender_display|default:"Not provided" }}</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Blood Group</div>
+                    <div class="info-value">{{ profile.blood_group|default:"Not provided" }}</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Height</div>
+                    <div class="info-value">{% if profile.height %}{{ profile.height }} cm{% else %}Not provided{% endif %}</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Contact Information Section -->
+        <div class="profile-section">
+            <div class="section-header">
+                <span class="section-header-icon">☎️</span>
+                <span>Contact Information</span>
+            </div>
+            <div class="info-grid">
+                <div class="info-item">
+                    <div class="info-label">Phone</div>
+                    <div class="info-value">{{ profile.phone|default:"Not provided" }}</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Email</div>
+                    <div class="info-value">{{ user.email|default:"Not provided" }}</div>
+                </div>
+                <div class="info-item single-column">
+                    <div class="info-label">Address</div>
+                    <div class="info-value">{{ profile.address|default:"Not provided" }}</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Medical Conditions Section -->
+        <div class="profile-section">
+            <div class="section-header">
+                <span class="section-header-icon">❤️</span>
+                <span>Medical Conditions</span>
+            </div>
+            {% if profile.medical_conditions %}
+                <div style="font-size: 13px; color: #64748B; line-height: 1.8; white-space: pre-wrap;">{{ profile.medical_conditions }}</div>
+            {% else %}
+                <p style="font-size: 13px; color: #64748B;">No medical conditions recorded.</p>
+            {% endif %}
+        </div>
+
+        <!-- Current Medications Section -->
+        <div class="profile-section">
+            <div class="section-header">
+                <span class="section-header-icon">💊</span>
+                <span>Current Medications</span>
+            </div>
+            {% if medications %}
+                <ul class="medications-list">
+                    {% for medication in medications %}
+                        <li class="medication-item">
+                            <div class="medication-details">
+                                <div class="medication-name">{{ medication.name }}</div>
+                                <div class="medication-dosage">{{ medication.dosage }} · {{ medication.frequency }}</div>
+                            </div>
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p style="font-size: 13px; color: #64748B;">No medications recorded.</p>
+            {% endif %}
+        </div>
+
+        <!-- Emergency Contacts Section -->
+        <div class="profile-section">
+            <div class="section-header">
+                <span class="section-header-icon">⚠️</span>
+                <span>Emergency Contacts</span>
+            </div>
+            {% if emergency_contacts %}
+                <ul class="contacts-grid">
+                    {% for contact in emergency_contacts %}
+                        <li class="contact-card">
+                            <div class="contact-name">{{ contact.name }}</div>
+                            <div class="contact-relationship">{{ contact.relationship }}</div>
+                            <a href="tel:{{ contact.phone }}" class="contact-phone">{{ contact.phone }}</a>
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p style="font-size: 13px; color: #64748B;">No emergency contacts recorded.</p>
+            {% endif %}
+        </div>
+
+        <div class="action-buttons">
+            <a href="{% url 'patient_dashboard' %}" class="btn-secondary" style="text-decoration: none; display: inline-block;">Cancel</a>
+            <a href="{% url 'edit_profile' %}" class="btn-primary" style="text-decoration: none; display: inline-block;">Edit Profile</a>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

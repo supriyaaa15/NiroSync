@@ -1,0 +1,1670 @@
+{% extends "layout/base.html" %}
+
+{% block content %}
+
+<style>
+    .content {
+        margin-left: 220px;
+        margin-top: 64px;
+        padding: 32px 40px 40px;
+        background: radial-gradient(circle at top left, #F8FAFC 0, #FFFFFF 40%, #FAFBFC 100%);
+        min-height: calc(100vh - 64px);
+    }
+
+    .dashboard-container {
+        max-width: 1440px;
+        margin: 0 auto;
+    }
+
+    .dashboard-shell {
+        padding: 4px 0 20px;
+    }
+
+    .top-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+        gap: 20px;
+        margin-top: 24px;
+        margin-bottom: 28px;
+    }
+
+    .dashboard-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 20px;
+        margin-top: 28px;
+    }
+
+    /* Calm Zone card accent */
+    .feature-card.calm-card .feature-card-icon {
+        background: linear-gradient(135deg, #E8F5E9 0%, #E3F2FD 50%, #F3E5F5 100%);
+    }
+    .feature-card.calm-card {
+        border: 1.5px solid rgba(76,175,80,.2);
+        position: relative;
+        overflow: hidden;
+    }
+    .feature-card.calm-card::before {
+        content: 'NEW';
+        position: absolute;
+        top: 10px;
+        right: -10px;
+        background: linear-gradient(135deg,#4CAF50,#2196F3);
+        color: #fff;
+        font-size: 9px;
+        font-weight: 800;
+        letter-spacing: .8px;
+        padding: 2px 18px 2px 8px;
+        transform: rotate(0deg);
+        border-radius: 4px 0 0 4px;
+        box-shadow: 0 2px 6px rgba(76,175,80,.3);
+    }
+    .feature-card.calm-card:hover {
+        box-shadow: 0 8px 28px rgba(76,175,80,.2);
+        border-color: rgba(76,175,80,.4);
+    }
+
+    .dashboard-card {
+        background: #FFFFFF;
+        border-radius: 16px;
+        padding: 20px;
+        box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+        border: 1px solid #E8EAED;
+    }
+
+    .dashboard-card h2 {
+        margin: 0 0 12px;
+        font-size: 16px;
+        font-weight: 600;
+        color: #0F172A;
+    }
+
+    .dashboard-card p {
+        margin: 0;
+        font-size: 13px;
+        color: #64748B;
+    }
+
+    .hero-card {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+        background: linear-gradient(135deg, #F0F9FF 0%, #F5F3FF 50%, #F0FDF4 100%);
+        border-radius: 18px;
+        padding: 28px;
+        box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+        border: 1px solid rgba(220, 235, 255, 0.6);
+        overflow: hidden;
+    }
+
+    .hero-card::after {
+        content: "";
+        position: absolute;
+        right: -80px;
+        bottom: -50px;
+        width: 250px;
+        height: 250px;
+        border-radius: 999px;
+        background: radial-gradient(circle at 30% 20%, rgba(255, 255, 255, 0.8), rgba(56, 189, 248, 0.1));
+        opacity: 0.5;
+        pointer-events: none;
+    }
+
+    .hero-card-title {
+        font-size: 26px;
+        margin-bottom: 8px;
+        font-weight: 700;
+        color: #0F172A;
+    }
+
+    .hero-card-subtitle {
+        font-size: 15px;
+        color: #475569;
+        max-width: 480px;
+        line-height: 1.6;
+    }
+
+    .hero-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 8px;
+    }
+
+    .btn-primary {
+        background: linear-gradient(135deg, #3B82F6, #10B981);
+        color: #FFFFFF;
+        border-radius: 10px;
+        padding: 10px 22px;
+        border: none;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        box-shadow: 0 6px 16px rgba(59, 130, 246, 0.25);
+        transition: transform 0.18s ease, box-shadow 0.18s ease, opacity 0.18s ease;
+    }
+
+    .btn-primary:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 8px 20px rgba(59, 130, 246, 0.3);
+        opacity: 0.95;
+    }
+
+    .btn-secondary {
+        border-radius: 10px;
+        border: 1px solid #D1D5DB;
+        background: #FFFFFF;
+        padding: 9px 18px;
+        font-size: 14px;
+        cursor: pointer;
+        color: #0F172A;
+        box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+        transition: background-color 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+        font-weight: 500;
+    }
+
+    .btn-secondary:hover {
+        background: #F8FAFC;
+        border-color: #9CA3AF;
+        box-shadow: 0 4px 10px rgba(15, 23, 42, 0.08);
+    }
+
+    .list-muted {
+        list-style: none;
+        padding-left: 0;
+        margin: 6px 0 0;
+        font-size: 12px;
+        color: #64748B;
+    }
+
+    .list-muted li+li {
+        margin-top: 4px;
+    }
+
+    .profile-summary-name {
+        font-weight: 600;
+        margin-bottom: 2px;
+    }
+
+    .badge-soft {
+        display: inline-block;
+        padding: 2px 8px;
+        border-radius: 999px;
+        font-size: 11px;
+        background: #E0F2FE;
+        color: #0F172A;
+        margin-top: 4px;
+    }
+
+    .profile-actions {
+        margin-top: 10px;
+    }
+
+    .link-button {
+        font-size: 12px;
+        color: #0EA5E9;
+        text-decoration: none;
+        font-weight: 500;
+    }
+
+    .link-button:hover {
+        text-decoration: underline;
+    }
+
+    .history-item {
+        font-size: 13px;
+        padding: 12px;
+        border-radius: 10px;
+        background: #F8FAFC;
+        border: 1px solid #E8EAED;
+        margin-top: 12px;
+        line-height: 1.6;
+    }
+
+    .history-item-title {
+        font-weight: 600;
+        margin-bottom: 4px;
+        color: #0F172A;
+    }
+
+    .quick-actions-list {
+        list-style: none;
+        padding-left: 0;
+        margin: 6px 0 0;
+    }
+
+    .quick-actions-list li+li {
+        margin-top: 4px;
+    }
+
+    .quick-actions-list button {
+        width: 100%;
+        text-align: left;
+        padding: 6px 10px;
+        border-radius: 10px;
+        border: 1px solid #E2E8F0;
+        background: #F9FAFB;
+        font-size: 12px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .quick-actions-list button:hover {
+        background: #EFF6FF;
+    }
+
+    .profile-modal-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.55);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 40;
+    }
+
+    .profile-modal {
+        width: 100%;
+        max-width: 640px;
+        background: #FFFFFF;
+        border-radius: 18px;
+        padding: 28px;
+        box-shadow: 0 10px 40px rgba(15, 23, 42, 0.15);
+    }
+
+    .profile-modal h2 {
+        margin: 0 0 6px;
+    }
+
+    .profile-modal p {
+        margin: 0 0 14px;
+        font-size: 13px;
+        color: #64748B;
+    }
+
+    .profile-form-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px 16px;
+        margin-bottom: 10px;
+    }
+
+    .profile-field label {
+        display: block;
+        font-size: 12px;
+        font-weight: 500;
+        margin-bottom: 3px;
+    }
+
+    .profile-field input,
+    .profile-field select,
+    .profile-field textarea {
+        width: 100%;
+        font-size: 12px;
+        padding: 7px 9px;
+        border-radius: 8px;
+        border: 1px solid #CBD5E1;
+        outline: none;
+    }
+
+    .profile-field textarea {
+        resize: vertical;
+        min-height: 46px;
+    }
+
+    .profile-modal-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 8px;
+        font-size: 11px;
+        color: #64748B;
+    }
+
+    .greeting-row {
+        margin-bottom: 16px;
+    }
+
+    .greeting-row h1 {
+        margin: 0;
+        font-size: 22px;
+    }
+
+    .greeting-row p {
+        margin: 4px 0 0;
+        font-size: 13px;
+        color: #64748B;
+    }
+
+    .pill-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        padding: 0;
+        margin: 8px 0 0;
+        list-style: none;
+    }
+
+    .pill-button {
+        border-radius: 999px;
+        border: 1px solid #CBD5F5;
+        padding: 6px 12px;
+        font-size: 12px;
+        background: #F8FAFF;
+        cursor: pointer;
+    }
+
+    .pill-button:hover {
+        background: #EFF6FF;
+    }
+
+    .summary-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 10px;
+        margin-top: 6px;
+        font-size: 12px;
+    }
+
+    .summary-block-title {
+        font-weight: 600;
+        margin-bottom: 2px;
+    }
+
+    .health-indicator {
+        margin-top: 8px;
+        font-size: 12px;
+        color: #64748B;
+    }
+
+    .status-badge {
+        display: inline-block;
+        padding: 2px 10px;
+        border-radius: 999px;
+        font-size: 11px;
+        font-weight: 500;
+    }
+
+    .status-good {
+        background: #DCFCE7;
+        color: #166534;
+    }
+
+    .top-side-card {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        background: #FFFFFF;
+        border-radius: 18px;
+        padding: 24px;
+        box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+        border: 1px solid #E8EAED;
+    }
+
+    .top-side-card h2 {
+        margin: 0 0 12px;
+        font-size: 16px;
+        font-weight: 600;
+        color: #0F172A;
+    }
+
+    .top-side-card p {
+        font-size: 13px;
+        color: #64748B;
+        margin-bottom: 16px;
+    }
+
+    .top-side-badges {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        font-size: 12px;
+    }
+
+    .badge-outline {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 12px;
+        border-radius: 10px;
+        border: 1px solid #E2E8F0;
+        background: #F8FAFC;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        font-size: 13px;
+        color: #0F172A;
+        text-decoration: none;
+    }
+
+    .badge-outline:hover {
+        background: #F1F5F9;
+        border-color: #CBD5E1;
+        transform: translateX(2px);
+    }
+
+    .feature-cards-container {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 20px;
+        margin-top: 28px;
+        margin-bottom: 28px;
+    }
+
+    .feature-card {
+        border-radius: 16px;
+        overflow: hidden;
+        background: #FFFFFF;
+        box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+        border: 1px solid #E8EAED;
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+        cursor: pointer;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .feature-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 20px rgba(15, 23, 42, 0.12);
+    }
+
+    .feature-card-icon {
+        padding: 28px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 40px;
+    }
+
+    .feature-card:nth-child(1) .feature-card-icon {
+        background: #F0F9FF;
+    }
+
+    .feature-card:nth-child(2) .feature-card-icon {
+        background: #F0FDF4;
+    }
+
+    .feature-card:nth-child(3) .feature-card-icon {
+        background: #FEF2F2;
+    }
+
+    .profile-card {
+        border-radius: 16px;
+        overflow: hidden;
+        background: #FFFFFF;
+        box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+        border: 1px solid #E8EAED;
+        padding: 20px;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .profile-card h3 {
+        margin: 0 0 4px;
+        font-size: 15px;
+        font-weight: 600;
+        color: #0F172A;
+    }
+
+    .profile-card-name {
+        font-size: 18px;
+        font-weight: 700;
+        color: #0F172A;
+        margin-bottom: 8px;
+    }
+
+    .profile-card-info {
+        font-size: 13px;
+        color: #64748B;
+        margin-bottom: 12px;
+        line-height: 1.6;
+    }
+
+    .profile-card-conditions {
+        list-style: none;
+        padding-left: 0;
+        margin: 0;
+        font-size: 12px;
+        color: #64748B;
+    }
+
+    .profile-card-conditions li {
+        margin-bottom: 4px;
+    }
+
+    .profile-card-conditions li:before {
+        content: "•";
+        margin-right: 6px;
+        color: #94A3B8;
+    }
+
+    .profile-card-action {
+        margin-top: 14px;
+    }
+
+    .profile-card-action a {
+        font-size: 13px;
+        color: #3B82F6;
+        text-decoration: none;
+        font-weight: 500;
+        cursor: pointer;
+    }
+
+    .profile-card-action a:hover {
+        text-decoration: underline;
+    }
+
+    .feature-card-content {
+        padding: 20px;
+        flex-grow: 1;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .feature-card-content h3 {
+        margin: 0 0 8px;
+        font-size: 15px;
+        font-weight: 600;
+        color: #0F172A;
+    }
+
+    .feature-card-content p {
+        margin: 0;
+        font-size: 13px;
+        color: #64748B;
+        line-height: 1.5;
+    }
+
+    /* ── Bottom Two-Column Row ───────────────────────────────── */
+    .bottom-row {
+        display: flex;
+        gap: 20px;
+        margin-top: 32px;
+        align-items: stretch;
+    }
+
+    /* ── Medical History Section (Left, ~65%) ─────────────────── */
+    .history-section-wrapper {
+        flex: 0 0 65%;
+        min-width: 0;
+        background: #FFFFFF;
+        border-radius: 20px;
+        padding: 28px;
+        box-shadow: 0 4px 20px rgba(15, 23, 42, 0.09);
+        border: 1px solid #E8EAED;
+        display: flex;
+        flex-direction: column;
+        max-height: 550px;
+        height: 100%;
+    }
+
+    .history-scroll-area {
+        flex: 1;
+        min-height: 0;
+        overflow-y: auto;
+        padding-right: 4px;
+        /* Custom thin scrollbar */
+        scrollbar-width: thin;
+        scrollbar-color: #CBD5E1 transparent;
+    }
+
+    .history-scroll-area::-webkit-scrollbar {
+        width: 4px;
+    }
+
+    .history-scroll-area::-webkit-scrollbar-track {
+        background: transparent;
+    }
+
+    .history-scroll-area::-webkit-scrollbar-thumb {
+        background: #CBD5E1;
+        border-radius: 99px;
+    }
+
+    /* ── Previous Appointments Card (Right, ~35%) ─────────────── */
+    .appointments-card {
+        flex: 0 0 calc(35% - 20px);
+        min-width: 0;
+        background: #FFFFFF;
+        border-radius: 20px;
+        padding: 22px;
+        box-shadow: 0 4px 20px rgba(15, 23, 42, 0.09);
+        border: 1px solid #E8EAED;
+        display: flex;
+        flex-direction: column;
+        max-height: 550px;
+        height: 100%;
+    }
+
+    .appointments-card-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 16px;
+    }
+
+    .appointments-card-header h2 {
+        margin: 0;
+        font-size: 15px;
+        font-weight: 700;
+        color: #0F172A;
+        display: flex;
+        align-items: center;
+        gap: 7px;
+    }
+
+    .appointments-card-divider {
+        height: 1px;
+        background: linear-gradient(to right, #E8EAED, transparent);
+        margin: 0 0 14px;
+    }
+
+    .appointments-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        overflow-y: auto;
+        flex: 1;
+        min-height: 0;
+        /* Custom thin scrollbar */
+        scrollbar-width: thin;
+        scrollbar-color: #CBD5E1 transparent;
+    }
+
+    .appointments-list::-webkit-scrollbar {
+        width: 4px;
+    }
+
+    .appointments-list::-webkit-scrollbar-track {
+        background: transparent;
+    }
+
+    .appointments-list::-webkit-scrollbar-thumb {
+        background: #CBD5E1;
+        border-radius: 99px;
+    }
+
+    .appt-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        padding: 10px 0;
+        border-bottom: 1px solid #F1F5F9;
+        transition: background 0.15s ease;
+    }
+
+    .appt-item:last-child {
+        border-bottom: none;
+    }
+
+    .appt-item:hover {
+        background: #F8FAFC;
+        border-radius: 10px;
+    }
+
+    .appt-icon {
+        width: 32px;
+        height: 32px;
+        border-radius: 9px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 15px;
+        flex-shrink: 0;
+        margin-top: 1px;
+    }
+
+    .appt-icon-completed {
+        background: #F0FDF4;
+    }
+
+    .appt-icon-missed {
+        background: #FEF2F2;
+    }
+
+    .appt-icon-recent {
+        background: #EFF6FF;
+    }
+
+    .appt-body {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .appt-doctor {
+        font-size: 13px;
+        font-weight: 600;
+        color: #0F172A;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .appt-dept {
+        font-size: 11px;
+        color: #64748B;
+        margin-top: 1px;
+    }
+
+    .appt-date {
+        font-size: 11px;
+        color: #94A3B8;
+        margin-top: 2px;
+    }
+
+    .appt-status-badge {
+        font-size: 10px;
+        font-weight: 600;
+        padding: 2px 8px;
+        border-radius: 999px;
+        white-space: nowrap;
+        flex-shrink: 0;
+        margin-top: 3px;
+    }
+
+    .status-completed {
+        background: #DCFCE7;
+        color: #166534;
+    }
+
+    .status-missed {
+        background: #FEE2E2;
+        color: #991B1B;
+    }
+
+    .status-recent {
+        background: #DBEAFE;
+        color: #1D4ED8;
+    }
+
+    .appointments-footer {
+        margin-top: 16px;
+        padding-top: 12px;
+        border-top: 1px solid #F1F5F9;
+        text-align: center;
+    }
+
+    .btn-view-all {
+        display: inline-block;
+        width: 100%;
+        text-align: center;
+        font-size: 13px;
+        font-weight: 500;
+        color: #3B82F6;
+        background: #EFF6FF;
+        border: 1px solid #BFDBFE;
+        border-radius: 9px;
+        padding: 8px 0;
+        cursor: pointer;
+        text-decoration: none;
+        transition: background 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .btn-view-all:hover {
+        background: #DBEAFE;
+        box-shadow: 0 2px 8px rgba(59, 130, 246, 0.15);
+    }
+
+    .history-section-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 20px;
+    }
+
+    .history-section-header h2 {
+        margin: 0;
+        font-size: 16px;
+        font-weight: 700;
+        color: #0F172A;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .history-section-header h2 span.section-icon {
+        font-size: 18px;
+    }
+
+    .history-section-divider {
+        height: 1px;
+        background: linear-gradient(to right, #E8EAED, transparent);
+        margin: 0 0 20px;
+    }
+
+    .history-sub-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+    }
+
+    .history-sub-card {
+        background: #F8FAFC;
+        border-radius: 14px;
+        border: 1px solid #E8EAED;
+        padding: 18px 20px;
+        transition: box-shadow 0.2s ease, transform 0.2s ease, border-color 0.2s ease;
+        cursor: default;
+    }
+
+    .history-sub-card:hover {
+        box-shadow: 0 6px 18px rgba(15, 23, 42, 0.1);
+        transform: translateY(-2px);
+        border-color: #CBD5E1;
+    }
+
+    .history-sub-card-header {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 14px;
+    }
+
+    .history-sub-card-icon {
+        width: 34px;
+        height: 34px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 16px;
+        flex-shrink: 0;
+    }
+
+    .icon-symptom {
+        background: #EFF6FF;
+    }
+
+    .icon-ai {
+        background: #F0FDF4;
+    }
+
+    .history-sub-card-label {
+        font-size: 14px;
+        font-weight: 600;
+        color: #0F172A;
+    }
+
+    .history-sub-card-meta {
+        font-size: 11px;
+        color: #94A3B8;
+        margin-top: 1px;
+    }
+
+    .history-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        padding: 8px 0;
+        font-size: 13px;
+        border-bottom: 1px solid #F1F5F9;
+    }
+
+    .history-row:last-child {
+        border-bottom: none;
+    }
+
+    .history-row-label {
+        color: #64748B;
+        font-size: 12px;
+        font-weight: 500;
+        flex-shrink: 0;
+        width: 120px;
+    }
+
+    .history-row-value {
+        color: #0F172A;
+        font-size: 12px;
+        text-align: right;
+    }
+
+    .ai-summary-grid {
+        display: flex;
+        flex-direction: column;
+        gap: 0;
+    }
+
+    .ai-summary-chip {
+        display: inline-block;
+        padding: 2px 9px;
+        border-radius: 999px;
+        font-size: 11px;
+        font-weight: 500;
+        background: #DCFCE7;
+        color: #166534;
+        margin-top: 2px;
+    }
+
+    .history-section-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-top: 20px;
+        padding-top: 16px;
+        border-top: 1px solid #F1F5F9;
+    }
+
+    .btn-view-details {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 13px;
+        color: #3B82F6;
+        background: #EFF6FF;
+        border: 1px solid #BFDBFE;
+        border-radius: 8px;
+        padding: 7px 14px;
+        cursor: pointer;
+        font-weight: 500;
+        text-decoration: none;
+        transition: background 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .btn-view-details:hover {
+        background: #DBEAFE;
+        box-shadow: 0 2px 8px rgba(59, 130, 246, 0.15);
+    }
+
+    .history-expand-panel {
+        margin-top: 16px;
+        background: #F8FAFC;
+        border-radius: 12px;
+        border: 1px solid #E8EAED;
+        padding: 16px 20px;
+        font-size: 13px;
+        color: #475569;
+        line-height: 1.7;
+        display: none;
+        animation: fadeInDown 0.2s ease;
+    }
+
+    @keyframes fadeInDown {
+        from {
+            opacity: 0;
+            transform: translateY(-6px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .history-expand-panel.open {
+        display: block;
+    }
+
+    .expand-icon {
+        display: inline-block;
+        transition: transform 0.2s ease;
+    }
+
+    .expand-icon.rotated {
+        transform: rotate(180deg);
+    }
+
+    @media (max-width: 960px) {
+        .feature-cards-container {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .feature-card.calm-card::before { display:none; }
+
+        .dashboard-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .top-grid {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        .history-sub-grid {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        /* Stack the bottom row vertically on tablets */
+        .bottom-row {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .history-section-wrapper,
+        .appointments-card {
+            flex: 0 0 100%;
+            width: 100%;
+            max-height: none;
+            height: auto;
+        }
+    }
+
+    @media (max-width: 640px) {
+        .feature-cards-container {
+            grid-template-columns: repeat(1, minmax(0, 1fr));
+        }
+
+        .dashboard-shell {
+            padding: 8px 0 24px;
+        }
+
+        .profile-form-grid {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        .top-grid {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        .history-section-wrapper,
+        .appointments-card {
+            padding: 20px 16px;
+        }
+    }
+</style>
+
+<div class="content">
+    <div class="dashboard-container">
+        <div class="dashboard-shell">
+            <div class="greeting-row">
+                <h1 id="greeting-message">Good afternoon, {{ user.first_name }}</h1>
+                <p>How can we help you today?</p>
+            </div>
+
+            <div class="top-grid">
+                <section class="hero-card" aria-labelledby="describe-symptoms-heading">
+                    <div>
+                        <h1 class="hero-card-title" id="describe-symptoms-heading">Describe your symptoms</h1>
+                        <p class="hero-card-subtitle">
+                            Start a voice session to explain what you're feeling in your own words. NiroSync AI will
+                            capture your story and prepare a summary for your doctor.
+                        </p>
+                    </div>
+                    <div class="hero-actions">
+                        <a href="{% url 'voice_assistant' %}" class="btn-primary"
+                            style="display: inline-block; text-align: center; text-decoration: none;">
+                            Start AI Voice Assistant
+                        </a>
+                        <!-- <button type="button" class="btn-secondary" data-action="describe-symptoms-text">
+                        Describe symptoms in text
+                    </button> -->
+                    </div>
+                </section>
+
+                <section class="dashboard-card top-side-card" aria-labelledby="profile-heading">
+                    <h2 id="profile-heading">👤 Profile Details</h2>
+                    <div class="profile-card-name">{{ user.first_name }}</div>
+                    <div class="profile-card-info">
+                        {% if age %}
+                        Age: {{ age }} • Blood group: {{ user.patient_profile.blood_group|default:"N/A" }}
+                        {% else %}
+                        Age: N/A • Blood group: {{ user.patient_profile.blood_group|default:"N/A" }}
+                        {% endif %}
+                    </div>
+                    <h3 style="font-size: 12px; margin-bottom: 8px; font-weight: 600; color: #0F172A;">Known conditions:
+                    </h3>
+                    {% if user.patient_profile.medical_conditions %}
+                    <div style="font-size: 12px; color: #64748B; line-height: 1.6;">
+                        {{ user.patient_profile.medical_conditions }}
+                    </div>
+                    {% else %}
+                    <div style="font-size: 12px; color: #94A3B8;">None recorded</div>
+                    {% endif %}
+                    <div class="profile-card-action">
+                        <a href="{% url 'profile_view' %}">View full profile →</a>
+                    </div>
+                </section>
+            </div>
+
+            <div class="feature-cards-container">
+                <a href="{% url 'book_appointment' %}" class="feature-card"
+                    style="text-decoration: none; color: inherit; display: block;">
+                    <div class="feature-card-icon">📅</div>
+                    <div class="feature-card-content">
+                        <h3>Book Appointment</h3>
+                        <p>Schedule a convenient time to meet with your healthcare provider</p>
+                    </div>
+                </a>
+
+                <a href="{% url 'medical_records' %}" class="feature-card"
+                    style="text-decoration: none; color: inherit; display: block;">
+                    <div class="feature-card-icon">📋</div>
+                    <div class="feature-card-content">
+                        <h3>Medical Records</h3>
+                        <p>Access your complete medical history and health documents</p>
+                    </div>
+                </a>
+
+                <a href="{% url 'prescriptions' %}" class="feature-card"
+                    style="text-decoration: none; color: inherit; display: block;">
+                    <div class="feature-card-icon">💊</div>
+                    <div class="feature-card-content">
+                        <h3>Prescriptions</h3>
+                        <p>View and manage your current medications and prescriptions</p>
+                    </div>
+                </a>
+
+                <a href="{% url 'calm_zone' %}" class="feature-card calm-card"
+                    style="text-decoration: none; color: inherit; display: block;">
+                    <div class="feature-card-icon">🌿</div>
+                    <div class="feature-card-content">
+                        <h3>Calm Zone</h3>
+                        <p>Breathing, mood journal, relaxing music &amp; bubble game for your wellbeing</p>
+                    </div>
+                </a>
+            </div>
+
+            <div class="dashboard-grid">
+                {% comment %} <section class="dashboard-card" aria-labelledby="upcoming-appointment-heading">
+                    <h2 id="upcoming-appointment-heading">📅 Book appointment</h2>
+                    <div class="history-item" style="margin-top:6px;">
+                        <div class="history-item-title">Next appointment</div>
+                        <div>Dr. Sharma – General Physician</div>
+                        <div>Aug 21 · 4:30 PM</div>
+                    </div>
+                    <div class="profile-actions">
+                        <button type="button" class="btn-secondary" data-action="book-appointment">
+                            Book or reschedule
+                        </button>
+                    </div>
+                </section> {% endcomment %}
+
+            </div>
+
+            <!-- ══ Bottom Two-Column Row ══════════════════════════════ -->
+            <div class="bottom-row">
+
+                <!-- LEFT: Medical History & AI Summaries (~65%) -->
+                <div class="history-section-wrapper" aria-labelledby="history-heading">
+
+                    <!-- Section Header -->
+                    <div class="history-section-header">
+                        <h2 id="history-heading">
+                            <span class="section-icon">📄</span>
+                            Medical History &amp; AI Summaries
+                        </h2>
+                        <span class="status-badge status-good" style="font-size:11px;">Up to date</span>
+                    </div>
+
+                    <div class="history-section-divider"></div>
+
+                    <!-- Scrollable Body for History Card -->
+                    <div class="history-scroll-area">
+                        <!-- Two Sub‑Cards Grid -->
+                        <div class="history-sub-grid">
+
+                            <!-- Sub‑card 1: Symptom Analysis -->
+                            <div class="history-sub-card">
+                                <div class="history-sub-card-header">
+                                    <div class="history-sub-card-icon icon-symptom">🩺</div>
+                                    <div>
+                                        <div class="history-sub-card-label">Symptom Analysis</div>
+                                        <div class="history-sub-card-meta">Mar 2, 2025</div>
+                                    </div>
+                                </div>
+                                <div class="ai-summary-grid">
+                                    <div class="history-row">
+                                        <span class="history-row-label">Symptoms</span>
+                                        <span class="history-row-value">Fever, headache</span>
+                                    </div>
+                                    <div class="history-row">
+                                        <span class="history-row-label">Duration</span>
+                                        <span class="history-row-value">2 days</span>
+                                    </div>
+                                    <div class="history-row">
+                                        <span class="history-row-label">Suggested</span>
+                                        <span class="history-row-value">General Physician</span>
+                                    </div>
+                                    <div class="history-row">
+                                        <span class="history-row-label">Severity</span>
+                                        <span class="history-row-value"><span class="ai-summary-chip">Low
+                                                risk</span></span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Sub‑card 2: Latest AI Summary -->
+                            <div class="history-sub-card">
+                                <div class="history-sub-card-header">
+                                    <div class="history-sub-card-icon icon-ai">🤖</div>
+                                    <div>
+                                        <div class="history-sub-card-label">Latest AI Summary</div>
+                                        <div class="history-sub-card-meta">Generated · Mar 2, 2025</div>
+                                    </div>
+                                </div>
+                                <div class="ai-summary-grid">
+                                    <div class="history-row">
+                                        <span class="history-row-label">Symptoms</span>
+                                        <span class="history-row-value">Fever, fatigue</span>
+                                    </div>
+                                    <div class="history-row">
+                                        <span class="history-row-label">Possible condition</span>
+                                        <span class="history-row-value">Viral infection</span>
+                                    </div>
+                                    <div class="history-row">
+                                        <span class="history-row-label">Urgency</span>
+                                        <span class="history-row-value"><span class="ai-summary-chip">Low
+                                                risk</span></span>
+                                    </div>
+                                    <div class="history-row">
+                                        <span class="history-row-label">Recommended</span>
+                                        <span class="history-row-value">Rest &amp; hydration</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div><!-- /Sub‑Cards Grid -->
+
+                        <!-- Expandable Details Panel -->
+                        <div class="history-expand-panel" id="history-details-panel">
+                            <strong style="color:#0F172A;display:block;margin-bottom:8px;">Full AI Notes — Mar 2,
+                                2025</strong>
+                            Patient reported onset of fever (100.4 °F) and frontal headache over 2 days. No respiratory
+                            symptoms
+                            noted. AI assessment indicates a likely viral episode. Recommended paracetamol, increased
+                            fluid
+                            intake, and follow‑up if symptoms persist beyond 5 days or temperature exceeds 103 °F.
+                        </div>
+                    </div><!-- /history-scroll-area -->
+
+                    <!-- Footer: actions -->
+                    <div class="history-section-footer">
+                        <a href="{% url 'medical_history' %}" class="link-button" data-action="view-full-history">View
+                            full history →</a>
+                        <button id="history-expand-btn" type="button" class="btn-view-details" aria-expanded="false"
+                            aria-controls="history-details-panel">
+                            View Details
+                            <span class="expand-icon" id="history-expand-icon">▾</span>
+                        </button>
+                    </div>
+
+                </div><!-- /LEFT: Medical History -->
+
+                <!-- RIGHT: Previous Appointments (~35%) -->
+                <aside class="appointments-card" aria-labelledby="appt-heading">
+
+                    <div class="appointments-card-header">
+                        <h2 id="appt-heading">
+                            <span>🗓️</span> Previous Appointments
+                        </h2>
+                        <span class="status-badge" style="background:#F0F9FF;color:#0369A1;font-size:10px;">5
+                            records</span>
+                    </div>
+
+                    <div class="appointments-card-divider"></div>
+
+                    <ul class="appointments-list" aria-label="Previous appointments list">
+
+                        <!-- Entry 1 — Recent (highlighted) -->
+                        <li class="appt-item">
+                            <div class="appt-icon appt-icon-recent">🩺</div>
+                            <div class="appt-body">
+                                <div class="appt-doctor">Dr. Priya Sharma</div>
+                                <div class="appt-dept">General Physician</div>
+                                <div class="appt-date">Apr 1, 2025</div>
+                            </div>
+                            <span class="appt-status-badge status-recent">Recent</span>
+                        </li>
+
+                        <!-- Entry 2 -->
+                        <li class="appt-item">
+                            <div class="appt-icon appt-icon-completed">❤️‍🩹</div>
+                            <div class="appt-body">
+                                <div class="appt-doctor">Dr. Arjun Nair</div>
+                                <div class="appt-dept">Cardiology</div>
+                                <div class="appt-date">Mar 18, 2025</div>
+                            </div>
+                            <span class="appt-status-badge status-completed">Completed</span>
+                        </li>
+
+                        <!-- Entry 3 -->
+                        <li class="appt-item">
+                            <div class="appt-icon appt-icon-completed">🦷</div>
+                            <div class="appt-body">
+                                <div class="appt-doctor">Dr. Meera Iyer</div>
+                                <div class="appt-dept">Dentistry</div>
+                                <div class="appt-date">Feb 28, 2025</div>
+                            </div>
+                            <span class="appt-status-badge status-completed">Completed</span>
+                        </li>
+
+                        <!-- Entry 4 — Missed -->
+                        <li class="appt-item">
+                            <div class="appt-icon appt-icon-missed">🧠</div>
+                            <div class="appt-body">
+                                <div class="appt-doctor">Dr. Rohit Menon</div>
+                                <div class="appt-dept">Neurology</div>
+                                <div class="appt-date">Feb 10, 2025</div>
+                            </div>
+                            <span class="appt-status-badge status-missed">Missed</span>
+                        </li>
+
+                        <!-- Entry 5 -->
+                        <li class="appt-item">
+                            <div class="appt-icon appt-icon-completed">👁️</div>
+                            <div class="appt-body">
+                                <div class="appt-doctor">Dr. Kavita Singh</div>
+                                <div class="appt-dept">Ophthalmology</div>
+                                <div class="appt-date">Jan 22, 2025</div>
+                            </div>
+                            <span class="appt-status-badge status-completed">Completed</span>
+                        </li>
+
+                    </ul>
+
+                    <div class="appointments-footer">
+                        <a href="{% url 'all_appointments' %}" class="btn-view-all" id="view-all-appointments">View All
+                            Appointments →</a>
+                    </div>
+
+                </aside><!-- /RIGHT: Previous Appointments -->
+
+            </div><!-- /bottom-row -->
+
+
+        </div>
+    </div>
+</div>
+
+<div class="profile-modal-backdrop" id="profile-modal" {% if profile.profile_completed or skip_profile_modal %}style="display: none;"{% endif %}>
+    <div class="profile-modal" role="dialog" aria-modal="true" aria-labelledby="profile-modal-title">
+        <h2 id="profile-modal-title">Complete your health profile</h2>
+        <p>
+            Add a few basic details so NiroSync AI can prepare better summaries and help your doctor
+            understand your context.
+        </p>
+        <form id="health-profile-form">
+            {% csrf_token %}
+            <div class="profile-form-grid">
+                <div class="profile-field">
+                    <label for="pf-age">Age</label>
+                    <input id="pf-age" type="number" min="0" placeholder="21" required>
+                </div>
+                <div class="profile-field">
+                    <label for="pf-gender">Gender</label>
+                    <select id="pf-gender" required>
+                        <option value="">Select</option>
+                        <option>Female</option>
+                        <option>Male</option>
+                        <option>Non-binary</option>
+                        <option>Prefer not to say</option>
+                    </select>
+                </div>
+                <div class="profile-field">
+                    <label for="pf-blood">Blood group</label>
+                    <select id="pf-blood" required>
+                        <option value="">Select</option>
+                        <option>O+</option>
+                        <option>O-</option>
+                        <option>A+</option>
+                        <option>A-</option>
+                        <option>B+</option>
+                        <option>B-</option>
+                        <option>AB+</option>
+                        <option>AB-</option>
+                    </select>
+                </div>
+                <div class="profile-field">
+                    <label for="pf-height">Height (cm)</label>
+                    <input id="pf-height" type="number" min="0" placeholder="160" required>
+                </div>
+                <div class="profile-field">
+                    <label for="pf-weight">Weight (kg)</label>
+                    <input id="pf-weight" type="number" min="0" placeholder="55" required>
+                </div>
+                <!-- BMI Section -->
+                <div class="profile-field">
+                    <label>Do you know your BMI?</label>
+                    <div style="display: flex; gap: 16px; margin-top: 4px;">
+                        <label
+                            style="display: flex; align-items: center; gap: 4px; font-weight: normal; font-size: 14px; cursor: pointer;">
+                            <input type="radio" name="knows_bmi" value="yes"> Yes
+                        </label>
+                        <label
+                            style="display: flex; align-items: center; gap: 4px; font-weight: normal; font-size: 14px; cursor: pointer;">
+                            <input type="radio" name="knows_bmi" value="no" checked> No
+                        </label>
+                    </div>
+                </div>
+                <div class="profile-field" id="bmi-input-container" style="display: none;">
+                    <label for="pf-bmi">Enter your BMI <span
+                            title="BMI helps in basic health assessment">ℹ️</span></label>
+                    <input id="pf-bmi" type="number" step="0.1" min="0" placeholder="e.g. 21.5">
+                </div>
+                <div class="profile-field" id="bmi-calc-container">
+                    <label>Calculated BMI <span title="BMI helps in basic health assessment">ℹ️</span></label>
+                    <div id="bmi-result-text"
+                        style="padding: 10px; background: #F8FAFC; border-radius: 8px; border: 1px solid #E2E8F0; color: #64748B; font-size: 14px; display: flex; justify-content: space-between; align-items: center;">
+                        <span>Enter height & weight</span>
+                        <span id="bmi-category-badge"
+                            style="display: none; padding: 2px 8px; border-radius: 99px; font-size: 12px; font-weight: 600;"></span>
+                    </div>
+                    <input type="hidden" id="pf-calc-bmi">
+                </div>
+                <div class="profile-field">
+                    <label for="pf-conditions">Known conditions (optional)</label>
+                    <textarea id="pf-conditions" placeholder="e.g. Asthma, diabetes"></textarea>
+                </div>
+                <div class="profile-field">
+                    <label for="pf-allergies">Allergies (optional)</label>
+                    <textarea id="pf-allergies" placeholder="e.g. Penicillin, peanuts"></textarea>
+                </div>
+                <div class="profile-field">
+                    <label for="pf-medications">Current medications (optional)</label>
+                    <textarea id="pf-medications" placeholder="List any current medicines"></textarea>
+                </div>
+                <div class="profile-field">
+                    <label for="pf-emergency">Emergency contact (optional)</label>
+                    <input id="pf-emergency" type="text" placeholder="Name & phone number">
+                </div>
+            </div>
+            <div class="profile-modal-footer">
+                <span>This helps your AI triage later.</span>
+                <div>
+                    <button type="button" class="btn-secondary" data-action="skip-profile">
+                        Skip for now
+                    </button>
+                    <button type="button" class="btn-primary" data-action="save-profile" style="margin-left:8px;">
+                        Save profile
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    (function () {
+        // Update greeting based on time of day
+        function updateGreeting() {
+            const greetingElement = document.getElementById('greeting-message');
+            if (!greetingElement) return;
+
+            const currentText = greetingElement.textContent;
+            const userName = currentText.split(', ')[1] || 'User';
+
+            const hour = new Date().getHours();
+            let greeting = 'Good afternoon';
+
+            if (hour < 5) {
+                greeting = 'Good night';
+            } else if (hour < 12) {
+                greeting = 'Good morning';
+            } else if (hour < 17) {
+                greeting = 'Good afternoon';
+            } else if (hour < 21) {
+                greeting = 'Good evening';
+            } else {
+                greeting = 'Good night';
+            }
+
+            greetingElement.textContent = greeting + ', ' + userName;
+        }
+
+        // Update greeting on page load
+        updateGreeting();
+
+        // Update greeting every minute
+        setInterval(updateGreeting, 60000);
+
+        // Profile modal logic
+        const modal = document.getElementById('profile-modal');
+        if (!modal) return;
+
+        const saveBtn = modal.querySelector('[data-action="save-profile"]');
+        const skipBtn = modal.querySelector('[data-action="skip-profile"]');
+        const editLinks = document.querySelectorAll('[data-action="edit-profile"]');
+
+        function closeModal() {
+            modal.style.display = 'none';
+        }
+
+        function openModal() {
+            modal.style.display = 'flex';
+        }
+
+        // --- Add BMI Functionality ---
+        function getBMICategory(bmi) {
+            if (bmi < 18.5) return { label: 'Underweight', color: '#B45309', bg: '#FEF3C7' };
+            if (bmi < 25) return { label: 'Normal', color: '#166534', bg: '#DCFCE7' };
+            if (bmi < 30) return { label: 'Overweight', color: '#B45309', bg: '#FEF3C7' };
+            return { label: 'Obese', color: '#991B1B', bg: '#FEE2E2' };
+        }
+
+        const heightInput = document.getElementById('pf-height');
+        const weightInput = document.getElementById('pf-weight');
+        const knowsBmiRadios = document.getElementsByName('knows_bmi');
+        const bmiInputContainer = document.getElementById('bmi-input-container');
+        const bmiCalcContainer = document.getElementById('bmi-calc-container');
+        const bmiResultText = document.getElementById('bmi-result-text');
+        const bmiCategoryBadge = document.getElementById('bmi-category-badge');
+        const calcBmiInput = document.getElementById('pf-calc-bmi');
+        const manualBmiInput = document.getElementById('pf-bmi');
+
+        function calculateBMI() {
+            const h = parseFloat(heightInput.value);
+            const w = parseFloat(weightInput.value);
+            if (h > 0 && w > 0) {
+                const bmi = (w / Math.pow(h / 100, 2)).toFixed(1);
+                calcBmiInput.value = bmi;
+                const cat = getBMICategory(bmi);
+                bmiResultText.firstElementChild.innerHTML = `<strong>${bmi}</strong>`;
+                bmiCategoryBadge.textContent = cat.label;
+                bmiCategoryBadge.style.color = cat.color;
+                bmiCategoryBadge.style.backgroundColor = cat.bg;
+                bmiCategoryBadge.style.display = 'inline-block';
+            } else {
+                calcBmiInput.value = '';
+                bmiResultText.firstElementChild.textContent = 'Enter height & weight';
+                bmiCategoryBadge.style.display = 'none';
+            }
+        }
+
+        heightInput.addEventListener('input', calculateBMI);
+        weightInput.addEventListener('input', calculateBMI);
+
+        for (let r of knowsBmiRadios) {
+            r.addEventListener('change', function () {
+                if (this.value === 'yes') {
+                    bmiInputContainer.style.display = 'block';
+                    bmiCalcContainer.style.display = 'none';
+                } else {
+                    bmiInputContainer.style.display = 'none';
+                    bmiCalcContainer.style.display = 'block';
+                }
+            });
+        }
+        // --- End BMI Functionality ---
+
+        // Handle Save Action via Fetch
+        if (saveBtn) {
+            saveBtn.addEventListener('click', async function (e) {
+                e.preventDefault();
+
+                // Collect form data
+                const isManualBmi = document.querySelector('input[name="knows_bmi"]:checked').value === 'yes';
+                const finalBmi = isManualBmi ? manualBmiInput.value : calcBmiInput.value;
+
+                let genderVal = document.getElementById('pf-gender').value;
+                if (genderVal === "Female") genderVal = "F";
+                if (genderVal === "Male") genderVal = "M";
+                if (genderVal === "Non-binary") genderVal = "NB";
+                if (genderVal === "Prefer not to say") genderVal = "PNS";
+
+                const payload = {
+                    gender: genderVal,
+                    blood_group: document.getElementById('pf-blood').value,
+                    height: heightInput.value,
+                    weight: weightInput.value,
+                    medical_conditions: document.getElementById('pf-conditions').value,
+                    allergies: document.getElementById('pf-allergies').value,
+                    bmi: finalBmi
+                };
+
+                const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]')?.value || '';
+
+                saveBtn.disabled = true;
+                const ogText = saveBtn.textContent;
+                saveBtn.textContent = 'Saving...';
+
+                try {
+                    const res = await fetch('/api/profile/update/', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-CSRFToken': csrfToken
+                        },
+                        body: JSON.stringify(payload)
+                    });
+                    if (res.ok) {
+                        closeModal();
+                    }
+                } catch (e) {
+                    console.error(e);
+                } finally {
+                    saveBtn.disabled = false;
+                    saveBtn.textContent = ogText;
+                }
+            });
+        }
+
+        if (skipBtn) {
+            skipBtn.addEventListener('click', async function (e) {
+                e.preventDefault();
+                closeModal();
+
+                const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]')?.value || '';
+                try {
+                    await fetch('/api/profile/skip/', {
+                        method: 'POST',
+                        headers: {
+                            'X-CSRFToken': csrfToken
+                        }
+                    });
+                } catch (e) { }
+            });
+        }
+
+        editLinks.forEach(link => {
+            link.addEventListener('click', function (event) {
+                event.preventDefault();
+                openModal();
+            });
+        });
+
+        // View Details expand/collapse toggle
+        const expandBtn = document.getElementById('history-expand-btn');
+        const expandIcon = document.getElementById('history-expand-icon');
+        const detailPanel = document.getElementById('history-details-panel');
+
+        if (expandBtn && detailPanel) {
+            expandBtn.addEventListener('click', function () {
+                const isOpen = detailPanel.classList.toggle('open');
+                expandBtn.setAttribute('aria-expanded', String(isOpen));
+                expandIcon.classList.toggle('rotated', isOpen);
+                expandBtn.firstChild.textContent = isOpen ? 'Hide Details ' : 'View Details ';
+            });
+        }
+    })();
+</script>
+
+{% endblock %}

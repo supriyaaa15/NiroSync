@@ -1,0 +1,661 @@
+{% extends "layout/base.html" %}
+
+{% block content %}
+<style>
+    /* PAGE BASE */
+    .mr-page-container {
+        font-family: inherit;
+        background: radial-gradient(circle at top left, #F8FAFC 0, #FFFFFF 40%, #FAFBFC 100%);
+        min-height: calc(100vh - 80px);
+        padding-bottom: 60px;
+    }
+
+    h1, h2, h3, h4, p { margin: 0; }
+
+    .mr-max-width {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 0 24px;
+    }
+
+    /* --- HERO & BREADCRUMBS --- */
+    .mr-hero {
+        padding: 40px 0 32px;
+    }
+    .mr-breadcrumb {
+        font-size: 13px;
+        color: #64748B;
+        margin-bottom: 16px;
+    }
+    .mr-breadcrumb a {
+        color: #3B82F6;
+        text-decoration: none;
+    }
+    .mr-breadcrumb a:hover {
+        text-decoration: underline;
+    }
+    .mr-hero-title {
+        font-size: 32px;
+        font-weight: 700;
+        color: #0F172A;
+        margin-bottom: 8px;
+        letter-spacing: -0.5px;
+    }
+    .mr-hero-subtitle {
+        font-size: 16px;
+        color: #64748B;
+    }
+
+    /* --- SEARCH & FILTERS ROW --- */
+    .mr-filter-row {
+        display: flex;
+        gap: 16px;
+        margin-bottom: 32px;
+        align-items: center;
+        flex-wrap: wrap;
+    }
+    .mr-search-box {
+        flex: 1;
+        min-width: 250px;
+        position: relative;
+    }
+    .mr-search-input {
+        width: 100%;
+        padding: 12px 16px 12px 42px;
+        border-radius: 12px;
+        border: 1px solid #CBD5E1;
+        background: #FFFFFF;
+        font-size: 15px;
+        color: #0F172A;
+        outline: none;
+        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+        transition: all 0.2s;
+    }
+    .mr-search-input:focus {
+        border-color: #3B82F6;
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+    }
+    .mr-search-icon {
+        position: absolute;
+        left: 14px;
+        top: 50%;
+        transform: translateY(-50%);
+        font-size: 16px;
+        color: #94A3B8;
+    }
+    .mr-select {
+        padding: 12px 36px 12px 16px;
+        border-radius: 12px;
+        border: 1px solid #CBD5E1;
+        background-color: #FFFFFF;
+        font-size: 14px;
+        color: #475569;
+        font-weight: 500;
+        outline: none;
+        cursor: pointer;
+        appearance: none;
+        background-image: url('data:image/svg+xml;charset=US-ASCII,%3Csvg%20width%3D%2220%22%20height%3D%2220%22%20viewBox%3D%220%200%2020%2020%20%22%20fill%3D%22none%22%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%3E%3Cpath%20d%3D%22M5%208L10%2013L15%208%22%20stroke%3D%22%2364748B%22%20stroke-width%3D%221.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E');
+        background-repeat: no-repeat;
+        background-position: right 10px center;
+        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+
+    /* --- LAYOUT GRID --- */
+    .mr-layout {
+        display: grid;
+        grid-template-columns: 65% 1fr;
+        gap: 32px;
+    }
+
+    /* SECTION TITLES */
+    .mr-section-title {
+        font-size: 20px;
+        font-weight: 700;
+        color: #0F172A;
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    /* --- HISTORY CARDS (LEFT) --- */
+    .mr-history-list {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+    }
+    .mr-history-card {
+        background: #FFFFFF;
+        border-radius: 16px;
+        border: 1px solid #E2E8F0;
+        padding: 24px;
+        box-shadow: 0 4px 12px rgba(15, 23, 42, 0.03);
+        transition: all 0.2s ease;
+        position: relative;
+    }
+    .mr-history-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+        border-color: #CBD5E1;
+    }
+    .mr-hc-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 12px;
+    }
+    .mr-hc-title-area h3 {
+        font-size: 18px;
+        font-weight: 700;
+        color: #0F172A;
+        margin-bottom: 4px;
+    }
+    .mr-hc-title-area p {
+        font-size: 13px;
+        color: #64748B;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    /* Status Badges */
+    .mr-badge {
+        padding: 4px 10px;
+        border-radius: 99px;
+        font-size: 12px;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+    }
+    .mr-badge.low { background: #F0FDF4; color: #16A34A; }
+    .mr-badge.medium { background: #FFF7ED; color: #EA580C; }
+    .mr-badge.high { background: #FEF2F2; color: #DC2626; }
+
+    .mr-hc-body {
+        margin-bottom: 20px;
+    }
+    .mr-sys-label {
+        font-size: 12px;
+        font-weight: 600;
+        text-transform: uppercase;
+        color: #94A3B8;
+        margin-bottom: 4px;
+    }
+    .mr-sys-text {
+        font-size: 14px;
+        color: #334155;
+        line-height: 1.5;
+    }
+
+    .mr-hc-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-top: 1px solid #F1F5F9;
+        padding-top: 16px;
+    }
+    .mr-doctor-info {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 14px;
+        font-weight: 500;
+        color: #475569;
+    }
+    .mr-btn-outline {
+        background: transparent;
+        border: 1px solid #3B82F6;
+        color: #3B82F6;
+        padding: 8px 16px;
+        border-radius: 8px;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+    .mr-btn-outline:hover {
+        background: #EFF6FF;
+    }
+
+    /* --- RIGHT SECTION (AI & Docs) --- */
+    .mr-right-col {
+        display: flex;
+        flex-direction: column;
+        gap: 32px;
+    }
+
+    /* AI Health Summary */
+    .mr-ai-card {
+        background: linear-gradient(145deg, #F0F9FF 0%, #E0F2FE 100%);
+        border: 1px solid #BAE6FD;
+        border-radius: 16px;
+        padding: 24px;
+        box-shadow: 0 8px 20px rgba(56, 189, 248, 0.1);
+    }
+    .mr-ai-header {
+        font-size: 16px;
+        font-weight: 700;
+        color: #0369A1;
+        margin-bottom: 16px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    .mr-ai-block {
+        margin-bottom: 12px;
+    }
+    .mr-ai-block:last-child {
+        margin-bottom: 0;
+    }
+    .mr-ai-label {
+        font-size: 12px;
+        font-weight: 600;
+        color: #0284C7;
+        margin-bottom: 2px;
+    }
+    .mr-ai-val {
+        font-size: 14px;
+        color: #0F172A;
+        line-height: 1.4;
+    }
+
+    /* Documents Card */
+    .mr-docs-card {
+        background: #FFFFFF;
+        border-radius: 16px;
+        border: 1px solid #E2E8F0;
+        padding: 24px;
+        box-shadow: 0 4px 12px rgba(15, 23, 42, 0.03);
+    }
+    
+    .mr-doc-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 16px 0;
+        border-bottom: 1px solid #F1F5F9;
+    }
+    .mr-doc-item:last-child {
+        border-bottom: none;
+        padding-bottom: 0;
+    }
+    .mr-doc-info {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+    .mr-doc-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 8px;
+        background: #F1F5F9;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 20px;
+    }
+    .mr-doc-icon.pdf { color: #EF4444; background: #FEF2F2; }
+    .mr-doc-icon.img { color: #3B82F6; background: #EFF6FF; }
+    
+    .mr-doc-meta h4 {
+        font-size: 14px;
+        font-weight: 600;
+        color: #0F172A;
+        margin-bottom: 2px;
+    }
+    .mr-doc-meta p {
+        font-size: 12px;
+        color: #64748B;
+    }
+    
+    .mr-doc-actions {
+        display: flex;
+        gap: 8px;
+    }
+    .mr-doc-actions button {
+        background: none;
+        border: none;
+        color: #64748B;
+        cursor: pointer;
+        font-size: 18px;
+        padding: 4px;
+        border-radius: 6px;
+        transition: all 0.2s;
+    }
+    .mr-doc-actions button:hover {
+        background: #F1F5F9;
+        color: #0F172A;
+    }
+
+    .mr-btn-upload {
+        width: 100%;
+        background: #F8FAFC;
+        border: 2px dashed #CBD5E1;
+        color: #475569;
+        padding: 16px;
+        border-radius: 12px;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s;
+        margin-top: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+    }
+    .mr-btn-upload:hover {
+        background: #EFF6FF;
+        border-color: #3B82F6;
+        color: #3B82F6;
+    }
+
+    /* Empty State */
+    .mr-empty-state {
+        text-align: center;
+        padding: 60px 20px;
+        background: #FFFFFF;
+        border-radius: 16px;
+        border: 1px dashed #CBD5E1;
+        color: #64748B;
+    }
+    .mr-empty-state span {
+        font-size: 40px;
+        display: block;
+        margin-bottom: 16px;
+    }
+    .mr-empty-state h3 {
+        font-size: 18px;
+        color: #0F172A;
+        margin-bottom: 8px;
+    }
+    
+    .mr-skeleton {
+        animation: pulseBG 1.5s infinite;
+        background: #E2E8F0;
+        border-radius: 8px;
+        color: transparent !important;
+    }
+    @keyframes pulseBG { 0%, 100% {opacity:1;} 50% {opacity:0.5;} }
+
+    /* RESPONSIVE */
+    @media (max-width: 900px) {
+        .mr-layout {
+            grid-template-columns: 1fr;
+        }
+    }
+    @media (max-width: 640px) {
+        .mr-filter-row {
+            flex-direction: column;
+            align-items: stretch;
+        }
+        .mr-hc-header {
+            flex-direction: column;
+            gap: 12px;
+        }
+        .mr-hc-footer {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 16px;
+        }
+    }
+</style>
+
+<div class="mr-page-container">
+    <div class="mr-max-width">
+        
+        <!-- Hero Section -->
+        <div class="mr-hero">
+            <div class="mr-breadcrumb">
+                <a href="{% url 'patient_dashboard' %}">Dashboard</a> > Medical Records
+            </div>
+            <h1 class="mr-hero-title">Medical Records</h1>
+            <p class="mr-hero-subtitle">Access your complete medical history and health documents safely and securely.</p>
+        </div>
+
+        <!-- Filters -->
+        <div class="mr-filter-row">
+            <div class="mr-search-box">
+                <span class="mr-search-icon">🔍</span>
+                <input type="text" id="mr-search" class="mr-search-input" placeholder="Search by symptoms, diagnosis, doctor...">
+            </div>
+            <select id="mr-filter-date" class="mr-select">
+                <option value="all">All Time</option>
+                <option value="6m">Last 6 Months</option>
+                <option value="1y">Last Year</option>
+            </select>
+            <select id="mr-filter-type" class="mr-select">
+                <option value="all">All Types</option>
+                <option value="Physical">Physical Visit</option>
+                <option value="Online">Online Consultation</option>
+            </select>
+        </div>
+
+        <!-- Main Grid Layout -->
+        <div class="mr-layout">
+            
+            <!-- LEFT COLUMN: Medical History -->
+            <div>
+                <h2 class="mr-section-title">📋 Medical History</h2>
+                <div class="mr-history-list" id="mr-history-grid">
+                    <!-- Cards injected via JS -->
+                </div>
+            </div>
+
+            <!-- RIGHT COLUMN: AI & Documents -->
+            <div class="mr-right-col">
+                
+                <!-- AI Summary -->
+                <div class="mr-ai-card">
+                    <div class="mr-ai-header">🧠 AI Health Summary</div>
+                    <div class="mr-ai-block">
+                        <div class="mr-ai-label">Recent Trend</div>
+                        <div class="mr-ai-val">You have reported chronic lower back pain across 2 visits this year.</div>
+                    </div>
+                    <div class="mr-ai-block">
+                        <div class="mr-ai-label">Recommendations</div>
+                        <div class="mr-ai-val" style="color: #0369A1; font-weight: 500;">Consider booking a physiotherapy consultation or incorporating mobility exercises into your routine.</div>
+                    </div>
+                </div>
+
+                <!-- Documents List -->
+                <div class="mr-docs-card">
+                    <h2 class="mr-section-title" style="font-size: 18px; margin-bottom: 24px;">📁 Medical Documents</h2>
+                    
+                    <div id="mr-docs-list">
+                        <!-- Docs injected via JS -->
+                    </div>
+
+                    <button class="mr-btn-upload" onclick="triggerMockUpload()">
+                        <span>➕ Upload Document</span>
+                        <span style="font-size: 11px; font-weight: 500; color: #94A3B8; display: block; width: 100%;">PDF, JPG, PNG (Max 5MB)</span>
+                    </button>
+                    <!-- Hidden File Input for mock interactions -->
+                    <input type="file" id="mr-file-mock" style="display: none;" accept=".pdf,image/*">
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<!-- Frontend Prototype Engine -->
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+
+    // --- MOCK DATABASE ---
+    const HISTORY_DATA = [
+        {
+            id: 1, date: "Aug 15, 2026", diagnosis: "Acute Bronchitis", symptoms: "Severe cough, slight fever, chest congestion, fatigue.",
+            doc: "Dr. Aarav Sharma", type: "Physical", severity: "Medium"
+        },
+        {
+            id: 2, date: "Mar 02, 2026", diagnosis: "Lower Lumbar Strain", symptoms: "Sharp pain in lower back after lifting heavy box, limited mobility.",
+            doc: "Dr. Kabir Das", type: "Physical", severity: "High"
+        },
+        {
+            id: 3, date: "Nov 22, 2025", diagnosis: "Viral Gastroenteritis", symptoms: "Nausea, stomach cramps, low grade fever.",
+            doc: "Dr. Rohan Iyer", type: "Online", severity: "Low"
+        },
+        {
+            id: 4, date: "Jun 10, 2025", diagnosis: "Routine Checkup", symptoms: "General wellbeing evaluation. BP normal. Cholesterol slightly elevated.",
+            doc: "Dr. Amit Verma", type: "Physical", severity: "Low"
+        }
+    ];
+
+    const DOCS_DATA = [
+        { id: 101, name: "Blood_Test_Report_Aug_26.pdf", type: "pdf", date: "Aug 16, 2026", size: "1.2 MB" },
+        { id: 102, name: "Lumbar_XRay_Scan.jpg", type: "img", date: "Mar 03, 2026", size: "4.5 MB" },
+        { id: 103, name: "Prescription_Nov_25.pdf", type: "pdf", date: "Nov 22, 2025", size: "0.4 MB" }
+    ];
+
+    // --- DOM NODES ---
+    const gridEl = document.getElementById('mr-history-grid');
+    const docsEl = document.getElementById('mr-docs-list');
+    
+    const searchInput = document.getElementById('mr-search');
+    const filterType = document.getElementById('mr-filter-type');
+    
+    // --- INIT ---
+    renderSkeletons();
+    renderDocs();
+    setTimeout(() => { applyFilters(); }, 500);
+
+    // --- RENDERING HISTORIES ---
+    function renderSkeletons() {
+        gridEl.innerHTML = Array(3).fill(`
+            <div class="mr-history-card">
+                <div class="mr-hc-header">
+                    <div style="flex:1;">
+                        <div class="mr-skeleton" style="width: 200px; height: 20px; margin-bottom: 8px;"></div>
+                        <div class="mr-skeleton" style="width: 120px; height: 14px;"></div>
+                    </div>
+                    <div class="mr-skeleton" style="width: 60px; height: 24px; border-radius: 99px;"></div>
+                </div>
+                <div class="mr-hc-body">
+                    <div class="mr-skeleton" style="width: 100%; height: 14px; margin-bottom: 6px;"></div>
+                    <div class="mr-skeleton" style="width: 80%; height: 14px;"></div>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    function applyFilters() {
+        const query = searchInput.value.toLowerCase().trim();
+        const typeF = filterType.value;
+
+        let filtered = HISTORY_DATA.filter(rec => {
+            const matchQ = rec.diagnosis.toLowerCase().includes(query) || 
+                           rec.symptoms.toLowerCase().includes(query) || 
+                           rec.doc.toLowerCase().includes(query);
+            
+            const matchT = typeF === "all" ? true : rec.type === typeF;
+
+            return matchQ && matchT;
+        });
+
+        renderHistories(filtered);
+    }
+
+    function getBadgeSettings(severity) {
+        if (severity === "High") return { class: 'high', icon: '🔴' };
+        if (severity === "Medium") return { class: 'medium', icon: '🟠' };
+        return { class: 'low', icon: '🟢' };
+    }
+
+    function renderHistories(data) {
+        if (data.length === 0) {
+            gridEl.innerHTML = `
+                <div class="mr-empty-state">
+                    <span>📭</span>
+                    <h3>No medical records found</h3>
+                    <p>Try adjusting your filters or upload a new record.</p>
+                </div>
+            `;
+            return;
+        }
+
+        gridEl.innerHTML = data.map(rec => {
+            const badge = getBadgeSettings(rec.severity);
+            return `
+            <div class="mr-history-card">
+                <div class="mr-hc-header">
+                    <div class="mr-hc-title-area">
+                        <h3>${rec.diagnosis}</h3>
+                        <p>🗓️ ${rec.date} &nbsp;·&nbsp; 🩺 ${rec.type} Visit</p>
+                    </div>
+                    <div class="mr-badge ${badge.class}">
+                        ${badge.icon} ${rec.severity} Risk
+                    </div>
+                </div>
+                
+                <div class="mr-hc-body">
+                    <div class="mr-sys-label">Reported Symptoms / Notes</div>
+                    <div class="mr-sys-text">${rec.symptoms}</div>
+                </div>
+
+                <div class="mr-hc-footer">
+                    <div class="mr-doctor-info">
+                        👨‍⚕️ Treated by <strong>${rec.doc}</strong>
+                    </div>
+                    <button class="mr-btn-outline" onclick="alert('Simulating fetching deeper patient records for: ${rec.diagnosis}')">
+                        View Details
+                    </button>
+                </div>
+            </div>
+            `;
+        }).join('');
+    }
+
+    // --- RENDERING DOCS ---
+    function renderDocs() {
+        if (DOCS_DATA.length === 0) {
+            docsEl.innerHTML = `<p style="font-size:13px; color:#64748B; text-align:center;">No documents uploaded.</p>`;
+            return;
+        }
+
+        docsEl.innerHTML = DOCS_DATA.map(doc => {
+            const isPdf = doc.type === 'pdf';
+            return `
+            <div class="mr-doc-item">
+                <div class="mr-doc-info">
+                    <div class="mr-doc-icon ${isPdf ? 'pdf' : 'img'}">
+                        ${isPdf ? '📄' : '🖼️'}
+                    </div>
+                    <div class="mr-doc-meta">
+                        <h4>${doc.name}</h4>
+                        <p>Uploaded ${doc.date} · ${doc.size}</p>
+                    </div>
+                </div>
+                <div class="mr-doc-actions">
+                    <button title="View Document" onclick="alert('Opening secure viewer for ${doc.name}')">👁️</button>
+                    <button title="Download File" onclick="alert('Initiating direct download for ${doc.name}')">⬇️</button>
+                </div>
+            </div>
+            `;
+        }).join('');
+    }
+
+    // --- EVENT LISTENERS ---
+    searchInput.addEventListener('input', () => { setTimeout(applyFilters, 300); });
+    filterType.addEventListener('change', applyFilters);
+    document.getElementById('mr-filter-date').addEventListener('change', () => alert("Date filtering mock hook! Filtering by date scale."));
+
+});
+
+// --- UPLOAD HANDLER ---
+function triggerMockUpload() {
+    const fileInput = document.getElementById('mr-file-mock');
+    fileInput.click();
+    
+    // Simulate selection reaction via a one-time listener
+    fileInput.onchange = (e) => {
+        if(e.target.files.length > 0) {
+            alert(`Simulating secure upload for: ${e.target.files[0].name}. \nIt will appear in your Medical Documents list momentarily.`);
+        }
+    };
+}
+</script>
+{% endblock %}

@@ -1,0 +1,204 @@
+{% extends "layout/doctor_base.html" %}
+{% block doctor_content %}
+<style>
+    .dr-quick-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 18px; margin-bottom: 32px; }
+    .dr-quick-card {
+        background: #fff; border: 1px solid #E2E8F0; border-radius: 16px; padding: 24px;
+        text-decoration: none; color: inherit; display: flex; flex-direction: column; gap: 10px;
+        box-shadow: 0 4px 12px rgba(15,23,42,.03); transition: all .2s; cursor: pointer;
+    }
+    .dr-quick-card:hover { transform: translateY(-3px); box-shadow: 0 10px 26px rgba(15,23,42,.09); border-color: #CBD5E1; }
+    .dr-quick-icon { font-size: 32px; }
+    .dr-quick-title { font-size: 15px; font-weight: 700; color: #0F172A; }
+    .dr-quick-desc  { font-size: 13px; color: #64748B; line-height: 1.5; }
+    .dr-quick-arrow { font-size: 13px; color: #3B82F6; font-weight: 600; margin-top: auto; }
+
+    .dr-activity-card { background: #fff; border: 1px solid #E2E8F0; border-radius: 16px; padding: 24px; box-shadow: 0 4px 12px rgba(15,23,42,.03); }
+    .dr-activity-item { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid #F1F5F9; font-size: 13px; }
+    .dr-activity-item:last-child { border-bottom: none; padding-bottom: 0; }
+    .dr-activity-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+    .dr-activity-dot.blue   { background: #3B82F6; }
+    .dr-activity-dot.green  { background: #22C55E; }
+    .dr-activity-dot.orange { background: #F59E0B; }
+    .dr-activity-time { color: #94A3B8; margin-left: auto; white-space: nowrap; }
+
+    @media(max-width:900px) { .dr-quick-grid { grid-template-columns: repeat(2,1fr); } }
+    @media(max-width:600px) { .dr-quick-grid { grid-template-columns: 1fr; } }
+</style>
+
+<div class="dr-breadcrumb">
+    <span>Doctor Portal</span>
+    <span class="dr-breadcrumb-sep">›</span>
+    <span>Overview</span>
+</div>
+
+<div class="dr-page-title">👨‍⚕️ Welcome, Dr. {{ request.user.first_name|default:request.user.username }}</div>
+<p class="dr-page-subtitle">Here's a snapshot of your practice today.</p>
+
+<!-- STAT CARDS -->
+<div class="dr-stats">
+    <div class="dr-stat"><div class="dr-stat-icon blue">📅</div><div><div class="dr-stat-lbl">Today's Appointments</div><div class="dr-stat-value">{{ todays_appointments.count }}</div></div></div>
+    <div class="dr-stat"><div class="dr-stat-icon green">👥</div><div><div class="dr-stat-lbl">Total Patients</div><div class="dr-stat-value">{{ doctor.appointments.count|default:0 }}</div></div></div>
+    <div class="dr-stat"><div class="dr-stat-icon orange">⏳</div><div><div class="dr-stat-lbl">Pending</div><div class="dr-stat-value">{{ pending_appointments.count }}</div></div></div>
+    <div class="dr-stat"><div class="dr-stat-icon purple">📋</div><div><div class="dr-stat-lbl">Reports</div><div class="dr-stat-value">{{ recent_summaries.count }}</div></div></div>
+</div>
+
+<!-- QUICK NAVIGATION CARDS -->
+<div class="dr-section-title">🧭 Quick Access</div>
+<div class="dr-quick-grid">
+    <a href="{% url 'doctor_appointments' %}" class="dr-quick-card">
+        <div class="dr-quick-icon">📅</div>
+        <div class="dr-quick-title">Appointments</div>
+        <div class="dr-quick-desc">View today's schedule, manage upcoming bookings, and track consultation status.</div>
+        <div class="dr-quick-arrow">Open Appointments →</div>
+    </a>
+    <a href="{% url 'doctor_patients' %}" class="dr-quick-card">
+        <div class="dr-quick-icon">👥</div>
+        <div class="dr-quick-title">My Patients</div>
+        <div class="dr-quick-desc">Browse your patient list, view medical histories and prescriptions.</div>
+        <div class="dr-quick-arrow">Open Patients →</div>
+    </a>
+    <a href="{% url 'doctor_reports' %}" class="dr-quick-card">
+        <div class="dr-quick-icon">📋</div>
+        <div class="dr-quick-title">Reports</div>
+        <div class="dr-quick-desc">Access and download all diagnosis reports generated for your patients.</div>
+        <div class="dr-quick-arrow">Open Reports →</div>
+    </a>
+    <a href="{% url 'doctor_profile_page' %}" class="dr-quick-card">
+        <div class="dr-quick-icon">👨‍⚕️</div>
+        <div class="dr-quick-title">My Profile</div>
+        <div class="dr-quick-desc">Update your specialization, availability timings, and professional details.</div>
+        <div class="dr-quick-arrow">Edit Profile →</div>
+    </a>
+</div>
+
+<!-- RECENT ACTIVITY -->
+<div class="dr-section-title" style="margin-top:8px;">🕐 Today's Appointments</div>
+<div class="dr-activity-card">
+    {% for appointment in todays_appointments %}
+    <div class="dr-activity-item">
+        <div class="dr-activity-dot {% if appointment.status == 'completed' %}green{% elif appointment.status == 'confirmed' %}blue{% else %}orange{% endif %}"></div>
+        <div>
+            <strong>{{ appointment.patient.user.first_name }} {{ appointment.patient.user.last_name }}</strong>
+            — {{ appointment.get_status_display }} ({{ appointment.appointment_time|time:"H:i" }})
+            {% if appointment.priority == 'urgent' %}
+            <span style="color: #DC2626; font-weight: 600;">🚨 URGENT</span>
+            {% endif %}
+        </div>
+        <div class="dr-activity-time">{{ appointment.appointment_time|time:"H:i" }}</div>
+    </div>
+    {% empty %}
+    <div class="dr-activity-item">
+        <div class="dr-activity-dot blue"></div>
+        <div>No appointments scheduled for today</div>
+        <div class="dr-activity-time">—</div>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- RECENT MEDICAL SUMMARIES -->
+<div class="dr-section-title" style="margin-top:24px;">📋 Recent Patient Summaries</div>
+<div class="dr-activity-card">
+    {% for summary in recent_summaries %}
+    <div class="dr-activity-item" style="flex-direction: column; align-items: flex-start; gap: 12px; padding-bottom: 18px; border-bottom: 1px solid #E2E8F0;">
+        <div style="display: flex; align-items: center; gap: 10px; width: 100%;">
+            <div class="dr-activity-dot green"></div>
+            <div style="flex: 1;">
+                <strong>{{ summary.patient_name }}</strong> — {{ summary.suggested_doctor }}
+                {% if summary.sentiment_detected == 'sad' %}
+                <span style="color: #F59E0B; margin-left: 10px;">😟 Emotional support needed</span>
+                {% elif summary.sentiment_detected == 'anxious' %}
+                <span style="color: #3B82F6; margin-left: 10px;">😟 Anxious tone detected</span>
+                {% endif %}
+            </div>
+            <div class="dr-activity-time" style="white-space: normal; text-align: right;">
+                {{ summary.created_at|date:"M d, Y" }}
+            </div>
+        </div>
+        <div style="width:100%; padding: 14px 16px; border-radius: 14px; background: #F8FAFC; color: #334155;">
+            <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; font-size: 13px; color: #475569;">
+                <div><strong>Symptoms:</strong> {{ summary.symptoms }}</div>
+                <div><strong>Duration:</strong> {{ summary.duration }}</div>
+                <div><strong>Priority:</strong> {{ summary.priority_level|title }}</div>
+                <div><strong>Sentiment:</strong> {{ summary.sentiment_detected|default:'None'|title }}</div>
+            </div>
+            <div style="font-size: 13px; line-height: 1.5; color: #334155;">
+                <strong>AI Observations:</strong> {{ summary.ai_observations }}
+            </div>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 10px; width: 100%; justify-content: space-between; align-items: center;">
+            <div style="font-size: 12px; color: #64748B;">
+                Doctor assigned: {{ summary.appointment.doctor.user.get_full_name|default:summary.appointment.doctor.user.username }}
+                <br />
+                Appointment: {{ summary.appointment.appointment_date }} at {{ summary.appointment.appointment_time|time:"H:i" }}
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:flex-end;">
+                <a href="{% url 'doctor_summary_detail' summary.id %}" class="dr-view-btn" style="background:#2563EB;color:white;padding:6px 12px;border-radius:8px;font-size:11px;text-decoration:none;">View Full Report</a>
+                {% if summary.email_sent %}
+                <button class="email-sent-btn" style="background: #22C55E; color: white; border: none; padding: 6px 12px; border-radius: 8px; font-size: 11px;">✓ Sent</button>
+                {% else %}
+                <button class="send-summary-btn" data-summary-id="{{ summary.id }}" style="background: #3B82F6; color: white; border: none; padding: 6px 12px; border-radius: 8px; font-size: 11px; cursor: pointer;">Send Email</button>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="dr-activity-item">
+        <div class="dr-activity-dot blue"></div>
+        <div>No recent summaries available</div>
+        <div class="dr-activity-time">—</div>
+    </div>
+    {% endfor %}
+</div>
+
+<script>
+function getCSRFToken() {
+    return document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') ||
+           document.querySelector('[name=csrfmiddlewaretoken]')?.value || '';
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    // Handle sending medical summaries via email
+    document.querySelectorAll('.send-summary-btn').forEach(btn => {
+        btn.addEventListener('click', async (e) => {
+            const summaryId = e.target.dataset.summaryId;
+            const originalText = e.target.textContent;
+
+            e.target.textContent = 'Sending...';
+            e.target.disabled = true;
+
+            try {
+                const response = await fetch(`/api/medical-summary/${summaryId}/send/`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': getCSRFToken()
+                    }
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    e.target.textContent = '✓ Sent';
+                    e.target.style.background = '#22C55E';
+                    e.target.disabled = true;
+                } else {
+                    throw new Error(result.error || 'Failed to send email');
+                }
+            } catch (error) {
+                console.error('Error sending summary:', error);
+                e.target.textContent = 'Failed';
+                e.target.style.background = '#EF4444';
+
+                // Reset after 3 seconds
+                setTimeout(() => {
+                    e.target.textContent = originalText;
+                    e.target.style.background = '#3B82F6';
+                    e.target.disabled = false;
+                }, 3000);
+            }
+        });
+    });
+});
+</script>
+{% endblock %}

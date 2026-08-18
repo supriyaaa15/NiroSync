@@ -1,0 +1,167 @@
+{% extends "layout/doctor_base.html" %}
+{% block doctor_content %}
+<style>
+    .dr-profile-layout { display: grid; grid-template-columns: 1fr 340px; gap: 28px; }
+
+    .dr-profile-card {
+        background: #fff; border: 1px solid #E2E8F0; border-radius: 16px;
+        padding: 28px; box-shadow: 0 4px 12px rgba(15,23,42,.04);
+    }
+    .dr-prof-top   { display: flex; align-items: center; gap: 18px; margin-bottom: 24px; padding-bottom: 22px; border-bottom: 1px solid #F1F5F9; }
+    .dr-prof-avtr  { width: 64px; height: 64px; border-radius: 16px; background: linear-gradient(135deg,#0EA5E9,#22C55E); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 28px; font-weight: 700; flex-shrink: 0; }
+    .dr-prof-name  { font-size: 20px; font-weight: 700; color: #0F172A; margin-bottom: 4px; }
+    .dr-prof-spec  { font-size: 14px; color: #64748B; }
+
+    .dr-prof-row   { display: flex; justify-content: space-between; align-items: center; padding: 13px 0; border-bottom: 1px solid #F1F5F9; font-size: 14px; }
+    .dr-prof-row:last-of-type { border-bottom: none; }
+    .dr-prof-lbl   { color: #94A3B8; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .4px; }
+    .dr-prof-val   { color: #334155; font-weight: 500; }
+
+    /* Edit form */
+    .dr-edit-panel { background: #fff; border: 1px solid #E2E8F0; border-radius: 16px; padding: 24px; box-shadow: 0 4px 12px rgba(15,23,42,.04); }
+    .dr-edit-title { font-size: 16px; font-weight: 700; color: #0F172A; margin-bottom: 18px; display: flex; align-items: center; gap: 6px; }
+    .dr-edit-group { margin-bottom: 14px; }
+    .dr-edit-label { font-size: 11px; font-weight: 700; color: #475569; text-transform: uppercase; letter-spacing: .4px; margin-bottom: 5px; display: block; }
+    .dr-edit-input { width: 100%; padding: 9px 12px; border: 1px solid #CBD5E1; border-radius: 9px; font-size: 13px; color: #0F172A; background: #F8FAFC; outline: none; transition: all .2s; box-sizing: border-box; }
+    .dr-edit-input:focus { border-color: #3B82F6; background: #fff; box-shadow: 0 0 0 3px rgba(59,130,246,.1); }
+
+    .dr-avail-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; margin-top: 6px; }
+    .dr-day-chip { padding: 7px 4px; border-radius: 8px; border: 1px solid #E2E8F0; background: #F8FAFC; font-size: 11px; font-weight: 600; text-align: center; cursor: pointer; transition: all .15s; color: #475569; user-select: none; }
+    .dr-day-chip.on { background: #EFF6FF; border-color: #3B82F6; color: #2563EB; }
+
+    @media(max-width:900px) { .dr-profile-layout { grid-template-columns: 1fr; } }
+</style>
+
+<div class="dr-breadcrumb">
+    <a href="{% url 'doctor_dashboard' %}">Overview</a>
+    <span class="dr-breadcrumb-sep">›</span>
+    <span>My Profile</span>
+</div>
+
+<div class="dr-page-title">👨‍⚕️ My Profile</div>
+<p class="dr-page-subtitle">Your professional details visible to patients during appointment booking.</p>
+
+<div class="dr-profile-layout">
+
+    <!-- PROFILE VIEW -->
+    <div>
+        <div class="dr-profile-card">
+            <div class="dr-prof-top">
+                <div class="dr-prof-avtr" id="prof-init">D</div>
+                <div>
+                    <div class="dr-prof-name" id="prof-name">–</div>
+                    <div class="dr-prof-spec" id="prof-spec">–</div>
+                </div>
+            </div>
+            <div class="dr-prof-row"><span class="dr-prof-lbl">Degree</span>        <span class="dr-prof-val" id="prof-degree">–</span></div>
+            <div class="dr-prof-row"><span class="dr-prof-lbl">Experience</span>    <span class="dr-prof-val" id="prof-exp">–</span></div>
+            <div class="dr-prof-row"><span class="dr-prof-lbl">Availability</span>  <span class="dr-prof-val" id="prof-avail">–</span></div>
+            <div class="dr-prof-row"><span class="dr-prof-lbl">Working Days</span>  <span class="dr-prof-val" id="prof-days">–</span></div>
+            <div class="dr-prof-row"><span class="dr-prof-lbl">Consult Type</span> <span class="dr-prof-val" id="prof-type">–</span></div>
+            <div class="dr-prof-row"><span class="dr-prof-lbl">Fee</span>           <span class="dr-prof-val" id="prof-fee">–</span></div>
+        </div>
+    </div>
+
+    <!-- EDIT FORM -->
+    <div class="dr-edit-panel">
+        <div class="dr-edit-title">✏️ Edit Profile</div>
+
+        <div class="dr-edit-group"><label class="dr-edit-label">Full Name</label><input class="dr-edit-input" id="ef-name" placeholder="Dr. Full Name"></div>
+        <div class="dr-edit-group"><label class="dr-edit-label">Specialization</label><input class="dr-edit-input" id="ef-spec" placeholder="e.g. Cardiologist"></div>
+        <div class="dr-edit-group"><label class="dr-edit-label">Degree</label><input class="dr-edit-input" id="ef-degree" placeholder="e.g. MBBS, MD"></div>
+        <div class="dr-edit-group"><label class="dr-edit-label">Experience</label><input class="dr-edit-input" id="ef-exp" placeholder="e.g. 8 years"></div>
+        <div class="dr-edit-group">
+            <label class="dr-edit-label">Availability Hours</label>
+            <input class="dr-edit-input" id="ef-avail" placeholder="e.g. 9 AM – 6 PM">
+        </div>
+        <div class="dr-edit-group">
+            <label class="dr-edit-label">Working Days</label>
+            <div class="dr-avail-grid" id="days-grid">
+                <div class="dr-day-chip" data-day="Mon" onclick="toggleDay(this)">Mon</div>
+                <div class="dr-day-chip" data-day="Tue" onclick="toggleDay(this)">Tue</div>
+                <div class="dr-day-chip" data-day="Wed" onclick="toggleDay(this)">Wed</div>
+                <div class="dr-day-chip" data-day="Thu" onclick="toggleDay(this)">Thu</div>
+                <div class="dr-day-chip" data-day="Fri" onclick="toggleDay(this)">Fri</div>
+                <div class="dr-day-chip" data-day="Sat" onclick="toggleDay(this)">Sat</div>
+                <div class="dr-day-chip" data-day="Sun" onclick="toggleDay(this)">Sun</div>
+            </div>
+        </div>
+        <div class="dr-edit-group">
+            <label class="dr-edit-label">Consult Type</label>
+            <select class="dr-edit-input" id="ef-type">
+                <option>Online &amp; Physical</option>
+                <option>Online Only</option>
+                <option>Physical Only</option>
+            </select>
+        </div>
+        <div class="dr-edit-group"><label class="dr-edit-label">Consultation Fee (₹)</label><input class="dr-edit-input" id="ef-fee" type="number" placeholder="e.g. 500"></div>
+
+        <button class="dr-btn success" style="width:100%;margin-top:6px;" onclick="saveProfile()">💾 Save Changes</button>
+    </div>
+
+</div>
+
+<script>
+const DAYS = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+
+const DEFAULT_PROFILE = {
+    name: 'Dr. Ananya Kapoor', spec: 'General Physician', degree: 'MBBS, MD',
+    exp: '9 years', avail: '9 AM – 6 PM', days: ['Mon','Tue','Wed','Thu','Fri','Sat'],
+    type: 'Online & Physical', fee: '500'
+};
+
+function loadProfile() {
+    return Object.assign({}, DEFAULT_PROFILE, JSON.parse(localStorage.getItem('drProfile') || '{}'));
+}
+
+function renderProfile() {
+    const p = loadProfile();
+    const init = p.name.replace('Dr.','').trim()[0] || 'D';
+    document.getElementById('prof-init').textContent   = init;
+    document.getElementById('prof-name').textContent   = p.name;
+    document.getElementById('prof-spec').textContent   = p.spec;
+    document.getElementById('prof-degree').textContent = p.degree;
+    document.getElementById('prof-exp').textContent    = p.exp;
+    document.getElementById('prof-avail').textContent  = p.avail;
+    document.getElementById('prof-days').textContent   = (p.days || []).join(', ') || '–';
+    document.getElementById('prof-type').textContent   = p.type;
+    document.getElementById('prof-fee').textContent    = p.fee ? `₹${p.fee}` : '–';
+
+    // Prefill form
+    document.getElementById('ef-name').value   = p.name;
+    document.getElementById('ef-spec').value   = p.spec;
+    document.getElementById('ef-degree').value = p.degree;
+    document.getElementById('ef-exp').value    = p.exp;
+    document.getElementById('ef-avail').value  = p.avail;
+    document.getElementById('ef-type').value   = p.type;
+    document.getElementById('ef-fee').value    = p.fee;
+
+    // Day chips
+    const activeDays = p.days || [];
+    document.querySelectorAll('.dr-day-chip').forEach(chip => {
+        chip.classList.toggle('on', activeDays.includes(chip.dataset.day));
+    });
+}
+
+function toggleDay(chip) { chip.classList.toggle('on'); }
+
+function saveProfile() {
+    const days = [...document.querySelectorAll('.dr-day-chip.on')].map(c => c.dataset.day);
+    const p = {
+        name:   document.getElementById('ef-name').value.trim()   || DEFAULT_PROFILE.name,
+        spec:   document.getElementById('ef-spec').value.trim()   || DEFAULT_PROFILE.spec,
+        degree: document.getElementById('ef-degree').value.trim() || DEFAULT_PROFILE.degree,
+        exp:    document.getElementById('ef-exp').value.trim()    || DEFAULT_PROFILE.exp,
+        avail:  document.getElementById('ef-avail').value.trim()  || DEFAULT_PROFILE.avail,
+        days,
+        type:   document.getElementById('ef-type').value,
+        fee:    document.getElementById('ef-fee').value,
+    };
+    localStorage.setItem('drProfile', JSON.stringify(p));
+    renderProfile();
+    drToast('Profile updated successfully!', 'green');
+}
+
+document.addEventListener('DOMContentLoaded', renderProfile);
+</script>
+{% endblock %}

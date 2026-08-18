@@ -1,0 +1,1598 @@
+{% extends "layout/base.html" %}
+{% load static %}
+
+{% block content %}
+<style>
+  /* ═══════════════════════════════════════════════════════
+     BOOK APPOINTMENT PAGE — Complete Redesign
+     NiroSync Healthcare Theme (Blue / White / Light Grey)
+  ═══════════════════════════════════════════════════════ */
+
+  /* ── PAGE WRAPPER ── */
+  .ba-page {
+    font-family: 'Inter', 'Segoe UI', sans-serif;
+    background: #F0F4F8;
+    min-height: calc(100vh - 64px);
+    padding-bottom: 60px;
+  }
+
+  /* ── TOP NAV BAR ── */
+  .ba-topbar {
+    background: #FFFFFF;
+    border-bottom: 1px solid #E2E8F0;
+    padding: 0 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 60px;
+    position: sticky;
+    top: 64px;
+    z-index: 90;
+    box-shadow: 0 2px 8px rgba(15,23,42,0.05);
+  }
+
+  .ba-topbar-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .ba-topbar-brand img {
+    height: 28px;
+  }
+
+  .ba-topbar-brand-text {
+    font-size: 15px;
+    font-weight: 700;
+    color: #0F172A;
+  }
+
+  .ba-topbar-brand-subtext {
+    font-size: 11px;
+    color: #64748B;
+    display: block;
+    font-weight: 400;
+    margin-top: -2px;
+  }
+
+  .ba-topbar-nav {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .ba-topbar-btn {
+    padding: 8px 18px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .ba-topbar-btn.active {
+    background: linear-gradient(135deg, #2563EB, #0EA5E9);
+    color: #FFFFFF;
+    box-shadow: 0 4px 12px rgba(37,99,235,0.25);
+  }
+
+  .ba-topbar-btn.outline {
+    background: transparent;
+    color: #475569;
+    border: 1px solid #E2E8F0;
+  }
+
+  .ba-topbar-btn.outline:hover {
+    background: #F1F5F9;
+    color: #0F172A;
+  }
+
+  .ba-user-pill {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: #EFF6FF;
+    border: 1px solid #BFDBFE;
+    border-radius: 999px;
+    padding: 6px 14px 6px 8px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #1D4ED8;
+  }
+
+  .ba-user-avatar {
+    width: 28px;
+    height: 28px;
+    background: linear-gradient(135deg, #3B82F6, #10B981);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-weight: 700;
+    font-size: 12px;
+  }
+
+  /* ── CONTENT WRAPPER ── */
+  .ba-content-wrap {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 32px 24px;
+  }
+
+  /* ── SEARCH BAR ── */
+  .ba-search-bar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 12px;
+    padding: 10px 16px;
+    margin-bottom: 24px;
+    box-shadow: 0 2px 8px rgba(15,23,42,0.04);
+  }
+
+  .ba-search-icon {
+    color: #94A3B8;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+
+  .ba-search-input {
+    flex: 1;
+    border: none;
+    outline: none;
+    font-size: 14px;
+    color: #0F172A;
+    background: transparent;
+    font-family: inherit;
+  }
+
+  .ba-search-input::placeholder {
+    color: #94A3B8;
+  }
+
+  /* ── FILTER TABS ── */
+  .ba-filter-tabs {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 32px;
+    flex-wrap: wrap;
+  }
+
+  .ba-tab {
+    padding: 8px 20px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    border: 1.5px solid #E2E8F0;
+    background: #FFFFFF;
+    color: #64748B;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .ba-tab:hover {
+    border-color: #93C5FD;
+    color: #2563EB;
+    background: #EFF6FF;
+  }
+
+  .ba-tab.active {
+    background: linear-gradient(135deg, #2563EB, #0EA5E9);
+    color: #FFFFFF;
+    border-color: transparent;
+    box-shadow: 0 4px 12px rgba(37,99,235,0.25);
+  }
+
+  /* ── SPECIALIST GRID ── */
+  .ba-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+  }
+
+  @media (max-width: 900px) {
+    .ba-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  @media (max-width: 580px) {
+    .ba-grid { grid-template-columns: 1fr; }
+  }
+
+  /* ── DOCTOR CARD ── */
+  .ba-spec-card {
+    background: #FFFFFF;
+    border-radius: 20px;
+    border: 1px solid #E8EEF6;
+    box-shadow: 0 4px 16px rgba(15,23,42,0.06);
+    overflow: hidden;
+    transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    position: relative;
+    cursor: pointer;
+  }
+
+  .ba-spec-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 16px 40px rgba(37,99,235,0.14);
+    border-color: #93C5FD;
+  }
+
+  .ba-spec-card-badge {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    background: rgba(255,255,255,0.92);
+    border: 1px solid #E2E8F0;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+    color: #475569;
+    padding: 3px 10px;
+    backdrop-filter: blur(4px);
+  }
+
+  .ba-spec-card-img-wrap {
+    width: 100%;
+    height: 220px;
+    overflow: hidden;
+    background: linear-gradient(135deg, #EBF4FF 0%, #F0F9FF 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+
+  .ba-spec-card-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center top;
+    transition: transform 0.35s ease;
+  }
+
+  .ba-spec-card:hover .ba-spec-card-img {
+    transform: scale(1.04);
+  }
+
+  .ba-spec-card-img-placeholder {
+    font-size: 72px;
+    filter: saturate(0.8);
+    opacity: 0.7;
+  }
+
+  .ba-spec-card-body {
+    padding: 20px 20px 22px;
+  }
+
+  .ba-spec-icon-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+
+  .ba-spec-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+
+  .ba-spec-title {
+    font-size: 17px;
+    font-weight: 700;
+    color: #0F172A;
+    line-height: 1.2;
+  }
+
+  .ba-spec-desc {
+    font-size: 13px;
+    color: #64748B;
+    line-height: 1.55;
+    margin-bottom: 18px;
+    min-height: 40px;
+  }
+
+  .ba-btn-consult {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: 100%;
+    padding: 12px;
+    background: linear-gradient(135deg, #2563EB, #0EA5E9);
+    color: #FFFFFF;
+    border: none;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.22s ease;
+    font-family: inherit;
+    box-shadow: 0 4px 12px rgba(37,99,235,0.22);
+  }
+
+  .ba-btn-consult:hover {
+    background: linear-gradient(135deg, #1D4ED8, #0284C7);
+    transform: translateY(-1px);
+    box-shadow: 0 8px 20px rgba(37,99,235,0.3);
+  }
+
+  .ba-btn-consult .btn-arrow {
+    transition: transform 0.2s ease;
+  }
+
+  .ba-btn-consult:hover .btn-arrow {
+    transform: translateX(3px);
+  }
+
+  /* ═══════════════════════════════════════════════════════
+     CONSULTATION MODAL
+  ═══════════════════════════════════════════════════════ */
+
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.55);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    animation: overlayIn 0.25s ease;
+  }
+
+  .modal-overlay.open {
+    display: flex;
+  }
+
+  @keyframes overlayIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  .modal-box {
+    background: #FFFFFF;
+    border-radius: 24px;
+    width: 100%;
+    max-width: 560px;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: 0 32px 80px rgba(15,23,42,0.22);
+    animation: modalSlideUp 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    position: relative;
+    scrollbar-width: thin;
+    scrollbar-color: #CBD5E1 transparent;
+  }
+
+  .modal-box::-webkit-scrollbar { width: 6px; }
+  .modal-box::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 3px; }
+
+  @keyframes modalSlideUp {
+    from { opacity: 0; transform: translateY(30px) scale(0.97); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  .modal-header {
+    background: linear-gradient(135deg, #1E3A5F 0%, #1D4ED8 60%, #0EA5E9 100%);
+    padding: 28px 28px 24px;
+    border-radius: 24px 24px 0 0;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .modal-header::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='30' cy='30' r='28' fill='none' stroke='rgba(255,255,255,0.06)' stroke-width='2'/%3E%3C/svg%3E") repeat;
+    pointer-events: none;
+  }
+
+  .modal-close-btn {
+    position: absolute;
+    top: 18px;
+    right: 18px;
+    background: rgba(255,255,255,0.2);
+    border: none;
+    border-radius: 50%;
+    width: 34px;
+    height: 34px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: #FFFFFF;
+    font-size: 18px;
+    transition: background 0.2s;
+    line-height: 1;
+  }
+
+  .modal-close-btn:hover {
+    background: rgba(255,255,255,0.35);
+  }
+
+  .modal-doc-row {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .modal-doc-avatar {
+    width: 56px;
+    height: 56px;
+    border-radius: 14px;
+    background: rgba(255,255,255,0.25);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+    flex-shrink: 0;
+    border: 2px solid rgba(255,255,255,0.35);
+    overflow: hidden;
+  }
+
+  .modal-doc-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .modal-doc-name {
+    font-size: 20px;
+    font-weight: 700;
+    color: #FFFFFF;
+    margin-bottom: 4px;
+  }
+
+  .modal-doc-spec {
+    font-size: 13px;
+    color: rgba(255,255,255,0.8);
+    font-weight: 500;
+  }
+
+  /* Step progress */
+  .modal-progress-bar {
+    height: 4px;
+    background: rgba(255,255,255,0.25);
+    border-radius: 2px;
+    margin-top: 20px;
+    overflow: hidden;
+  }
+
+  .modal-progress-fill {
+    height: 100%;
+    background: #FFFFFF;
+    border-radius: 2px;
+    transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .modal-step-label {
+    margin-top: 8px;
+    font-size: 11px;
+    color: rgba(255,255,255,0.7);
+    font-weight: 500;
+  }
+
+  /* Modal Body */
+  .modal-body {
+    padding: 28px;
+  }
+
+  .step-panel {
+    display: none;
+    animation: stepIn 0.3s ease;
+  }
+
+  .step-panel.active {
+    display: block;
+  }
+
+  @keyframes stepIn {
+    from { opacity: 0; transform: translateX(12px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+
+  .step-question {
+    font-size: 18px;
+    font-weight: 700;
+    color: #0F172A;
+    margin-bottom: 6px;
+    line-height: 1.3;
+  }
+
+  .step-hint {
+    font-size: 13px;
+    color: #64748B;
+    margin-bottom: 20px;
+    line-height: 1.5;
+  }
+
+  /* Text area */
+  .step-textarea {
+    width: 100%;
+    min-height: 110px;
+    padding: 14px;
+    border: 1.5px solid #E2E8F0;
+    border-radius: 12px;
+    font-size: 14px;
+    font-family: inherit;
+    color: #0F172A;
+    background: #F8FAFC;
+    resize: vertical;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    line-height: 1.6;
+  }
+
+  .step-textarea:focus {
+    border-color: #3B82F6;
+    background: #FFFFFF;
+    box-shadow: 0 0 0 3px rgba(59,130,246,0.12);
+  }
+
+  .step-textarea::placeholder { color: #94A3B8; }
+
+  /* Duration options */
+  .duration-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin-bottom: 4px;
+  }
+
+  .duration-option {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 14px;
+    border: 1.5px solid #E2E8F0;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.2s;
+    background: #F8FAFC;
+    font-size: 13px;
+    color: #475569;
+    font-weight: 500;
+  }
+
+  .duration-option:hover {
+    border-color: #93C5FD;
+    background: #EFF6FF;
+    color: #1D4ED8;
+  }
+
+  .duration-option input[type="radio"] {
+    display: none;
+  }
+
+  .duration-option.selected {
+    border-color: #3B82F6;
+    background: #EFF6FF;
+    color: #1D4ED8;
+    font-weight: 600;
+  }
+
+  .duration-dot {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    border: 2px solid #CBD5E1;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+  }
+
+  .duration-option.selected .duration-dot {
+    border-color: #3B82F6;
+    background: #3B82F6;
+  }
+
+  .duration-option.selected .duration-dot::after {
+    content: '';
+    width: 6px;
+    height: 6px;
+    background: #fff;
+    border-radius: 50%;
+    display: block;
+  }
+
+  /* Severity pills */
+  .severity-group {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 4px;
+  }
+
+  .severity-pill {
+    flex: 1;
+    min-width: 90px;
+    padding: 14px 12px;
+    border-radius: 12px;
+    border: 1.5px solid #E2E8F0;
+    background: #F8FAFC;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-size: 13px;
+    font-weight: 600;
+    color: #475569;
+  }
+
+  .severity-pill:hover { border-color: #93C5FD; background: #EFF6FF; }
+
+  .severity-pill.mild.selected {
+    background: #F0FDF4;
+    border-color: #22C55E;
+    color: #16A34A;
+  }
+
+  .severity-pill.moderate.selected {
+    background: #FFFBEB;
+    border-color: #F59E0B;
+    color: #D97706;
+  }
+
+  .severity-pill.severe.selected {
+    background: #FEF2F2;
+    border-color: #EF4444;
+    color: #DC2626;
+  }
+
+  .severity-emoji {
+    display: block;
+    font-size: 24px;
+    margin-bottom: 6px;
+  }
+
+  /* Yes/No toggle */
+  .yn-group {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .yn-btn {
+    flex: 1;
+    padding: 14px;
+    border: 1.5px solid #E2E8F0;
+    border-radius: 12px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    background: #F8FAFC;
+    color: #475569;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-family: inherit;
+  }
+
+  .yn-btn:hover { border-color: #93C5FD; background: #EFF6FF; color: #1D4ED8; }
+  .yn-btn.selected { background: #EFF6FF; border-color: #3B82F6; color: #1D4ED8; }
+  .yn-btn.no.selected { background: #FEF2F2; border-color: #EF4444; color: #DC2626; }
+
+  /* History textarea - hidden initially */
+  #history-textarea-wrap {
+    display: none;
+    margin-top: 12px;
+    animation: stepIn 0.3s ease;
+  }
+
+  /* Modal Footer */
+  .modal-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 28px 28px;
+    gap: 12px;
+  }
+
+  .modal-btn-back {
+    padding: 12px 22px;
+    border-radius: 10px;
+    border: 1.5px solid #E2E8F0;
+    background: #FFFFFF;
+    font-size: 14px;
+    font-weight: 600;
+    color: #475569;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: inherit;
+  }
+
+  .modal-btn-back:hover {
+    background: #F1F5F9;
+    color: #0F172A;
+  }
+
+  .modal-btn-next {
+    flex: 1;
+    padding: 13px 22px;
+    border-radius: 10px;
+    border: none;
+    background: linear-gradient(135deg, #2563EB, #0EA5E9);
+    color: #FFFFFF;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: inherit;
+    box-shadow: 0 4px 12px rgba(37,99,235,0.25);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .modal-btn-next:hover {
+    background: linear-gradient(135deg, #1D4ED8, #0284C7);
+    box-shadow: 0 6px 18px rgba(37,99,235,0.35);
+    transform: translateY(-1px);
+  }
+
+  .modal-btn-next:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+  }
+
+  /* Summary panel */
+  .summary-card {
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-radius: 14px;
+    padding: 20px;
+    margin: 8px 0 20px;
+  }
+
+  .summary-row {
+    display: flex;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px dashed #E2E8F0;
+    font-size: 13.5px;
+  }
+
+  .summary-row:last-child { border-bottom: none; }
+
+  .summary-label {
+    width: 130px;
+    flex-shrink: 0;
+    font-weight: 600;
+    color: #64748B;
+  }
+
+  .summary-value {
+    color: #0F172A;
+    font-weight: 500;
+    line-height: 1.5;
+  }
+
+  /* Success Panel */
+  .success-panel {
+    text-align: center;
+    padding: 12px 0 8px;
+  }
+
+  .success-icon {
+    width: 80px;
+    height: 80px;
+    background: linear-gradient(135deg, #22C55E, #16A34A);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 36px;
+    margin: 0 auto 20px;
+    box-shadow: 0 12px 30px rgba(34,197,94,0.35);
+    animation: popIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  @keyframes popIn {
+    from { transform: scale(0); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+
+  .success-title {
+    font-size: 22px;
+    font-weight: 800;
+    color: #0F172A;
+    margin-bottom: 8px;
+  }
+
+  .success-sub {
+    font-size: 14px;
+    color: #64748B;
+    line-height: 1.6;
+    margin-bottom: 24px;
+    max-width: 380px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .success-actions {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .success-btn-primary {
+    padding: 12px 28px;
+    border-radius: 10px;
+    border: none;
+    background: linear-gradient(135deg, #2563EB, #0EA5E9);
+    color: #fff;
+    font-weight: 600;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: 0 4px 12px rgba(37,99,235,0.25);
+    font-family: inherit;
+  }
+
+  .success-btn-secondary {
+    padding: 12px 28px;
+    border-radius: 10px;
+    border: 1.5px solid #E2E8F0;
+    background: #fff;
+    color: #475569;
+    font-weight: 600;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: inherit;
+  }
+
+  /* ── FOOTER ── */
+  .ba-footer {
+    text-align: center;
+    font-size: 13px;
+    color: #94A3B8;
+    padding-top: 40px;
+    border-top: 1px solid #E2E8F0;
+    margin-top: 48px;
+  }
+
+  .ba-footer a { color: #3B82F6; text-decoration: none; }
+  .ba-footer a:hover { text-decoration: underline; }
+
+  /* ── LOADING SPINNER ── */
+  .spinner {
+    width: 18px;
+    height: 18px;
+    border: 2.5px solid rgba(255,255,255,0.3);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    display: inline-block;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ── HIDDEN UTIL ── */
+  .hidden { display: none !important; }
+</style>
+
+<!-- ─────────────────────────────────────────────
+     PAGE BODY
+───────────────────────────────────────────── -->
+<div class="ba-page" style="margin-left: 220px; margin-top: 64px;">
+
+  <!-- Top Navigation Bar -->
+  <div class="ba-topbar">
+    <div class="ba-topbar-brand">
+      <span style="font-size:22px;">🩺</span>
+      <div>
+        <div class="ba-topbar-brand-text">NiroSync</div>
+        <span class="ba-topbar-brand-subtext">Patient Dashboard</span>
+      </div>
+    </div>
+
+    <div class="ba-topbar-nav">
+      <a href="{% url 'book_appointment' %}" id="nav-book" class="ba-topbar-btn active">📅 Book Appointment</a>
+      <a href="{% url 'voice_assistant' %}" id="nav-ai" class="ba-topbar-btn outline">🎙️ AI Assistant</a>
+    </div>
+
+    <div class="ba-user-pill">
+      <div class="ba-user-avatar">{{ request.user.first_name|first|upper }}{{ request.user.last_name|first|upper }}</div>
+      <span>Patient</span>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="ba-content-wrap">
+
+    <!-- Search Bar -->
+    <div class="ba-search-bar">
+      <span class="ba-search-icon">🔍</span>
+      <input type="text" class="ba-search-input" id="ba-search" placeholder="Search by specialization..." autocomplete="off">
+    </div>
+
+    <!-- Filter Tabs -->
+    <div class="ba-filter-tabs">
+      <button class="ba-tab active" data-filter="all">All</button>
+      <button class="ba-tab" data-filter="common">Common</button>
+      <button class="ba-tab" data-filter="specialist">Specialist</button>
+      <button class="ba-tab" data-filter="mental">Mental Health</button>
+    </div>
+
+    <!-- Specialist Grid -->
+    <div class="ba-grid" id="ba-specialists-grid">
+      <!-- Cards are rendered by JS below -->
+    </div>
+
+    <!-- Footer -->
+    <div class="ba-footer">
+      <p>© 2026 NiroSync Healthcare &nbsp;·&nbsp; <a href="#">Privacy Policy</a> &nbsp;·&nbsp; <a href="#">Terms of Service</a></p>
+      <p style="margin-top: 6px;">Need immediate help? Call <strong>104</strong> (National Health Helpline)</p>
+    </div>
+
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════
+     CONSULTATION MODAL
+═══════════════════════════════════════════════════════ -->
+<div class="modal-overlay" id="consultation-modal" role="dialog" aria-modal="true" aria-labelledby="modal-doc-name">
+
+  <div class="modal-box" id="modal-box">
+
+    <!-- Header -->
+    <div class="modal-header">
+      <button class="modal-close-btn" id="modal-close" aria-label="Close modal">✕</button>
+      <div class="modal-doc-row">
+        <div class="modal-doc-avatar" id="modal-doc-avatar">👨‍⚕️</div>
+        <div>
+          <div class="modal-doc-name" id="modal-doc-name">Dr. Specialist</div>
+          <div class="modal-doc-spec" id="modal-doc-spec">Specialization</div>
+        </div>
+      </div>
+      <div class="modal-progress-bar">
+        <div class="modal-progress-fill" id="modal-progress" style="width: 20%;"></div>
+      </div>
+      <div class="modal-step-label" id="modal-step-label">Step 1 of 5 — Symptoms</div>
+    </div>
+
+    <!-- ── STEP 1: Symptoms ── -->
+    <div class="modal-body">
+
+      <div class="step-panel active" id="step-1">
+        <div class="step-question">🩺 What symptoms are you facing?</div>
+        <div class="step-hint">Describe your main complaint. Be as specific as possible so our doctor can help you better.</div>
+        <textarea class="step-textarea" id="symptoms-input" placeholder="e.g. I have a persistent headache on the right side, mild fever, and feel tired since yesterday..."></textarea>
+      </div>
+
+      <!-- ── STEP 2: Duration ── -->
+      <div class="step-panel" id="step-2">
+        <div class="step-question">⏱️ Since when are you experiencing this?</div>
+        <div class="step-hint">Select how long you've been having these symptoms.</div>
+        <div class="duration-grid" id="duration-options">
+          <label class="duration-option" data-value="Less than 24 hours">
+            <input type="radio" name="duration" value="Less than 24 hours">
+            <div class="duration-dot"></div>
+            <span>Less than 24 hours</span>
+          </label>
+          <label class="duration-option" data-value="1–3 days">
+            <input type="radio" name="duration" value="1–3 days">
+            <div class="duration-dot"></div>
+            <span>1–3 days</span>
+          </label>
+          <label class="duration-option" data-value="4–7 days">
+            <input type="radio" name="duration" value="4–7 days">
+            <div class="duration-dot"></div>
+            <span>4–7 days</span>
+          </label>
+          <label class="duration-option" data-value="1–2 weeks">
+            <input type="radio" name="duration" value="1–2 weeks">
+            <div class="duration-dot"></div>
+            <span>1–2 weeks</span>
+          </label>
+          <label class="duration-option" data-value="2–4 weeks">
+            <input type="radio" name="duration" value="2–4 weeks">
+            <div class="duration-dot"></div>
+            <span>2–4 weeks</span>
+          </label>
+          <label class="duration-option" data-value="More than a month">
+            <input type="radio" name="duration" value="More than a month">
+            <div class="duration-dot"></div>
+            <span>More than a month</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- ── STEP 3: Severity ── -->
+      <div class="step-panel" id="step-3">
+        <div class="step-question">📊 How severe are your symptoms?</div>
+        <div class="step-hint">Rate the overall intensity of what you're experiencing right now.</div>
+        <div class="severity-group" id="severity-options">
+          <div class="severity-pill mild" data-value="Mild">
+            <span class="severity-emoji">😌</span>
+            Mild
+            <div style="font-size:11px; color: inherit; opacity: 0.8; font-weight: 400; margin-top: 3px;">Minor discomfort</div>
+          </div>
+          <div class="severity-pill moderate" data-value="Moderate">
+            <span class="severity-emoji">😟</span>
+            Moderate
+            <div style="font-size:11px; color: inherit; opacity: 0.8; font-weight: 400; margin-top: 3px;">Noticeable pain</div>
+          </div>
+          <div class="severity-pill severe" data-value="Severe">
+            <span class="severity-emoji">😰</span>
+            Severe
+            <div style="font-size:11px; color: inherit; opacity: 0.8; font-weight: 400; margin-top: 3px;">Hard to function</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── STEP 4: Medical History ── -->
+      <div class="step-panel" id="step-4">
+        <div class="step-question">📋 Any previous medical history?</div>
+        <div class="step-hint">Do you have any chronic conditions, previous illnesses, surgeries, or medications we should know about?</div>
+        <div class="yn-group">
+          <button class="yn-btn" id="yn-yes" data-answer="yes">✅ Yes, I do</button>
+          <button class="yn-btn no" id="yn-no" data-answer="no">❌ No, I don't</button>
+        </div>
+        <div id="history-textarea-wrap">
+          <textarea class="step-textarea" id="history-input" placeholder="e.g. Diabetic since 2019, on Metformin 500mg. Had appendectomy in 2021. Allergic to Penicillin..."></textarea>
+        </div>
+      </div>
+
+      <!-- ── STEP 5: Summary ── -->
+      <div class="step-panel" id="step-5">
+        <div class="step-question">📝 Review your consultation details</div>
+        <div class="step-hint">Please review the information you've provided before submitting.</div>
+        <div class="summary-card" id="summary-content">
+          <!-- Dynamically filled -->
+        </div>
+        <div style="background: #FFFBEB; border: 1px solid #FCD34D; border-radius: 10px; padding: 12px 14px; font-size: 13px; color: #92400E; display: flex; gap: 8px; align-items: flex-start;">
+          <span style="font-size: 16px; flex-shrink: 0;">ℹ️</span>
+          <span>Our AI will analyze your symptoms and prepare a summary for the doctor before your consultation.</span>
+        </div>
+      </div>
+
+      <!-- ── SUCCESS ── -->
+      <div class="step-panel" id="step-success">
+        <div class="success-panel">
+          <div class="success-icon">✓</div>
+          <div class="success-title">Consultation Request Sent!</div>
+          <p class="success-sub">Your symptom details have been shared with <strong id="success-doc-name">the doctor</strong>. You'll receive a confirmation shortly.</p>
+          <div class="success-actions">
+            <button class="success-btn-primary" onclick="window.location.href='{% url 'patient_dashboard' %}'">🏠 Go to Dashboard</button>
+            <button class="success-btn-secondary" id="book-another-btn">📅 Book Another</button>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /modal-body -->
+
+    <!-- Footer Buttons -->
+    <div class="modal-footer" id="modal-footer">
+      <button class="modal-btn-back hidden" id="modal-btn-back">← Back</button>
+      <button class="modal-btn-next" id="modal-btn-next">Continue →</button>
+    </div>
+
+  </div><!-- /modal-box -->
+</div>
+
+<!-- ═══════════════════════════════════════════════════════
+     JAVASCRIPT
+═══════════════════════════════════════════════════════ -->
+<script>
+(function () {
+  'use strict';
+
+  // Get CSRF token
+  function getCSRFToken() {
+    return document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') ||
+           document.querySelector('[name=csrfmiddlewaretoken]')?.value || '';
+  }
+
+  // Handle URL parameters for pre-selected specialty
+  function getURLParameter(name) {
+    const urlParams = new URLSearchParams(window.location.search);
+    return urlParams.get(name);
+  }
+
+  const preSelectedSpecialty = getURLParameter('specialty');
+  let selectedSpecialist = null;
+
+  /* ── SPECIALIST DATA ── */
+  const SPECIALISTS = [
+    {
+      id: 1,
+      title: 'General Physician',
+      specializationKey: 'general',
+      desc: 'Provides comprehensive primary healthcare for everyday health concerns and common illnesses.',
+      emoji: '👨‍⚕️',
+      img: '{% static "images/gen.png" %}',
+      badge: 'Primary Care',
+      filter: 'common',
+      color: '#EFF6FF',
+      iconBg: '#DBEAFE',
+    },
+    {
+      id: 2,
+      title: 'Pediatrician',
+      desc: "Expert in children's health, growth, and development from infancy through teenage years.",
+      emoji: '👶',
+      img: '{% static "images/ped.png" %}',
+      badge: "Children's Health",
+      filter: 'common',
+      color: '#FFF7ED',
+      iconBg: '#FFEDD5',
+    },
+    {
+      id: 3,
+      title: 'Dermatologist',
+      desc: 'Diagnoses and treats skin, hair, and nail conditions including acne, eczema, and infections.',
+      emoji: '🔬',
+      img: '{% static "images/der.png" %}',
+      badge: 'Skin & Hair',
+      filter: 'specialist',
+      color: '#FDF4FF',
+      iconBg: '#F3E8FF',
+    },
+    {
+      id: 4,
+      title: 'Psychologist',
+      specializationKey: 'psychiatrist',
+      desc: 'Supports emotional well-being, mental health, stress management, and behavioral therapy.',
+      emoji: '🧠',
+      img: '{% static "images/psy.png" %}',
+      badge: 'Mental Health',
+      filter: 'mental',
+      color: '#F0FDF4',
+      iconBg: '#DCFCE7',
+    },
+    {
+      id: 5,
+      title: 'Nutritionist',
+      desc: 'Offers personalised diet plans and nutritional guidance for healthy living and weight management.',
+      emoji: '🥗',
+      img: '{% static "images/nut.png" %}',
+      badge: 'Nutrition',
+      filter: 'specialist',
+      color: '#FFFBEB',
+      iconBg: '#FEF3C7',
+    },
+    {
+      id: 6,
+      title: 'Cardiologist',
+      specializationKey: 'cardiologist',
+      desc: 'Specialises in heart and cardiovascular system conditions including hypertension and arrhythmia.',
+      emoji: '❤️',
+      img: '{% static "images/car.png" %}',
+      badge: 'Heart Care',
+      filter: 'specialist',
+      color: '#FFF1F2',
+      iconBg: '#FFE4E6',
+    },
+    {
+      id: 7,
+      title: 'Dentist',
+      desc: 'Provides oral health care including checkups, fillings, teeth cleaning, and gum treatments.',
+      emoji: '🦷',
+      img: '{% static "images/den.png" %}',
+      badge: 'Oral Care',
+      filter: 'common',
+      color: '#ECFEFF',
+      iconBg: '#CFFAFE',
+    },
+    {
+      id: 8,
+      title: 'Gynecologist',
+      specializationKey: 'gynecologist',
+      desc: "Focuses on women's reproductive health, pregnancy care, hormonal balance, and PCOS.",
+      emoji: '👩‍⚕️',
+      img: '{% static "images/gyn.png" %}',
+      badge: "Women's Health",
+      filter: 'specialist',
+      color: '#FFF0F6',
+      iconBg: '#FCDCE8',
+    },
+    {
+      id: 9,
+      title: 'Neurologist',
+      specializationKey: 'neurologist',
+      desc: 'Diagnoses conditions affecting the brain, spine, and nervous system including migraines and epilepsy.',
+      emoji: '🧬',
+      img: '{% static "images/neu.png" %}',
+      badge: 'Brain & Nerves',
+      filter: 'specialist',
+      color: '#F5F3FF',
+      iconBg: '#EDE9FE',
+    },
+    {
+      id: 10,
+      title: 'Ophthalmologist',
+      desc: 'Specialist in eye care, vision correction, and treatment of eye diseases and disorders.',
+      emoji: '👁️',
+      img: '{% static "images/oph.png" %}',
+      badge: 'Eye Care',
+      filter: 'specialist',
+      color: '#F0F9FF',
+      iconBg: '#E0F2FE',
+    },
+    {
+      id: 11,
+      title: 'Orthopedics',
+      desc: 'Treats musculoskeletal conditions — bones, joints, muscles, ligaments, and spine disorders.',
+      emoji: '🦴',
+      img: '{% static "images/orth.png" %}',
+      badge: 'Bones & Joints',
+      filter: 'specialist',
+      color: '#FFF8F0',
+      iconBg: '#FEE4C0',
+    },
+    {
+      id: 12,
+      title: 'ENT Specialist',
+      desc: 'Treats conditions of the ear, nose, and throat including sinusitis, hearing loss, and tonsils.',
+      emoji: '👂',
+      img: '{% static "images/oto.png" %}',
+      badge: 'Ear, Nose & Throat',
+      filter: 'specialist',
+      color: '#F5FFF0',
+      iconBg: '#D1FAE5',
+    },
+  ];
+
+  /* ── IMAGE PATHS sourced from SPECIALISTS[].img ── */
+
+  /* ── DOM REFERENCES ── */
+  const grid = document.getElementById('ba-specialists-grid');
+  const searchInput = document.getElementById('ba-search');
+  const tabs = document.querySelectorAll('.ba-tab');
+  const modal = document.getElementById('consultation-modal');
+  const modalClose = document.getElementById('modal-close');
+  const modalDocName = document.getElementById('modal-doc-name');
+  const modalDocSpec = document.getElementById('modal-doc-spec');
+  const modalDocAvatar = document.getElementById('modal-doc-avatar');
+  const progressBar = document.getElementById('modal-progress');
+  const stepLabel = document.getElementById('modal-step-label');
+  const btnBack = document.getElementById('modal-btn-back');
+  const btnNext = document.getElementById('modal-btn-next');
+  const modalFooter = document.getElementById('modal-footer');
+
+  let currentFilter = 'all';
+  let currentSearch = '';
+  let currentSpec = null;
+
+  /* ── STATE ── */
+  let step = 1;
+  const TOTAL_STEPS = 5;
+  const answers = { symptoms: '', duration: '', severity: '', hasHistory: '', history: '' };
+
+  const stepTitles = [
+    'Step 1 of 5 — Symptoms',
+    'Step 2 of 5 — Duration',
+    'Step 3 of 5 — Severity',
+    'Step 4 of 5 — Medical History',
+    'Step 5 of 5 — Review & Submit',
+  ];
+
+  /* ── RENDER GRID ── */
+  function renderCards() {
+    const q = currentSearch.toLowerCase().trim();
+    const filtered = SPECIALISTS.filter(s => {
+      const matchFilter = currentFilter === 'all' || s.filter === currentFilter;
+      const matchSearch = !q || s.title.toLowerCase().includes(q) || s.desc.toLowerCase().includes(q);
+      return matchFilter && matchSearch;
+    });
+
+    grid.innerHTML = '';
+
+    if (filtered.length === 0) {
+      grid.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:60px 0; color:#94A3B8; font-size:15px;">No specialists found matching "<strong>${q}</strong>"</div>`;
+      return;
+    }
+
+    filtered.forEach(spec => {
+      const card = document.createElement('div');
+      card.className = 'ba-spec-card';
+      card.setAttribute('data-id', spec.id);
+
+      // Highlight pre-selected specialty
+      if (preSelectedSpecialty && spec.title.toLowerCase().includes(preSelectedSpecialty.toLowerCase())) {
+        card.style.borderColor = '#3B82F6';
+        card.style.boxShadow = '0 0 0 2px rgba(59, 130, 246, 0.2)';
+      }
+
+      const imgHtml = spec.img
+        ? `<img src="${spec.img}" alt="${spec.title} doctor" class="ba-spec-card-img" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">`
+        : '';
+      const placeholderStyle = spec.img ? 'display:none;' : '';
+
+      card.innerHTML = `
+        <div class="ba-spec-card-badge">${spec.badge}</div>
+        <div class="ba-spec-card-img-wrap" style="background: linear-gradient(135deg, ${spec.iconBg} 0%, ${spec.color} 100%);">
+          ${imgHtml}
+          <div class="ba-spec-card-img-placeholder" style="${placeholderStyle}">${spec.emoji}</div>
+        </div>
+        <div class="ba-spec-card-body">
+          <div class="ba-spec-icon-row">
+            <div class="ba-spec-icon" style="background:${spec.iconBg};">${spec.emoji}</div>
+            <div class="ba-spec-title">${spec.title}</div>
+          </div>
+          <p class="ba-spec-desc">${spec.desc}</p>
+          <button class="ba-btn-consult" data-id="${spec.id}">
+            Start Consultation <span class="btn-arrow">→</span>
+          </button>
+        </div>
+      `;
+
+      // Click on button OR card
+      card.querySelector('.ba-btn-consult').addEventListener('click', (e) => {
+        e.stopPropagation();
+        openModal(spec);
+      });
+
+      grid.appendChild(card);
+    });
+
+    // Auto-open modal for pre-selected specialty
+    if (preSelectedSpecialty && !selectedSpecialist) {
+      const matchingSpec = SPECIALISTS.find(spec =>
+        spec.title.toLowerCase().includes(preSelectedSpecialty.toLowerCase())
+      );
+      if (matchingSpec) {
+        setTimeout(() => {
+          openModal(matchingSpec);
+          selectedSpecialist = matchingSpec;
+        }, 500);
+      }
+    }
+  }
+
+  /* ── FILTER TABS ── */
+  tabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      tabs.forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+      currentFilter = tab.dataset.filter;
+      renderCards();
+    });
+  });
+
+  /* ── SEARCH ── */
+  searchInput.addEventListener('input', () => {
+    currentSearch = searchInput.value;
+    renderCards();
+  });
+
+  /* ── OPEN MODAL ── */
+  function openModal(spec) {
+    currentSpec = spec;
+    step = 1;
+
+    // Reset all answers
+    answers.symptoms = '';
+    answers.duration = '';
+    answers.severity = '';
+    answers.hasHistory = '';
+    answers.history = '';
+
+    // Reset form fields
+    document.getElementById('symptoms-input').value = '';
+    document.getElementById('history-input').value = '';
+    document.querySelectorAll('.duration-option').forEach(o => o.classList.remove('selected'));
+    document.querySelectorAll('.severity-pill').forEach(p => p.classList.remove('selected'));
+    document.getElementById('yn-yes').classList.remove('selected');
+    document.getElementById('yn-no').classList.remove('selected');
+    document.getElementById('history-textarea-wrap').style.display = 'none';
+
+    // Set doctor info
+    modalDocName.textContent = 'Dr. ' + spec.title + ' Specialist';
+    modalDocSpec.textContent = spec.title;
+    // Show actual image in modal avatar if available, else emoji
+    if (spec.img) {
+      modalDocAvatar.innerHTML = `<img src="${spec.img}" alt="${spec.title}" style="width:100%;height:100%;object-fit:cover;border-radius:12px;" onerror="this.parentElement.innerHTML='${spec.emoji}'">`;
+    } else {
+      modalDocAvatar.innerHTML = spec.emoji;
+    }
+    document.getElementById('success-doc-name').textContent = 'Dr. ' + spec.title + ' Specialist';
+
+    updateModal();
+    modal.classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+
+  /* ── CLOSE MODAL ── */
+  function closeModal() {
+    modal.classList.remove('open');
+    document.body.style.overflow = '';
+  }
+
+  modalClose.addEventListener('click', closeModal);
+  modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal(); });
+
+  /* ── UPDATE MODAL STATE ── */
+  function updateModal() {
+    // Hide all steps
+    document.querySelectorAll('.step-panel').forEach(p => p.classList.remove('active'));
+
+    if (step > TOTAL_STEPS) {
+      // Success
+      document.getElementById('step-success').classList.add('active');
+      progressBar.style.width = '100%';
+      stepLabel.textContent = 'Consultation Submitted ✓';
+      modalFooter.classList.add('hidden');
+      return;
+    }
+
+    document.getElementById('step-' + step).classList.add('active');
+    progressBar.style.width = ((step / TOTAL_STEPS) * 100) + '%';
+    stepLabel.textContent = stepTitles[step - 1];
+
+    btnBack.classList.toggle('hidden', step === 1);
+    btnNext.textContent = step === TOTAL_STEPS ? '✓ Submit Consultation' : 'Continue →';
+    btnNext.disabled = !canProceed();
+    modalFooter.classList.remove('hidden');
+  }
+
+  /* ── VALIDATION PER STEP ── */
+  function canProceed() {
+    switch (step) {
+      case 1: return document.getElementById('symptoms-input').value.trim().length > 5;
+      case 2: return answers.duration !== '';
+      case 3: return answers.severity !== '';
+      case 4: return answers.hasHistory !== '';
+      case 5: return true;
+      default: return true;
+    }
+  }
+
+  /* ── LIVE VALIDATION ── */
+  document.getElementById('symptoms-input').addEventListener('input', () => {
+    if (step === 1) btnNext.disabled = !canProceed();
+  });
+
+  /* ── DURATION OPTIONS ── */
+  document.querySelectorAll('.duration-option').forEach(opt => {
+    opt.addEventListener('click', () => {
+      document.querySelectorAll('.duration-option').forEach(o => o.classList.remove('selected'));
+      opt.classList.add('selected');
+      answers.duration = opt.dataset.value;
+      if (step === 2) btnNext.disabled = false;
+    });
+  });
+
+  /* ── SEVERITY OPTIONS ── */
+  document.querySelectorAll('.severity-pill').forEach(pill => {
+    pill.addEventListener('click', () => {
+      document.querySelectorAll('.severity-pill').forEach(p => p.classList.remove('selected'));
+      pill.classList.add('selected');
+      answers.severity = pill.dataset.value;
+      if (step === 3) btnNext.disabled = false;
+    });
+  });
+
+  /* ── YES/NO HISTORY ── */
+  document.getElementById('yn-yes').addEventListener('click', () => {
+    document.getElementById('yn-yes').classList.add('selected');
+    document.getElementById('yn-no').classList.remove('selected');
+    answers.hasHistory = 'yes';
+    document.getElementById('history-textarea-wrap').style.display = 'block';
+    if (step === 4) btnNext.disabled = false;
+  });
+
+  document.getElementById('yn-no').addEventListener('click', () => {
+    document.getElementById('yn-no').classList.add('selected');
+    document.getElementById('yn-yes').classList.remove('selected');
+    answers.hasHistory = 'no';
+    document.getElementById('history-textarea-wrap').style.display = 'none';
+    if (step === 4) btnNext.disabled = false;
+  });
+
+  /* ── NAVIGATION ── */
+  btnNext.addEventListener('click', () => {
+    if (!canProceed()) return;
+
+    // Collect current step data
+    if (step === 1) answers.symptoms = document.getElementById('symptoms-input').value.trim();
+    if (step === 4 && answers.hasHistory === 'yes') answers.history = document.getElementById('history-input').value.trim();
+    if (step === TOTAL_STEPS) {
+      submitConsultation();
+      return;
+    }
+
+    step++;
+    if (step === TOTAL_STEPS) buildSummary();
+    updateModal();
+  });
+
+  btnBack.addEventListener('click', () => {
+    if (step > 1) { step--; updateModal(); }
+  });
+
+  /* ── BUILD SUMMARY ── */
+  function buildSummary() {
+    const rows = [
+      { label: 'Specialist', value: currentSpec.title },
+      { label: 'Symptoms', value: answers.symptoms || '—' },
+      { label: 'Duration', value: answers.duration || '—' },
+      { label: 'Severity', value: answers.severity || '—' },
+      { label: 'Medical History', value: answers.hasHistory === 'yes' ? (answers.history || 'Yes (details not provided)') : 'None reported' },
+    ];
+
+    document.getElementById('summary-content').innerHTML = rows.map(r => `
+      <div class="summary-row">
+        <div class="summary-label">${r.label}</div>
+        <div class="summary-value">${r.value}</div>
+      </div>
+    `).join('');
+  }
+
+  /* ── SUBMIT ── */
+  async function submitConsultation() {
+    const orig = btnNext.innerHTML;
+    btnNext.innerHTML = '<div class="spinner"></div> Submitting...';
+    btnNext.disabled = true;
+
+    try {
+      const response = await fetch('{% url "book_appointment" %}', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRFToken': getCSRFToken()
+        },
+        body: JSON.stringify({
+          specialization: currentSpec.specializationKey || currentSpec.title.toLowerCase(),
+          symptoms: answers.symptoms,
+          duration: answers.duration,
+          priority: answers.severity.toLowerCase()
+        })
+      });
+
+      const result = await response.json();
+
+      if (result.success) {
+        // Success
+        step = TOTAL_STEPS + 1;
+        updateModal();
+      } else {
+        throw new Error(result.error || 'Failed to book appointment');
+      }
+    } catch (error) {
+      console.error('Error booking appointment:', error);
+      alert('Failed to book appointment. Please try again.');
+      btnNext.innerHTML = orig;
+      btnNext.disabled = false;
+    }
+  }
+
+  /* ── BOOK ANOTHER ── */
+  document.getElementById('book-another-btn').addEventListener('click', () => {
+    closeModal();
+    setTimeout(renderCards, 200);
+  });
+
+  /* ── INIT ── */
+  renderCards();
+
+})();
+</script>
+
+{% endblock %}

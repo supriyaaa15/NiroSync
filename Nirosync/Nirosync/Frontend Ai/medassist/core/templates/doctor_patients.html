@@ -1,0 +1,95 @@
+{% extends "layout/doctor_base.html" %}
+{% block doctor_content %}
+<style>
+    .dr-patient-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px,1fr)); gap: 16px; }
+    .dr-patient-card {
+        background: #fff; border: 1px solid #E2E8F0; border-radius: 14px; padding: 20px;
+        box-shadow: 0 3px 10px rgba(15,23,42,.03); transition: all .2s; display: flex; align-items: flex-start; gap: 14px;
+    }
+    .dr-patient-card:hover { transform: translateY(-2px); box-shadow: 0 8px 22px rgba(15,23,42,.08); border-color: #CBD5E1; }
+    .dr-patient-avatar {
+        width: 46px; height: 46px; border-radius: 12px; flex-shrink: 0;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 20px; font-weight: 700; color: #fff;
+    }
+    .dr-patient-name  { font-size: 15px; font-weight: 700; color: #0F172A; margin-bottom: 3px; }
+    .dr-patient-meta  { font-size: 12px; color: #64748B; margin-bottom: 12px; line-height: 1.5; }
+    .dr-patient-btns  { display: flex; gap: 6px; flex-wrap: wrap; }
+
+    .dr-avatar-colors { background: linear-gradient(135deg, #3B82F6, #0EA5E9); }
+    .dr-avatar-colors.green  { background: linear-gradient(135deg, #22C55E, #10B981); }
+    .dr-avatar-colors.purple { background: linear-gradient(135deg, #8B5CF6, #6366F1); }
+    .dr-avatar-colors.orange { background: linear-gradient(135deg, #F59E0B, #EF4444); }
+
+    .dr-count-row { font-size: 13px; color: #64748B; margin-bottom: 16px; }
+    .dr-count-row strong { color: #0F172A; }
+</style>
+
+<div class="dr-breadcrumb">
+    <a href="{% url 'doctor_dashboard' %}">Overview</a>
+    <span class="dr-breadcrumb-sep">›</span>
+    <span>My Patients</span>
+</div>
+
+<div class="dr-page-title">👥 My Patients</div>
+<p class="dr-page-subtitle">Browse and manage your registered patients.</p>
+
+<div class="dr-stats" style="grid-template-columns:repeat(3,1fr);margin-bottom:24px;">
+    <div class="dr-stat"><div class="dr-stat-icon blue">👥</div><div><div class="dr-stat-lbl">Total Patients</div><div class="dr-stat-value">6</div></div></div>
+    <div class="dr-stat"><div class="dr-stat-icon green">👩</div><div><div class="dr-stat-lbl">Female</div><div class="dr-stat-value">3</div></div></div>
+    <div class="dr-stat"><div class="dr-stat-icon orange">👨</div><div><div class="dr-stat-lbl">Male</div><div class="dr-stat-value">3</div></div></div>
+</div>
+
+<div class="dr-filter-row">
+    <div class="dr-search">
+        <span class="dr-search-icon">🔍</span>
+        <input id="search-patients" type="text" placeholder="Search by patient name…" oninput="filterPatients()">
+    </div>
+    <select class="dr-select" id="f-gender" onchange="filterPatients()">
+        <option value="all">All Genders</option>
+        <option value="Male">Male</option>
+        <option value="Female">Female</option>
+    </select>
+</div>
+
+<div class="dr-count-row">Showing <strong id="p-count">6</strong> patients</div>
+<div class="dr-patient-grid" id="patient-grid"></div>
+
+<script>
+const PATIENTS = [
+    { id:'p1', name:'Rohan Mehta',   age:34, gender:'Male',   last:'Apr 8, 2026',  cond:'Acute Bronchitis',    color:'',       init:'R' },
+    { id:'p2', name:'Sia Verma',      age:28, gender:'Female', last:'Apr 8, 2026',  cond:'Seasonal Allergy',    color:'green',  init:'S' },
+    { id:'p3', name:'Karan Singh',   age:45, gender:'Male',   last:'Mar 28, 2026', cond:'Hypertension',        color:'purple', init:'K' },
+    { id:'p4', name:'Priya Sharma',  age:31, gender:'Female', last:'Apr 5, 2026',  cond:'Diabetes (Type 2)',   color:'orange', init:'P' },
+    { id:'p5', name:'Dev Malhotra',  age:52, gender:'Male',   last:'Mar 12, 2026', cond:'Lumbar Pain',         color:'',       init:'D' },
+    { id:'p6', name:'Anita Roy',     age:40, gender:'Female', last:'Feb 20, 2026', cond:'Thyroid (Hypo)',      color:'green',  init:'A' },
+];
+
+function filterPatients() {
+    const q  = document.getElementById('search-patients').value.toLowerCase();
+    const g  = document.getElementById('f-gender').value;
+    const data = PATIENTS.filter(p => p.name.toLowerCase().includes(q) && (g==='all'||p.gender===g));
+    document.getElementById('p-count').textContent = data.length;
+    const el = document.getElementById('patient-grid');
+    if (!data.length) { el.innerHTML = `<div class="dr-empty" style="grid-column:1/-1"><span class="dr-empty-icon">👥</span>No patients match your search.</div>`; return; }
+    el.innerHTML = data.map(p => `
+        <div class="dr-patient-card">
+            <div class="dr-patient-avatar dr-avatar-colors ${p.color}">${p.init}</div>
+            <div style="flex:1;min-width:0;">
+                <div class="dr-patient-name">${p.name}</div>
+                <div class="dr-patient-meta">
+                    Age ${p.age} · ${p.gender}<br>
+                    🩺 ${p.cond}<br>
+                    📅 Last visit: ${p.last}
+                </div>
+                <div class="dr-patient-btns">
+                    <button class="dr-btn ghost" style="font-size:11px;padding:5px 10px;" onclick="drToast('Opening medical history for ${p.name}…','blue')">📋 History</button>
+                    <button class="dr-btn ghost" style="font-size:11px;padding:5px 10px;" onclick="drToast('Opening prescriptions for ${p.name}…','blue')">💊 Prescription</button>
+                </div>
+            </div>
+        </div>`).join('');
+}
+
+document.addEventListener('DOMContentLoaded', filterPatients);
+</script>
+{% endblock %}

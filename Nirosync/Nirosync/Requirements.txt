@@ -1,0 +1,8 @@
+openai-whisper
+requests
+SpeechRecognition
+gTTS
+pygame
+langdetect
+psycopg2-binary
+python-dotenv

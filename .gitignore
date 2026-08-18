@@ -1,0 +1,61 @@
+# ==========================================
+# NiroSync Root Git Ignore Rules
+# ==========================================
+
+# Environment Variables & Secrets
+.env
+.env.*
+!.env.example
+
+# Python Cache & Compiled Files
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Virtual Environments
+venv/
+.venv/
+env/
+ENV/
+env.bak/
+venv.bak/
+
+# Database Files
+*.sqlite3
+*.sqlite3-journal
+
+# Runtime Media & Generated Audio Artifacts
+*.mp3
+*.wav
+*.ogg
+*.m4a
+*.flac
+
+# Executable Binaries & Compiled Files
+*.exe
+*.dll
+*.so
+*.dylib
+
+# IDE & Editor Specific Files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.project
+.pydevproject
+
+# OS Generated Files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Django Generated Artifacts
+staticfiles/
+*.log

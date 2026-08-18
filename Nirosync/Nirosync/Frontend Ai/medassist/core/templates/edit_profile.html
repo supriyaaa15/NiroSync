@@ -1,0 +1,459 @@
+{% extends "layout/base.html" %}
+
+{% block content %}
+
+<style>
+    .content {
+        margin-left: 0;
+        margin-top: 20px;
+        padding: 24px 40px 40px;
+        background: radial-gradient(circle at top left, #F8FAFC 0, #FFFFFF 40%, #FAFBFC 100%);
+    }
+
+    .profile-container {
+        max-width: 900px;
+        margin: 0 auto;
+    }
+
+    .back-link {
+        color: #0EA5E9;
+        text-decoration: none;
+        font-weight: 500;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        font-size: 14px;
+        margin-bottom: 20px;
+    }
+
+    .back-link:hover {
+        text-decoration: underline;
+    }
+
+    .profile-title {
+        margin: 0 0 28px;
+        font-size: 28px;
+        color: #0F172A;
+        font-weight: 700;
+    }
+
+    .profile-section {
+        background: #FFFFFF;
+        border-radius: 16px;
+        padding: 24px;
+        margin-bottom: 20px;
+        box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+        border: 1px solid #E8EAED;
+    }
+
+    .section-header {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 18px;
+        font-weight: 700;
+        color: #0F172A;
+        margin-bottom: 20px;
+        padding-bottom: 12px;
+        border-bottom: 2px solid #F0F4F8;
+    }
+
+    .section-header-icon {
+        font-size: 22px;
+    }
+
+    .info-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 20px;
+    }
+
+    .form-field {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .form-label {
+        font-size: 12px;
+        font-weight: 600;
+        color: #64748B;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 6px;
+    }
+
+    .form-input,
+    .form-select,
+    .form-textarea {
+        font-size: 14px;
+        padding: 10px 12px;
+        border-radius: 8px;
+        border: 1px solid #CBD5E1;
+        font-family: inherit;
+        color: #0F172A;
+        outline: none;
+        transition: all 0.2s ease;
+    }
+
+    .form-input:focus,
+    .form-select:focus,
+    .form-textarea:focus {
+        border-color: #3B82F6;
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+    }
+
+    .form-textarea {
+        resize: vertical;
+        min-height: 80px;
+    }
+
+    .single-column {
+        grid-column: 1 / -1;
+    }
+
+    .action-buttons {
+        display: flex;
+        gap: 12px;
+        margin-top: 28px;
+        justify-content: flex-end;
+    }
+
+    .btn-primary {
+        background: linear-gradient(135deg, #3B82F6, #10B981);
+        color: #FFFFFF;
+        border-radius: 10px;
+        padding: 11px 24px;
+        border: none;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        box-shadow: 0 6px 16px rgba(59, 130, 246, 0.25);
+        transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .btn-primary:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 8px 20px rgba(59, 130, 246, 0.3);
+    }
+
+    .btn-secondary {
+        border-radius: 10px;
+        border: 1px solid #D1D5DB;
+        background: #FFFFFF;
+        padding: 10px 24px;
+        font-size: 14px;
+        cursor: pointer;
+        color: #0F172A;
+        box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+        transition: background-color 0.18s ease;
+        font-weight: 600;
+        text-decoration: none;
+        display: inline-block;
+    }
+
+    .btn-secondary:hover {
+        background: #F8FAFC;
+    }
+
+    .form-helptext {
+        font-size: 12px;
+        color: #94A3B8;
+        margin-top: 4px;
+    }
+
+    .errorlist {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        background: #FEE2E2;
+        border: 1px solid #FECACA;
+        border-radius: 8px;
+        padding: 12px;
+        margin-bottom: 20px;
+        color: #991B1B;
+    }
+
+    .errorlist li {
+        margin-bottom: 8px;
+        font-size: 13px;
+    }
+
+    .errorlist li:last-child {
+        margin-bottom: 0;
+    }
+
+    @media (max-width: 640px) {
+        .content {
+            padding: 16px 20px 32px;
+        }
+
+        .info-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .profile-title {
+            font-size: 22px;
+        }
+
+        .action-buttons {
+            flex-direction: column;
+        }
+    }
+</style>
+
+<div class="content">
+    <div class="profile-container">
+        <a href="{% url 'profile_view' %}" class="back-link">← Back to Profile</a>
+        <h1 class="profile-title">Edit Profile</h1>
+
+        {% if form.non_field_errors %}
+            <div class="errorlist">
+                {% for error in form.non_field_errors %}
+                    <li>{{ error }}</li>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <form id="profile-form" method="post">
+            {% csrf_token %}
+
+            <div id="profile-message" style="display: none; padding: 12px; border-radius: 8px; margin-bottom: 20px; font-size: 14px; font-weight: 500;"></div>
+
+            <!-- Personal Information Section -->
+            <div class="profile-section">
+                <div class="section-header">
+                    <span class="section-header-icon">👤</span>
+                    <span>Personal Information</span>
+                </div>
+                <div class="info-grid">
+                    <div class="form-field single-column" id="name-field-container">
+                        <label for="id_name" class="form-label">Full Name</label>
+                        <input type="text" id="id_name" name="name" class="form-input" placeholder="Enter your full name" value="{{ user.first_name }}">
+                        <span class="form-helptext" id="name-error" style="color: #DC2626; display: none;"></span>
+                    </div>
+                
+                    <div class="form-field">
+                        <label for="id_date_of_birth" class="form-label">Date of Birth</label>
+                        <input type="date" id="id_date_of_birth" name="date_of_birth" class="form-input" value="{{ profile.date_of_birth|date:'Y-m-d'|default:'' }}">
+                        {% if form.date_of_birth.errors %}
+                            <span class="form-helptext" style="color: #DC2626;">{{ form.date_of_birth.errors.0 }}</span>
+                        {% endif %}
+                    </div>
+
+                    <div class="form-field">
+                        <label for="id_gender" class="form-label">Gender</label>
+                        <select id="id_gender" name="gender" class="form-select">
+                            <option value="">Select</option>
+                            <option value="M" {% if profile.gender == 'M' %}selected{% endif %}>Male</option>
+                            <option value="F" {% if profile.gender == 'F' %}selected{% endif %}>Female</option>
+                            <option value="NB" {% if profile.gender == 'NB' %}selected{% endif %}>Non-binary</option>
+                            <option value="PNS" {% if profile.gender == 'PNS' %}selected{% endif %}>Prefer not to say</option>
+                        </select>
+                        {% if form.gender.errors %}
+                            <span class="form-helptext" style="color: #DC2626;">{{ form.gender.errors.0 }}</span>
+                        {% endif %}
+                    </div>
+
+                    <div class="form-field">
+                        <label for="id_blood_group" class="form-label">Blood Group</label>
+                        <select id="id_blood_group" name="blood_group" class="form-select">
+                            <option value="">Select</option>
+                            <option value="O+" {% if profile.blood_group == 'O+' %}selected{% endif %}>O+</option>
+                            <option value="O-" {% if profile.blood_group == 'O-' %}selected{% endif %}>O-</option>
+                            <option value="A+" {% if profile.blood_group == 'A+' %}selected{% endif %}>A+</option>
+                            <option value="A-" {% if profile.blood_group == 'A-' %}selected{% endif %}>A-</option>
+                            <option value="B+" {% if profile.blood_group == 'B+' %}selected{% endif %}>B+</option>
+                            <option value="B-" {% if profile.blood_group == 'B-' %}selected{% endif %}>B-</option>
+                            <option value="AB+" {% if profile.blood_group == 'AB+' %}selected{% endif %}>AB+</option>
+                            <option value="AB-" {% if profile.blood_group == 'AB-' %}selected{% endif %}>AB-</option>
+                        </select>
+                        {% if form.blood_group.errors %}
+                            <span class="form-helptext" style="color: #DC2626;">{{ form.blood_group.errors.0 }}</span>
+                        {% endif %}
+                    </div>
+
+                    <div class="form-field">
+                        <label for="id_height" class="form-label">Height (cm)</label>
+                        <input type="number" id="id_height" name="height" class="form-input" placeholder="160" value="{{ profile.height|default:'' }}">
+                        {% if form.height.errors %}
+                            <span class="form-helptext" style="color: #DC2626;">{{ form.height.errors.0 }}</span>
+                        {% endif %}
+                    </div>
+
+                    <div class="form-field">
+                        <label for="id_weight" class="form-label">Weight (kg)</label>
+                        <input type="number" id="id_weight" name="weight" class="form-input" placeholder="55" value="{{ profile.weight|default:'' }}">
+                        {% if form.weight.errors %}
+                            <span class="form-helptext" style="color: #DC2626;">{{ form.weight.errors.0 }}</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Contact Information Section -->
+            <div class="profile-section">
+                <div class="section-header">
+                    <span class="section-header-icon">☎️</span>
+                    <span>Contact Information</span>
+                </div>
+                <div class="info-grid">
+                    <div class="form-field">
+                        <label for="id_phone" class="form-label">Phone</label>
+                        <input type="text" id="id_phone" name="phone" class="form-input" placeholder="+91 98765 43210" value="{{ profile.phone|default:'' }}">
+                        {% if form.phone.errors %}
+                            <span class="form-helptext" style="color: #DC2626;">{{ form.phone.errors.0 }}</span>
+                        {% endif %}
+                    </div>
+
+                    <div class="form-field single-column">
+                        <label for="id_address" class="form-label">Address</label>
+                        <textarea id="id_address" name="address" class="form-textarea" placeholder="42, MG Road, Koramangala, Bangalore">{{ profile.address|default:'' }}</textarea>
+                        {% if form.address.errors %}
+                            <span class="form-helptext" style="color: #DC2626;">{{ form.address.errors.0 }}</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Medical Information Section -->
+            <div class="profile-section">
+                <div class="section-header">
+                    <span class="section-header-icon">❤️</span>
+                    <span>Medical Information</span>
+                </div>
+                <div class="info-grid">
+                    <div class="form-field single-column">
+                        <label for="id_medical_conditions" class="form-label">Known Conditions</label>
+                        <textarea id="id_medical_conditions" name="medical_conditions" class="form-textarea" placeholder="Asthma, diabetes (comma-separated)">{{ profile.medical_conditions|default:'' }}</textarea>
+                        <span class="form-helptext">Comma-separated list of medical conditions</span>
+                        {% if form.medical_conditions.errors %}
+                            <span class="form-helptext" style="color: #DC2626;">{{ form.medical_conditions.errors.0 }}</span>
+                        {% endif %}
+                    </div>
+
+                    <div class="form-field single-column">
+                        <label for="id_allergies" class="form-label">Allergies</label>
+                        <textarea id="id_allergies" name="allergies" class="form-textarea" placeholder="Penicillin, peanuts (comma-separated)">{{ profile.allergies|default:'' }}</textarea>
+                        <span class="form-helptext">Comma-separated list of allergies</span>
+                        {% if form.allergies.errors %}
+                            <span class="form-helptext" style="color: #DC2626;">{{ form.allergies.errors.0 }}</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="action-buttons">
+                <a href="{% url 'profile_view' %}" class="btn-secondary">Cancel</a>
+                <button type="submit" class="btn-primary" id="save-btn">Save Changes</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    const form = document.getElementById("profile-form");
+    const saveBtn = document.getElementById("save-btn");
+    const msgDiv = document.getElementById("profile-message");
+    const nameInput = document.getElementById("id_name");
+    const nameError = document.getElementById("name-error");
+
+    form.addEventListener("submit", async function(e) {
+        e.preventDefault();
+        
+        const nameVal = nameInput.value.trim();
+        let hasError = false;
+        
+        nameError.style.display = "none";
+        nameInput.style.borderColor = "";
+
+        if (!nameVal) {
+            nameError.textContent = "Name is required.";
+            nameError.style.display = "block";
+            nameInput.style.borderColor = "#DC2626";
+            hasError = true;
+        } else if (nameVal.length < 2) {
+            nameError.textContent = "Name must be at least 2 characters.";
+            nameError.style.display = "block";
+            nameInput.style.borderColor = "#DC2626";
+            hasError = true;
+        }
+
+        if (hasError) return;
+
+        // Collect all form data
+        const formData = new FormData(form);
+        const jsonData = {
+            "name": nameVal,
+            "dob": formData.get("date_of_birth") || "",
+            "date_of_birth": formData.get("date_of_birth") || "",
+            "gender": formData.get("gender") || "",
+            "blood_group": formData.get("blood_group") || "",
+            "height": formData.get("height") || "",
+            "weight": formData.get("weight") || "",
+            "phone": formData.get("phone") || "",
+            "address": formData.get("address") || "",
+            "medical_conditions": formData.get("medical_conditions") || "",
+            "allergies": formData.get("allergies") || ""
+        };
+
+        const csrfToken = document.querySelector("[name=csrfmiddlewaretoken]").value;
+
+        // UX: Disable button while saving
+        saveBtn.disabled = true;
+        const originalText = saveBtn.textContent;
+        saveBtn.textContent = "Saving...";
+        msgDiv.style.display = "none";
+
+        try {
+            const response = await fetch("/api/profile/update/", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "X-CSRFToken": csrfToken
+                },
+                body: JSON.stringify(jsonData)
+            });
+
+            const data = await response.json();
+
+            if (response.ok && data.success) {
+                // Show success message
+                msgDiv.style.display = "block";
+                msgDiv.style.backgroundColor = "#DCFCE7";
+                msgDiv.style.color = "#166534";
+                msgDiv.style.border = "1px solid #BBF7D0";
+                msgDiv.textContent = "Profile updated successfully";
+            } else {
+                // Show error message from backend
+                msgDiv.style.display = "block";
+                msgDiv.style.backgroundColor = "#FEE2E2";
+                msgDiv.style.color = "#991B1B";
+                msgDiv.style.border = "1px solid #FECACA";
+                msgDiv.textContent = data.error || "Failed to update profile";
+            }
+        } catch (error) {
+            // General error
+            msgDiv.style.display = "block";
+            msgDiv.style.backgroundColor = "#FEE2E2";
+            msgDiv.style.color = "#991B1B";
+            msgDiv.style.border = "1px solid #FECACA";
+            msgDiv.textContent = "An error occurred connecting to the server. Please try again.";
+            console.error(error);
+        } finally {
+            // Re-enable button
+            saveBtn.disabled = false;
+            saveBtn.textContent = originalText;
+            
+            // Auto hide success message after 4 seconds
+            setTimeout(() => {
+                if(msgDiv.style.backgroundColor === "rgb(220, 252, 231)" || msgDiv.style.backgroundColor === "#DCFCE7") {
+                    msgDiv.style.display = "none";
+                }
+            }, 4000);
+        }
+    });
+});
+</script>
+
+{% endblock %}

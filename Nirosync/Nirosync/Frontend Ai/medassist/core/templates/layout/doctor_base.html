@@ -1,0 +1,213 @@
+{% extends "layout/base.html" %}
+
+{% block sidebar %}
+<div class="dr-sidebar">
+    <div class="dr-sidebar-section">Main</div>
+    <a href="{% url 'doctor_dashboard' %}"      class="{% if request.resolver_match.url_name == 'doctor_dashboard' %}dr-active{% endif %}">📊 Overview</a>
+    <a href="{% url 'doctor_appointments' %}"   class="{% if request.resolver_match.url_name == 'doctor_appointments' %}dr-active{% endif %}">📅 Appointments</a>
+    <a href="{% url 'doctor_patients' %}"       class="{% if request.resolver_match.url_name == 'doctor_patients' %}dr-active{% endif %}">👥 My Patients</a>
+    <div class="dr-sidebar-section">Tools</div>
+    <a href="{% url 'doctor_reports' %}"        class="{% if request.resolver_match.url_name == 'doctor_reports' %}dr-active{% endif %}">📋 Reports</a>
+    <a href="{% url 'doctor_profile_page' %}"   class="{% if request.resolver_match.url_name == 'doctor_profile_page' %}dr-active{% endif %}">👨‍⚕️ My Profile</a>
+</div>
+{% endblock %}
+
+{% block content %}
+<style>
+    /* ── DOCTOR SIDEBAR ── */
+    .dr-sidebar {
+        width: 220px;
+        height: calc(100vh - 64px);
+        background: #FFFFFF;
+        position: fixed;
+        top: 64px;
+        left: 0;
+        border-right: 1px solid #E2E8F0;
+        padding-top: 12px;
+        z-index: 10;
+        display: flex;
+        flex-direction: column;
+        overflow-y: auto;
+    }
+    .dr-sidebar-section {
+        font-size: 10px;
+        font-weight: 700;
+        color: #94A3B8;
+        text-transform: uppercase;
+        letter-spacing: .6px;
+        padding: 14px 22px 5px;
+    }
+    .dr-sidebar a {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 11px 22px;
+        color: #475569;
+        text-decoration: none;
+        font-size: 14px;
+        font-weight: 500;
+        transition: background .18s, color .18s;
+        border-left: 3px solid transparent;
+    }
+    .dr-sidebar a:hover {
+        background: #E0F2FE;
+        color: #0284C7;
+        border-left-color: #7DD3FC;
+    }
+    .dr-sidebar a.dr-active {
+        background: #EFF6FF;
+        color: #2563EB;
+        border-left-color: #3B82F6;
+        font-weight: 600;
+    }
+    .dr-sidebar-spacer { flex: 1; }
+    .dr-sidebar-logout {
+        margin: 0 12px 16px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 14px;
+        background: #FEF2F2;
+        color: #DC2626 !important;
+        border: 1px solid #FECACA;
+        border-radius: 10px;
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: 600;
+        transition: all .2s;
+        border-left: 3px solid transparent !important;
+    }
+    .dr-sidebar-logout:hover { background: #FEE2E2; border-color: #FCA5A5; }
+
+    /* ── MAIN CONTENT ── */
+    .dr-main {
+        margin-left: 220px;
+        padding: 32px 36px 60px;
+        background: radial-gradient(circle at top left,#F8FAFC 0,#FFFFFF 40%,#FAFBFC 100%);
+        min-height: calc(100vh - 64px);
+    }
+
+    /* ── BREADCRUMB ── */
+    .dr-breadcrumb {
+        font-size: 12px;
+        color: #94A3B8;
+        margin-bottom: 18px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+    .dr-breadcrumb a { color: #3B82F6; text-decoration: none; font-weight: 500; }
+    .dr-breadcrumb a:hover { text-decoration: underline; }
+    .dr-breadcrumb-sep { color: #CBD5E1; }
+
+    /* ── SHARED TYPOGRAPHY ── */
+    .dr-page-title { font-size: 26px; font-weight: 700; color: #0F172A; margin-bottom: 4px; }
+    .dr-page-subtitle { font-size: 14px; color: #64748B; margin-bottom: 28px; }
+    .dr-section-title {
+        font-size: 17px; font-weight: 700; color: #0F172A;
+        margin-bottom: 16px; display: flex; align-items: center; gap: 8px;
+    }
+    h1,h2,h3,h4,p { margin: 0; }
+
+    /* ── STAT CARDS ── */
+    .dr-stats { display: grid; grid-template-columns: repeat(4,1fr); gap: 16px; margin-bottom: 32px; }
+    .dr-stat  { background: #fff; border: 1px solid #E2E8F0; border-radius: 16px; padding: 20px 22px; display: flex; align-items: center; gap: 14px; box-shadow: 0 4px 12px rgba(15,23,42,.03); transition: all .2s; }
+    .dr-stat:hover { transform: translateY(-2px); box-shadow: 0 8px 22px rgba(15,23,42,.07); }
+    .dr-stat-icon { width: 46px; height: 46px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 22px; flex-shrink: 0; }
+    .dr-stat-icon.blue   { background: #EFF6FF; }
+    .dr-stat-icon.green  { background: #F0FDF4; }
+    .dr-stat-icon.orange { background: #FFF7ED; }
+    .dr-stat-icon.purple { background: #FAF5FF; }
+    .dr-stat-lbl   { font-size: 11px; font-weight: 600; color: #94A3B8; text-transform: uppercase; letter-spacing: .5px; margin-bottom: 4px; }
+    .dr-stat-value { font-size: 28px; font-weight: 700; color: #0F172A; }
+
+    /* ── SHARED BADGES ── */
+    .dr-badge { padding: 4px 10px; border-radius: 99px; font-size: 11px; font-weight: 700; display: inline-flex; align-items: center; gap: 4px; }
+    .dr-badge.upcoming  { background: #EFF6FF; color: #2563EB; }
+    .dr-badge.ongoing   { background: #FFF7ED; color: #D97706; }
+    .dr-badge.completed { background: #F0FDF4; color: #16A34A; }
+    .dr-badge.cancelled { background: #FEF2F2; color: #DC2626; }
+    .dr-badge.online    { background: #F0FDF4; color: #16A34A; }
+    .dr-badge.physical  { background: #EFF6FF; color: #2563EB; }
+
+    /* ── SHARED BUTTONS ── */
+    .dr-btn { padding: 7px 14px; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer; border: 1px solid; transition: all .15s; white-space: nowrap; }
+    .dr-btn.primary { background: #3B82F6; color: #fff; border-color: #3B82F6; }
+    .dr-btn.primary:hover { background: #2563EB; }
+    .dr-btn.success { background: #F0FDF4; color: #16A34A; border-color: #22C55E; }
+    .dr-btn.success:hover { background: #22C55E; color: #fff; }
+    .dr-btn.danger  { background: #FEF2F2; color: #DC2626; border-color: #EF4444; }
+    .dr-btn.danger:hover  { background: #EF4444; color: #fff; }
+    .dr-btn.ghost   { background: #F8FAFC; color: #475569; border-color: #CBD5E1; }
+    .dr-btn.ghost:hover   { background: #E2E8F0; }
+
+    /* ── SEARCH / FILTER ROW ── */
+    .dr-filter-row { display: flex; gap: 12px; margin-bottom: 18px; flex-wrap: wrap; }
+    .dr-search { flex: 1; min-width: 180px; position: relative; }
+    .dr-search input { width: 100%; padding: 10px 14px 10px 38px; border: 1px solid #CBD5E1; border-radius: 10px; font-size: 13px; background: #fff; outline: none; transition: all .2s; }
+    .dr-search input:focus { border-color: #3B82F6; box-shadow: 0 0 0 3px rgba(59,130,246,.1); }
+    .dr-search-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); font-size: 14px; color: #94A3B8; pointer-events: none; }
+    .dr-select { padding: 10px 32px 10px 12px; border: 1px solid #CBD5E1; border-radius: 10px; font-size: 13px; color: #475569; background: #fff url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 12 12"><path d="M2 4l4 4 4-4" stroke="%2364748B" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg>') no-repeat right 10px center; appearance: none; outline: none; cursor: pointer; }
+
+    /* ── TOAST ── */
+    .dr-toast { position: fixed; bottom: 24px; right: 24px; background: #0F172A; color: #fff; padding: 13px 18px; border-radius: 12px; font-size: 13px; font-weight: 500; box-shadow: 0 8px 24px rgba(15,23,42,.25); transform: translateY(80px); opacity: 0; transition: all .3s; z-index: 200; display: flex; align-items: center; gap: 8px; max-width: 320px; }
+    .dr-toast.show  { transform: translateY(0); opacity: 1; }
+    .dr-toast.green { border-left: 4px solid #22C55E; }
+    .dr-toast.red   { border-left: 4px solid #EF4444; }
+    .dr-toast.blue  { border-left: 4px solid #3B82F6; }
+
+    /* ── EMPTY STATE ── */
+    .dr-empty { text-align: center; padding: 50px 20px; color: #94A3B8; font-size: 13px; background: #fff; border: 1px dashed #CBD5E1; border-radius: 14px; }
+    .dr-empty-icon { font-size: 36px; display: block; margin-bottom: 12px; }
+
+    /* ── CONFIRM MODAL ── */
+    .dr-modal-backdrop { position: fixed; inset: 0; background: rgba(15,23,42,.5); display: none; align-items: center; justify-content: center; z-index: 100; }
+    .dr-modal-backdrop.open { display: flex; }
+    .dr-modal { background: #fff; border-radius: 18px; padding: 28px; max-width: 380px; width: 90%; box-shadow: 0 20px 60px rgba(15,23,42,.2); }
+    .dr-modal h3 { font-size: 18px; font-weight: 700; margin-bottom: 8px; color: #0F172A; }
+    .dr-modal p  { font-size: 13px; color: #64748B; margin-bottom: 22px; line-height: 1.5; }
+    .dr-modal-btns { display: flex; gap: 10px; justify-content: flex-end; }
+
+    /* ── RESPONSIVE ── */
+    @media(max-width:768px) {
+        .dr-sidebar { display: none; }
+        .dr-main { margin-left: 0; padding: 20px 16px 60px; }
+        .dr-stats { grid-template-columns: repeat(2,1fr) !important; }
+    }
+</style>
+
+<!-- Global Toast -->
+<div class="dr-toast" id="dr-toast"><span id="dr-toast-icon"></span><span id="dr-toast-msg"></span></div>
+
+<!-- SIDEBAR -->
+{% with url_name=request.resolver_match.url_name %}
+<div class="dr-sidebar">
+    <div class="dr-sidebar-section">Main</div>
+    <a href="{% url 'doctor_dashboard' %}"      class="{% if url_name == 'doctor_dashboard' %}dr-active{% endif %}">📊 Overview</a>
+    <a href="{% url 'doctor_appointments' %}"   class="{% if url_name == 'doctor_appointments' %}dr-active{% endif %}">📅 Appointments</a>
+    <a href="{% url 'doctor_patients' %}"       class="{% if url_name == 'doctor_patients' %}dr-active{% endif %}">👥 My Patients</a>
+    <div class="dr-sidebar-section">Tools</div>
+    <a href="{% url 'doctor_reports' %}"        class="{% if url_name == 'doctor_reports' %}dr-active{% endif %}">📋 Reports</a>
+    <a href="{% url 'doctor_profile_page' %}"   class="{% if url_name == 'doctor_profile_page' %}dr-active{% endif %}">👨‍⚕️ My Profile</a>
+</div>
+{% endwith %}
+
+<!-- MAIN CONTENT -->
+<div class="dr-main">
+    {% block doctor_content %}{% endblock %}
+</div>
+
+<script>
+let _toastTimer;
+function drToast(msg, type='green') {
+    const t = document.getElementById('dr-toast');
+    const icons = { green:'✅', red:'❌', blue:'ℹ️' };
+    document.getElementById('dr-toast-icon').textContent = icons[type] || '✅';
+    document.getElementById('dr-toast-msg').textContent  = msg;
+    t.className = `dr-toast ${type} show`;
+    clearTimeout(_toastTimer);
+    _toastTimer = setTimeout(() => t.classList.remove('show'), 3500);
+}
+function cap(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : ''; }
+</script>
+{% endblock %}

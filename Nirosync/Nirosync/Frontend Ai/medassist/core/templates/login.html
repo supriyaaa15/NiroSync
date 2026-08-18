@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>NiroSync AI – Login</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        :root {
+            --bg-soft: #F5FAFF;
+            --bg-card: #FFFFFF;
+            --text-main: #0F172A;
+            --text-muted: #64748B;
+            --accent: #0EA5E9;
+            --accent-secondary: #22C55E;
+            --border-subtle: #E2E8F0;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            font-family: 'Segoe UI', sans-serif;
+            background:
+                radial-gradient(circle at top left, #E0F2FE 0, transparent 55%),
+                radial-gradient(circle at bottom right, #DBEAFE 0, transparent 55%),
+                linear-gradient(to bottom, #F8FBFF, #E9F2FF);
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 32px 16px;
+        }
+
+        .auth-shell {
+            width: 100%;
+            max-width: 920px;
+            display: grid;
+            grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+            gap: 40px;
+            align-items: center;
+            background: transparent;
+        }
+
+        .auth-brand {
+            padding-right: 16px;
+        }
+
+        .auth-logo-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .auth-logo {
+            width: 60px;
+            height: 60px;
+            border-radius: 999px;
+            overflow: hidden;
+            background: #FFFFFF;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 10px 24px rgba(15, 23, 42, 0.18);
+        }
+
+        .auth-logo img {
+            max-width: 100%;
+            height: auto;
+        }
+
+        .auth-logo-text-main {
+            font-weight: 700;
+        }
+
+        .auth-logo-text-sub {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .auth-heading {
+            font-size: 30px;
+            line-height: 1.2;
+            margin-bottom: 12px;
+        }
+
+        .auth-subtitle {
+            font-size: 14px;
+            color: var(--text-muted);
+            max-width: 420px;
+            margin-bottom: 22px;
+        }
+
+        .auth-tag-row {
+            display: inline-flex;
+            gap: 8px;
+            padding: 6px 10px;
+            border-radius: 999px;
+            background: rgba(226, 232, 240, 0.6);
+            font-size: 11px;
+            color: #0F172A;
+            margin-bottom: 26px;
+        }
+
+        .auth-tag-pill {
+            padding: 2px 10px;
+            border-radius: 999px;
+            background: #FFFFFF;
+            border: 1px solid rgba(148, 163, 184, 0.45);
+        }
+
+        .auth-card {
+            background: rgba(255, 255, 255, 0.92);
+            border-radius: 22px;
+            padding: 26px 26px 24px;
+            box-shadow: 0 18px 48px rgba(15, 23, 42, 0.12);
+            border: 1px solid rgba(226, 232, 240, 0.95);
+            max-width: 380px;
+            width: 100%;
+            transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+        }
+
+        .auth-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 24px 60px rgba(15, 23, 42, 0.16);
+            border-color: rgba(148, 163, 184, 0.9);
+        }
+
+        .auth-card h2 {
+            font-size: 20px;
+            margin-bottom: 4px;
+        }
+
+        .auth-card p {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-bottom: 18px;
+        }
+
+        .auth-field {
+            margin-bottom: 12px;
+        }
+
+        .auth-field label {
+            display: block;
+            font-size: 12px;
+            font-weight: 500;
+            margin-bottom: 4px;
+        }
+
+        .auth-input-group {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .auth-input-icon {
+            width: 28px;
+            height: 28px;
+            border-radius: 999px;
+            background: #E5F0FF;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            color: #2563EB;
+            margin-right: 8px;
+            flex-shrink: 0;
+        }
+
+        .auth-input {
+            width: 100%;
+            padding: 9px 11px;
+            border-radius: 10px;
+            border: 1px solid var(--border-subtle);
+            font-size: 13px;
+            outline: none;
+            background: #F8FAFC;
+            transition: border-color 0.22s ease, box-shadow 0.22s ease, background-color 0.22s ease;
+        }
+
+        .auth-input:focus {
+            border-color: #0EA5E9;
+            background: #FFFFFF;
+            box-shadow: 0 0 0 1px rgba(14, 165, 233, 0.6), 0 0 0 4px rgba(191, 219, 254, 0.7);
+        }
+
+        .auth-error {
+            background: #FEF2F2;
+            border: 1px solid #FCA5A5;
+            color: #B91C1C;
+            border-radius: 10px;
+            padding: 8px 10px;
+            font-size: 12px;
+            margin-bottom: 12px;
+        }
+
+        .auth-actions {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 12px;
+        }
+
+        .auth-meta-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 6px;
+            font-size: 11px;
+        }
+
+        .auth-meta-row a {
+            color: var(--accent);
+            text-decoration: none;
+        }
+
+        .auth-meta-row a:hover {
+            text-decoration: underline;
+        }
+
+        .auth-secondary-link {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .auth-secondary-link a {
+            color: var(--accent);
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .auth-secondary-link a:hover {
+            text-decoration: underline;
+        }
+
+        .auth-submit {
+            padding-left: 16px;
+        }
+
+        .password-toggle {
+            position: absolute;
+            right: 8px;
+            top: 50%;
+            transform: translateY(-50%);
+            border: none;
+            background: transparent;
+            font-size: 11px;
+            color: var(--text-muted);
+            cursor: pointer;
+            padding: 4px 6px;
+        }
+
+        .password-toggle:hover {
+            color: #0F172A;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent), var(--accent-secondary));
+            color: #FFFFFF;
+            border-radius: 999px;
+            padding: 9px 22px;
+            border: none;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 8px 18px rgba(37, 99, 235, 0.28);
+            transition: transform 0.22s ease, box-shadow 0.22s ease, opacity 0.22s ease;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 26px rgba(37, 99, 235, 0.35);
+            opacity: 0.97;
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+            box-shadow: 0 4px 14px rgba(37, 99, 235, 0.3);
+        }
+
+        @media (max-width: 860px) {
+            .auth-shell {
+                grid-template-columns: minmax(0, 1fr);
+                gap: 28px;
+            }
+
+            .auth-brand {
+                text-align: center;
+                padding-right: 0;
+            }
+
+            .auth-logo-row {
+                justify-content: center;
+            }
+
+            .auth-subtitle {
+                margin-left: auto;
+                margin-right: auto;
+            }
+
+            .auth-card {
+                margin: 0 auto;
+            }
+        }
+    </style>
+</head>
+<body>
+{% load static %}
+    <div class="auth-shell">
+        <div class="auth-brand">
+            <div class="auth-logo-row">
+                <div class="auth-logo">
+                    <img src="{% static 'images/nirosync-logo.png' %}" alt="NiroSync AI logo">
+                </div>
+                <div>
+                    <div class="auth-logo-text-main">NiroSync AI</div>
+                    <div class="auth-logo-text-sub">Health in Sync.</div>
+                </div>
+            </div>
+            <div class="auth-tag-row">
+                <span>Secure access</span>
+                <span class="auth-tag-pill">Patients &amp; doctors</span>
+            </div>
+            <h1 class="auth-heading">Sign in to access your care workspace.</h1>
+            <p class="auth-subtitle">
+                Use your NiroSync AI account to reach the patient assistant or doctor dashboard.
+                Voice conversations and clinical summaries are encrypted and kept within your care team.
+            </p>
+        </div>
+
+        <div class="auth-card">
+            <h2>Sign in</h2>
+
+            {% if error %}
+                <div class="auth-error">{{ error }}</div>
+            {% endif %}
+
+            <form method="POST">
+                {% csrf_token %}
+                <div class="auth-field">
+                    <label for="id_username">Username</label>
+                    <div class="auth-input-group">
+                        <div class="auth-input-icon">👤</div>
+                        <input id="id_username" class="auth-input" type="text" name="username" autocomplete="username" required>
+                    </div>
+                </div>
+                <div class="auth-field">
+                    <label for="id_password">Password</label>
+                    <div class="auth-input-group">
+                        <div class="auth-input-icon">🔒</div>
+                        <input id="id_password" class="auth-input" type="password" name="password" autocomplete="current-password" required>
+                        <button type="button" class="password-toggle" aria-label="Show password">Show</button>
+                    </div>
+                </div>
+
+                <div class="auth-meta-row">
+                    <a href="#">Forgot password?</a>
+                </div>
+
+                <div class="auth-actions">
+                    <div class="auth-secondary-link">
+                        New patient?
+                        <a href="{% url 'patient_register' %}">Create account</a>
+                    </div>
+                    <div class="auth-submit">
+                        <button type="submit" class="btn-primary">Sign in</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+<script>
+    (function () {
+        const toggle = document.querySelector('.password-toggle');
+        const input = document.getElementById('id_password');
+        if (!toggle || !input) return;
+
+        toggle.addEventListener('click', function () {
+            const isHidden = input.type === 'password';
+            input.type = isHidden ? 'text' : 'password';
+            toggle.textContent = isHidden ? 'Hide' : 'Show';
+            toggle.setAttribute('aria-label', isHidden ? 'Hide password' : 'Show password');
+        });
+    })();
+</script>
+</body>
+</html>

@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NiroSync AI – Medical Voice Assistant</title>
+  <link rel="icon" href="img/logo.jpeg" type="image/jpeg" />
+  <meta name="description" content="NiroSync AI is your intelligent medical voice assistant providing multilingual symptom analysis, health advice, and emergency guidance." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+<body>
+
+  <!-- Animated background particles -->
+  <div class="bg-particles" id="bgParticles"></div>
+
+  <!-- SCREEN 1: Language Selection -->
+  <div class="screen active" id="screenLang">
+    <div class="center-card glass-card">
+      <div class="logo-wrap">
+        <img src="img/logo.jpeg" alt="NiroSync AI Logo" class="logo-img" />
+        <div class="pulse-ring"></div>
+      </div>
+      <p class="brand-tagline">Your Intelligent Medical Voice Assistant</p>
+      <div class="lang-divider">
+        <span>Select Your Language</span>
+      </div>
+      <div class="lang-grid">
+        <button class="lang-btn" id="btnEn" onclick="selectLanguage('en','English')">
+          <span class="lang-icon en-icon">EN</span>
+          <span class="lang-label">English</span>
+        </button>
+        <button class="lang-btn" id="btnHi" onclick="selectLanguage('hi','Hindi')">
+          <span class="lang-icon hi-icon">HI</span>
+          <span class="lang-label">हिंदी</span>
+        </button>
+        <button class="lang-btn" id="btnMr" onclick="selectLanguage('mr','Marathi')">
+          <span class="lang-icon mr-icon">MR</span>
+          <span class="lang-label">मराठी</span>
+        </button>
+      </div>
+      <p class="privacy-note">🔒 Your health data is private &amp; secure</p>
+    </div>
+  </div>
+
+  <!-- SCREEN 2: Chat Interface -->
+  <div class="screen" id="screenChat">
+    <!-- Top Nav -->
+    <header class="chat-header">
+      <div class="header-left">
+        <div class="header-avatar">
+          <img src="img/logo.jpeg" alt="NiroSync AI" class="header-logo-img" />
+          <span class="online-dot"></span>
+        </div>
+        <div>
+          <div class="header-name">NiroSync AI</div>
+          <div class="header-status" id="headerStatus">Online • Ready to help</div>
+        </div>
+      </div>
+      <div class="header-right">
+        <span class="lang-badge" id="langBadgeDisplay"></span>
+        <button class="icon-btn pdf-btn" id="pdfBtn" title="Download PDF Summary" onclick="generatePDF()">📄</button>
+        <button class="icon-btn" title="New Session" onclick="resetSession()">↺</button>
+      </div>
+    </header>
+
+    <!-- Messages Area -->
+    <main class="chat-body" id="chatBody">
+      <div class="chat-date-sep"><span>Today</span></div>
+    </main>
+
+    <!-- Danger Zone Banner (hidden by default) -->
+    <div class="danger-banner" id="dangerBanner">
+      <span>🚨</span>
+      <span>Serious symptoms detected — seek emergency help immediately!</span>
+    </div>
+
+    <!-- Input Area -->
+    <footer class="chat-footer">
+      <div class="input-row">
+        <button class="mic-btn" id="micBtn" title="Speak" onclick="toggleMic()">
+          <svg viewBox="0 0 24 24" fill="none" width="22" height="22">
+            <rect x="9" y="2" width="6" height="13" rx="3" fill="currentColor"/>
+            <path d="M5 10a7 7 0 0014 0M12 20v-3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </button>
+        <div class="text-input-wrap">
+          <textarea id="userInput" placeholder="Type your symptoms or press Mic…" rows="1" onkeydown="handleKey(event)" oninput="autoResize(this)"></textarea>
+        </div>
+        <button class="send-btn" id="sendBtn" onclick="sendMessage()" title="Send">
+          <svg viewBox="0 0 24 24" fill="none" width="20" height="20">
+            <path d="M22 2L11 13M22 2L15 22l-4-9-9-4 20-7z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+      </div>
+      <div class="voice-indicator" id="voiceIndicator">
+        <span class="voice-dot"></span><span class="voice-dot"></span><span class="voice-dot"></span>
+        <span style="margin-left:8px;font-size:13px;color:#22d3ee">Listening…</span>
+      </div>
+    </footer>
+  </div>
+
+  <script src="app.js?v=20260425_fix3"></script>
+</body>
+</html>

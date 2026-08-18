@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Calm Zone - Your peaceful digital sanctuary for relaxation and meditation">
+    <title>Calm Zone - Your Peaceful Space</title>
+    <link rel="stylesheet" href="styles_new.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Comfortaa:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="navbar-container">
+            <div class="navbar-logo">
+                <i class="fas fa-spa"></i>
+                <span>Calm Zone</span>
+            </div>
+            <div class="navbar-actions">
+                <button class="nav-btn quick-relief-btn" onclick="openRandomActivity()" title="Get quick relief">
+                    <i class="fas fa-magic"></i>
+                    Quick Relief
+                </button>
+                <div class="current-mood-display">
+                    <span id="currentMoodDisplay">😊 Happy</span>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Dashboard View -->
+        <div id="dashboardView" class="view-container active">
+            <!-- Welcome Section -->
+            <section class="welcome-section">
+                <div class="welcome-card">
+                    <h2>Welcome to Your Peaceful Space</h2>
+                    <p id="motivationalQuote">Take a moment for yourself today. You deserve this peace.</p>
+                    <button class="mood-prompt-btn" onclick="showMoodPrompt()">
+                        <i class="fas fa-heart"></i>
+                        How are you feeling today?
+                    </button>
+                </div>
+            </section>
+
+            <!-- Dashboard Grid -->
+            <section class="dashboard-section">
+                <h2 class="section-title">Choose Your Activity</h2>
+                <div class="dashboard-grid">
+                    <!-- Breathe Card -->
+                    <div class="dashboard-card breathe-card" onclick="openModule('breathe')" role="button" tabindex="0" onkeypress="if(event.key==='Enter') openModule('breathe')">
+                        <div class="card-icon">
+                            <i class="fas fa-wind"></i>
+                        </div>
+                        <h3>Breathe</h3>
+                        <p>Guided breathing exercises for instant calm</p>
+                        <div class="card-arrow">
+                            <i class="fas fa-arrow-right"></i>
+                        </div>
+                    </div>
+
+                    <!-- Games Card -->
+                    <div class="dashboard-card games-card" onclick="openModule('games')" role="button" tabindex="0" onkeypress="if(event.key==='Enter') openModule('games')">
+                        <div class="card-icon">
+                            <i class="fas fa-gamepad"></i>
+                        </div>
+                        <h3>Games</h3>
+                        <p>Gentle games to soothe your mind</p>
+                        <div class="card-arrow">
+                            <i class="fas fa-arrow-right"></i>
+                        </div>
+                    </div>
+
+                    <!-- Quotes Card -->
+                    <div class="dashboard-card quotes-card" onclick="openModule('quotes')" role="button" tabindex="0" onkeypress="if(event.key==='Enter') openModule('quotes')">
+                        <div class="card-icon">
+                            <i class="fas fa-quote-left"></i>
+                        </div>
+                        <h3>Quotes</h3>
+                        <p>Inspiring words for inner peace</p>
+                        <div class="card-arrow">
+                            <i class="fas fa-arrow-right"></i>
+                        </div>
+                    </div>
+
+                    <!-- Mood Journal Card -->
+                    <div class="dashboard-card journal-card" onclick="openModule('journal')" role="button" tabindex="0" onkeypress="if(event.key==='Enter') openModule('journal')">
+                        <div class="card-icon">
+                            <i class="fas fa-journal-whills"></i>
+                        </div>
+                        <h3>Mood Journal</h3>
+                        <p>Track your emotional journey</p>
+                        <div class="card-arrow">
+                            <i class="fas fa-arrow-right"></i>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- Breathing Module -->
+        <div id="breatheModule" class="module-view">
+            <div class="module-header">
+                <button class="back-btn" onclick="closeModule()">
+                    <i class="fas fa-arrow-left"></i>
+                    Back to Dashboard
+                </button>
+                <h2><i class="fas fa-wind"></i> Breathing Exercises</h2>
+                <p>Find your calm with guided breathing</p>
+            </div>
+
+            <div class="breathing-container">
+                <div class="breathing-options">
+                    <div class="breathing-card" onclick="startBreathingExercise('4-7-8')">
+                        <div class="breathing-icon">
+                            <i class="fas fa-lungs"></i>
+                        </div>
+                        <h4>4-7-8 Breathing</h4>
+                        <p>Classic relaxation technique</p>
+                    </div>
+                    <div class="breathing-card" onclick="startBreathingExercise('box')">
+                        <div class="breathing-icon">
+                            <i class="fas fa-square"></i>
+                        </div>
+                        <h4>Box Breathing</h4>
+                        <p>Balance and focus technique</p>
+                    </div>
+                    <div class="breathing-card" onclick="startBreathingExercise('alternate')">
+                        <div class="breathing-icon">
+                            <i class="fas fa-exchange-alt"></i>
+                        </div>
+                        <h4>Alternate Nostril</h4>
+                        <p>Energy and calm balance</p>
+                    </div>
+                </div>
+
+                <!-- Breathing Animation Area -->
+                <div id="breathingExerciseArea" class="breathing-exercise-area" style="display: none;">
+                    <button class="close-breathing-btn" onclick="stopBreathingExercise()">
+                        <i class="fas fa-times"></i>
+                    </button>
+                    <div class="breathing-circle-container">
+                        <div class="breathing-circle" id="breathingCircle"></div>
+                    </div>
+                    <div class="breathing-text" id="breathingText">Click a technique to start</div>
+                    <div class="breathing-progress-bar">
+                        <div id="breathingProgressFill" class="progress-fill"></div>
+                    </div>
+                    <div class="breathing-counter">
+                        <span id="breathingCounter">0:00</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Games Module -->
+        <div id="gamesModule" class="module-view">
+            <div class="module-header">
+                <button class="back-btn" onclick="closeModule()">
+                    <i class="fas fa-arrow-left"></i>
+                    Back to Dashboard
+                </button>
+                <h2><i class="fas fa-gamepad"></i> Relaxation Games</h2>
+                <p>Gentle activities to soothe your mind</p>
+            </div>
+
+            <div class="games-container">
+                <div class="games-grid">
+                    <div class="game-card" onclick="launchGame('bubble')">
+                        <div class="game-icon">
+                            <i class="fas fa-circle"></i>
+                        </div>
+                        <h4>Bubble Pop</h4>
+                        <p>Satisfying bubble popping</p>
+                    </div>
+                    <div class="game-card" onclick="launchGame('memory')">
+                        <div class="game-icon">
+                            <i class="fas fa-brain"></i>
+                        </div>
+                        <h4>Memory Match</h4>
+                        <p>Gentle memory game</p>
+                    </div>
+                    <div class="game-card" onclick="launchGame('colors')">
+                        <div class="game-icon">
+                            <i class="fas fa-palette"></i>
+                        </div>
+                        <h4>Color Therapy</h4>
+                        <p>Stroop effect game</p>
+                    </div>
+                </div>
+
+                <!-- Game Play Area -->
+                <div id="gamePlayArea" class="game-play-area" style="display: none;">
+                    <div class="game-header">
+                        <button class="close-game-btn" onclick="exitGame()">
+                            <i class="fas fa-times"></i>
+                        </button>
+                        <span id="gameTitle" class="game-title">Game</span>
+                    </div>
+                    <div id="gameContent" class="game-content"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quotes Module -->
+        <div id="quotesModule" class="module-view">
+            <div class="module-header">
+                <button class="back-btn" onclick="closeModule()">
+                    <i class="fas fa-arrow-left"></i>
+                    Back to Dashboard
+                </button>
+                <h2><i class="fas fa-quote-left"></i> Daily Quotes</h2>
+                <p>Inspiring words for inner peace and mindfulness</p>
+            </div>
+
+            <div class="quotes-container">
+                <!-- Quote Categories -->
+                <div class="quotes-categories">
+                    <button class="quote-category-btn active" data-category="emotional" onclick="filterQuotes('emotional')">
+                        <span class="category-icon">💙</span>
+                        <span>Emotional</span>
+                    </button>
+                    <button class="quote-category-btn" data-category="motivational" onclick="filterQuotes('motivational')">
+                        <span class="category-icon">💪</span>
+                        <span>Motivational</span>
+                    </button>
+                    <button class="quote-category-btn" data-category="calm" onclick="filterQuotes('calm')">
+                        <span class="category-icon">🌿</span>
+                        <span>Calm</span>
+                    </button>
+                    <button class="quote-category-btn" data-category="happiness" onclick="filterQuotes('happiness')">
+                        <span class="category-icon">😊</span>
+                        <span>Happiness</span>
+                    </button>
+                    <button class="quote-category-btn" data-category="focus" onclick="filterQuotes('focus')">
+                        <span class="category-icon">🧠</span>
+                        <span>Focus</span>
+                    </button>
+                    <button class="quote-category-btn" data-category="sleep" onclick="filterQuotes('sleep')">
+                        <span class="category-icon">🌙</span>
+                        <span>Sleep</span>
+                    </button>
+                    <button class="quote-category-btn" data-category="selflove" onclick="filterQuotes('selflove')">
+                        <span class="category-icon">❤️</span>
+                        <span>Self-Love</span>
+                    </button>
+                </div>
+
+                <!-- Quote Display Card -->
+                <div class="quote-display-card">
+                    <div class="quote-content">
+                        <div class="quote-icon">
+                            <i class="fas fa-quote-left"></i>
+                        </div>
+                        <p class="quote-text" id="quoteText">Loading...</p>
+                        <p class="quote-author" id="quoteAuthor">— Unknown</p>
+                    </div>
+                    <div class="quote-actions">
+                        <button class="quote-btn primary" onclick="nextQuote()">
+                            <i class="fas fa-forward"></i>
+                            <span>Next Quote</span>
+                        </button>
+                        <button class="quote-btn secondary" onclick="randomQuote()">
+                            <i class="fas fa-random"></i>
+                            <span>Random</span>
+                        </button>
+                        <button class="quote-btn secondary" onclick="copyQuote()">
+                            <i class="fas fa-copy"></i>
+                            <span>Copy</span>
+                        </button>
+                        <button class="quote-btn secondary" onclick="saveQuote()">
+                            <i class="fas fa-heart"></i>
+                            <span>Save</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Saved Quotes Section -->
+                <div class="saved-quotes-section" id="savedQuotesSection">
+                    <h3><i class="fas fa-bookmark"></i> Your Saved Quotes</h3>
+                    <div class="saved-quotes-grid" id="savedQuotesGrid">
+                        <!-- Saved quotes will be dynamically added here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mood Journal Module -->
+        <div id="journalModule" class="module-view">
+            <div class="module-header">
+                <button class="back-btn" onclick="closeModule()">
+                    <i class="fas fa-arrow-left"></i>
+                    Back to Dashboard
+                </button>
+                <h2><i class="fas fa-journal-whills"></i> Mood Journal</h2>
+                <p>Track your emotional journey</p>
+            </div>
+
+            <div class="journal-container">
+                <div class="journal-entry-form">
+                    <h3>How are you feeling right now?</h3>
+                    <div class="emoji-grid">
+                        <div class="mood-emoji" data-mood="happy" onclick="selectMood('happy')">
+                            <span class="emoji">😊</span>
+                            <span class="mood-label">Happy</span>
+                        </div>
+                        <div class="mood-emoji" data-mood="calm" onclick="selectMood('calm')">
+                            <span class="emoji">😌</span>
+                            <span class="mood-label">Calm</span>
+                        </div>
+                        <div class="mood-emoji" data-mood="anxious" onclick="selectMood('anxious')">
+                            <span class="emoji">😰</span>
+                            <span class="mood-label">Anxious</span>
+                        </div>
+                        <div class="mood-emoji" data-mood="sad" onclick="selectMood('sad')">
+                            <span class="emoji">😢</span>
+                            <span class="mood-label">Sad</span>
+                        </div>
+                        <div class="mood-emoji" data-mood="excited" onclick="selectMood('excited')">
+                            <span class="emoji">🤗</span>
+                            <span class="mood-label">Excited</span>
+                        </div>
+                        <div class="mood-emoji" data-mood="tired" onclick="selectMood('tired')">
+                            <span class="emoji">😴</span>
+                            <span class="mood-label">Tired</span>
+                        </div>
+                    </div>
+
+                    <div class="note-section">
+                        <label for="moodNote">Add a note (optional)</label>
+                        <textarea id="moodNote" placeholder="What's on your mind today?..." maxlength="500"></textarea>
+                        <button class="save-mood-btn" onclick="saveMoodEntry()">
+                            <i class="fas fa-save"></i>
+                            Save Entry
+                        </button>
+                    </div>
+                </div>
+
+                <div class="journal-history">
+                    <h3>Your Mood History</h3>
+                    <div id="moodHistoryList" class="mood-history-list">
+                        <!-- Entries will populate here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Navigation Footer -->
+    <footer class="footer">
+        <button class="nav-footer-btn" onclick="backToModule()">
+            <i class="fas fa-arrow-left"></i>
+            Back
+        </button>
+        <div class="footer-info">
+            <p>Take time for yourself. You deserve this peace.</p>
+        </div>
+    </footer>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast"></div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="script.js?v=3"></script>
+</body>
+</html>

@@ -1,0 +1,229 @@
+{% extends "layout/doctor_base.html" %}
+{% block doctor_content %}
+<style>
+    .dr-appt-card {
+        background: #fff; border: 1px solid #E2E8F0; border-radius: 14px;
+        padding: 18px 20px; display: flex; align-items: center; justify-content: space-between;
+        gap: 14px; box-shadow: 0 3px 10px rgba(15,23,42,.03); transition: all .2s;
+        position: relative; overflow: hidden; flex-wrap: wrap; margin-bottom: 12px;
+    }
+    .dr-appt-card:hover { transform: translateY(-1px); box-shadow: 0 8px 22px rgba(15,23,42,.08); border-color: #CBD5E1; }
+    .dr-appt-card::before { content:''; position:absolute; top:0; left:0; width:4px; height:100%; border-radius:4px 0 0 4px; }
+    .dr-appt-card.upcoming::before  { background: #3B82F6; }
+    .dr-appt-card.ongoing::before   { background: #F59E0B; }
+    .dr-appt-card.completed::before { background: #22C55E; }
+    .dr-appt-card.cancelled::before { background: #94A3B8; }
+    .dr-appt-info { flex: 1; min-width: 160px; }
+    .dr-appt-name { font-size: 15px; font-weight: 700; color: #0F172A; margin-bottom: 5px; }
+    .dr-appt-meta { font-size: 12px; color: #64748B; display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .dr-appt-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    .dr-future-card {
+        background: #fff; border: 1px solid #E2E8F0; border-radius: 12px;
+        padding: 14px 18px; display: flex; align-items: center; justify-content: space-between;
+        gap: 14px; transition: all .2s; margin-bottom: 10px; flex-wrap: wrap;
+    }
+    .dr-future-card:hover { box-shadow: 0 6px 18px rgba(15,23,42,.07); border-color: #CBD5E1; }
+    .dr-future-date  { font-size: 12px; font-weight: 700; color: #3B82F6; min-width: 100px; }
+    .dr-future-name  { font-size: 13px; font-weight: 600; color: #0F172A; margin-bottom: 3px; }
+    .dr-future-time  { font-size: 12px; color: #64748B; }
+
+    .dr-count-pill { background: #EFF6FF; color: #2563EB; font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 99px; margin-left: 8px; }
+
+    .dr-section-sep { height: 1px; background: #E2E8F0; margin: 32px 0; }
+
+    .dr-busy-bar { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 24px; }
+    .dr-busy-chip { padding: 5px 12px; border-radius: 8px; font-size: 11px; font-weight: 600; }
+    .dr-busy-chip.busy { background: #FEE2E2; color: #B91C1C; }
+    .dr-busy-chip.free { background: #DCFCE7; color: #166534; }
+
+    @media(max-width:600px) {
+        .dr-appt-card { flex-direction: column; align-items: flex-start; }
+        .dr-appt-actions { width: 100%; }
+        .dr-btn { flex: 1; text-align: center; }
+    }
+</style>
+
+<!-- Cancel Modal -->
+<div class="dr-modal-backdrop" id="dr-modal">
+    <div class="dr-modal">
+        <h3>Cancel Appointment?</h3>
+        <p id="dr-modal-text">Are you sure you want to cancel this appointment?</p>
+        <div class="dr-modal-btns">
+            <button class="dr-btn ghost" onclick="closeModal()">Keep It</button>
+            <button class="dr-btn danger" onclick="confirmCancel()">Yes, Cancel</button>
+        </div>
+    </div>
+</div>
+
+<div class="dr-breadcrumb">
+    <a href="{% url 'doctor_dashboard' %}">Overview</a>
+    <span class="dr-breadcrumb-sep">›</span>
+    <span>Appointments</span>
+</div>
+
+<div class="dr-page-title">📅 Appointments</div>
+<p class="dr-page-subtitle">Manage today's schedule and upcoming bookings.</p>
+
+<!-- STATS -->
+<div class="dr-stats" style="grid-template-columns:repeat(3,1fr);">
+    <div class="dr-stat"><div class="dr-stat-icon blue">📅</div><div><div class="dr-stat-lbl">Today's Total</div><div class="dr-stat-value">5</div></div></div>
+    <div class="dr-stat"><div class="dr-stat-icon orange">⏳</div><div><div class="dr-stat-lbl">Pending / Ongoing</div><div class="dr-stat-value" id="as-pending">–</div></div></div>
+    <div class="dr-stat"><div class="dr-stat-icon green">✅</div><div><div class="dr-stat-lbl">Completed</div><div class="dr-stat-value" id="as-done">–</div></div></div>
+</div>
+
+<!-- BUSY SLOTS -->
+<div class="dr-section-title">🕐 Today's Busy Slots</div>
+<div class="dr-busy-bar" id="busy-bar"></div>
+
+<!-- TODAY -->
+<div class="dr-section-title">
+    Today's Appointments
+    <span class="dr-count-pill" id="today-count">0</span>
+</div>
+
+<div class="dr-filter-row">
+    <div class="dr-search">
+        <span class="dr-search-icon">🔍</span>
+        <input id="search-today" type="text" placeholder="Search patient name…" oninput="filterToday()">
+    </div>
+    <select class="dr-select" id="f-status" onchange="filterToday()">
+        <option value="all">All Status</option>
+        <option value="upcoming">Upcoming</option>
+        <option value="ongoing">Ongoing</option>
+        <option value="completed">Completed</option>
+    </select>
+    <select class="dr-select" id="f-type" onchange="filterToday()">
+        <option value="all">All Types</option>
+        <option value="Online">Online</option>
+        <option value="Physical">Physical</option>
+    </select>
+</div>
+
+<div id="today-list"></div>
+
+<div class="dr-section-sep"></div>
+
+<!-- UPCOMING -->
+<div class="dr-section-title">
+    Upcoming Appointments
+    <span class="dr-count-pill" id="future-count">0</span>
+</div>
+
+<div class="dr-filter-row">
+    <div class="dr-search">
+        <span class="dr-search-icon">🔍</span>
+        <input id="search-future" type="text" placeholder="Search patient name…" oninput="filterFuture()">
+    </div>
+</div>
+
+<div id="future-list"></div>
+
+<script>
+const TODAY_APPTS = [
+    { id:'t1', patient:'Rohan Mehta',  time:'09:00 AM', type:'Physical', default:'completed' },
+    { id:'t2', patient:'Sia Verma',     time:'10:30 AM', type:'Online',   default:'ongoing'   },
+    { id:'t3', patient:'Karan Singh',  time:'12:00 PM', type:'Physical', default:'upcoming'  },
+    { id:'t4', patient:'Priya Sharma', time:'02:30 PM', type:'Online',   default:'upcoming'  },
+    { id:'t5', patient:'Dev Malhotra', time:'04:00 PM', type:'Physical', default:'upcoming'  },
+];
+let FUTURE_APPTS = [
+    { id:'f1', patient:'Anita Roy',    date:'Apr 10, 2026', time:'10:00 AM', type:'Online',   status:'upcoming' },
+    { id:'f2', patient:'Mohit Joshi',  date:'Apr 11, 2026', time:'11:30 AM', type:'Physical', status:'upcoming' },
+    { id:'f3', patient:'Sneha Desai',  date:'Apr 12, 2026', time:'02:00 PM', type:'Online',   status:'upcoming' },
+    { id:'f4', patient:'Vikram Nair',  date:'Apr 14, 2026', time:'03:30 PM', type:'Physical', status:'upcoming' },
+];
+
+function getStatus(id) { return (JSON.parse(localStorage.getItem('drApptStatus')||'{}'))[id] || TODAY_APPTS.find(a=>a.id===id)?.default || 'upcoming'; }
+function setStatus(id, s) { const b=JSON.parse(localStorage.getItem('drApptStatus')||'{}'); b[id]=s; localStorage.setItem('drApptStatus',JSON.stringify(b)); }
+
+function refreshStats() {
+    const statuses = TODAY_APPTS.map(a => getStatus(a.id));
+    const pending  = statuses.filter(s => s==='upcoming'||s==='ongoing').length;
+    const done     = statuses.filter(s => s==='completed').length;
+    document.getElementById('as-pending').textContent = pending;
+    document.getElementById('as-done').textContent    = done;
+}
+
+function filterToday() {
+    const q  = document.getElementById('search-today').value.toLowerCase();
+    const st = document.getElementById('f-status').value;
+    const ty = document.getElementById('f-type').value;
+    const data = TODAY_APPTS.filter(a => {
+        const status = getStatus(a.id);
+        return a.patient.toLowerCase().includes(q)
+            && (st==='all' || status===st)
+            && (ty==='all' || a.type===ty);
+    });
+    document.getElementById('today-count').textContent = data.length;
+    const el = document.getElementById('today-list');
+    if (!data.length) { el.innerHTML = `<div class="dr-empty"><span class="dr-empty-icon">📭</span>No appointments match your filters.</div>`; return; }
+    el.innerHTML = data.map(a => {
+        const status = getStatus(a.id);
+        const isDone = status === 'completed' || status === 'cancelled';
+        return `
+        <div class="dr-appt-card ${status}">
+            <div class="dr-appt-info">
+                <div class="dr-appt-name">👤 ${a.patient}</div>
+                <div class="dr-appt-meta">
+                    <span>🕐 ${a.time}</span>
+                    <span class="dr-badge ${a.type.toLowerCase()}">${a.type}</span>
+                    <span class="dr-badge ${status}">${cap(status)}</span>
+                </div>
+            </div>
+            <div class="dr-appt-actions">
+                ${status==='upcoming' ? `<button class="dr-btn primary" onclick="startConsult('${a.id}','${a.patient}')">▶ Start</button>` : ''}
+                ${!isDone ? `<button class="dr-btn success" onclick="markDone('${a.id}')">✔ Done</button>` : ''}
+            </div>
+        </div>`;
+    }).join('');
+}
+
+function startConsult(id, name) { setStatus(id,'ongoing'); filterToday(); refreshStats(); renderBusy(); drToast(`Consultation started with ${name}`,'blue'); }
+function markDone(id)  { setStatus(id,'completed'); filterToday(); refreshStats(); renderBusy(); drToast('Appointment marked as completed.','green'); }
+
+function filterFuture() {
+    const q = document.getElementById('search-future').value.toLowerCase();
+    const data = FUTURE_APPTS.filter(a => a.patient.toLowerCase().includes(q) && a.status !== 'cancelled');
+    document.getElementById('future-count').textContent = data.length;
+    const el = document.getElementById('future-list');
+    if (!data.length) { el.innerHTML = `<div class="dr-empty"><span class="dr-empty-icon">🗓️</span>No upcoming appointments.</div>`; return; }
+    el.innerHTML = data.map(a => `
+        <div class="dr-future-card">
+            <div class="dr-future-date">📅 ${a.date}</div>
+            <div style="flex:1">
+                <div class="dr-future-name">👤 ${a.patient}</div>
+                <div class="dr-future-time">🕐 ${a.time} &nbsp;·&nbsp; <span class="dr-badge ${a.type.toLowerCase()}" style="font-size:10px;padding:2px 8px;">${a.type}</span></div>
+            </div>
+            <span class="dr-badge upcoming">Upcoming</span>
+            <button class="dr-btn danger" onclick="openCancel('${a.id}','${a.patient}')">✕ Cancel</button>
+        </div>`).join('');
+}
+
+const BUSY_SLOTS = ['9AM','10AM','10:30','12PM','2:30PM','4PM'];
+const ALL_SLOTS  = ['8AM','8:30','9AM','9:30','10AM','10:30','11AM','11:30','12PM','12:30','1PM','2PM','2:30PM','3PM','4PM','4:30','5PM'];
+function renderBusy() {
+    const compIds  = TODAY_APPTS.filter(a => getStatus(a.id)==='completed').map(a=>a.id);
+    const busySet  = new Set(['9AM','10:30','12PM','2:30PM','4PM']);
+    compIds.forEach(id => {
+        if(id==='t1') busySet.delete('9AM');
+    });
+    document.getElementById('busy-bar').innerHTML = ALL_SLOTS.map(s => {
+        const busy = busySet.has(s);
+        return `<div class="dr-busy-chip ${busy?'busy':'free'}">${s} ${busy?'🔴':'🟢'}</div>`;
+    }).join('');
+}
+
+let _cancelId = null;
+function openCancel(id, name) { _cancelId=id; document.getElementById('dr-modal-text').textContent=`Cancel appointment with ${name}?`; document.getElementById('dr-modal').classList.add('open'); }
+function closeModal()  { _cancelId=null; document.getElementById('dr-modal').classList.remove('open'); }
+function confirmCancel() {
+    if (!_cancelId) return;
+    const f = FUTURE_APPTS.find(a=>a.id===_cancelId);
+    if (f) f.status='cancelled';
+    closeModal(); filterFuture(); drToast('Appointment cancelled.','red');
+}
+
+document.addEventListener('DOMContentLoaded', () => { filterToday(); filterFuture(); refreshStats(); renderBusy(); });
+</script>
+{% endblock %}

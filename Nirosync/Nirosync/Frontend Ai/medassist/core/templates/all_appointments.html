@@ -1,0 +1,224 @@
+{% extends "layout/base.html" %}
+
+{% block content %}
+<style>
+    .ap-page { background: radial-gradient(circle at top left,#F8FAFC 0,#FFFFFF 40%,#FAFBFC 100%); min-height: calc(100vh - 64px); padding-bottom: 80px; }
+    .ap-wrap { max-width: 1000px; margin: 0 auto; padding: 0 24px; }
+    h1,h2,h3,h4,p { margin: 0; }
+
+    /* HERO */
+    .ap-hero { padding: 36px 0 24px; }
+    .ap-breadcrumb { font-size: 13px; color: #64748B; margin-bottom: 14px; }
+    .ap-breadcrumb a { color: #3B82F6; text-decoration: none; font-weight: 500; }
+    .ap-breadcrumb a:hover { text-decoration: underline; }
+    .ap-hero-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px; margin-bottom: 6px; }
+    .ap-title { font-size: 28px; font-weight: 700; color: #0F172A; letter-spacing: -.4px; }
+    .ap-subtitle { font-size: 15px; color: #64748B; margin-bottom: 28px; }
+    .ap-back-btn { display: inline-flex; align-items: center; gap: 8px; background: #fff; color: #475569; border: 1px solid #CBD5E1; padding: 10px 18px; border-radius: 10px; font-size: 13px; font-weight: 600; text-decoration: none; transition: all .2s; box-shadow: 0 2px 6px rgba(15,23,42,.05); }
+    .ap-back-btn:hover { background: #F1F5F9; border-color: #94A3B8; transform: translateY(-1px); }
+
+    /* SEARCH + FILTER */
+    .ap-filter-row { display: flex; gap: 12px; margin-bottom: 24px; flex-wrap: wrap; }
+    .ap-search { flex: 1; min-width: 200px; position: relative; }
+    .ap-search input { width: 100%; padding: 10px 14px 10px 38px; border: 1px solid #CBD5E1; border-radius: 10px; font-size: 13px; background: #fff; outline: none; transition: all .2s; }
+    .ap-search input:focus { border-color: #3B82F6; box-shadow: 0 0 0 3px rgba(59,130,246,.1); }
+    .ap-search-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); font-size: 14px; color: #94A3B8; pointer-events: none; }
+    .ap-select { padding: 10px 30px 10px 12px; border: 1px solid #CBD5E1; border-radius: 10px; font-size: 13px; color: #475569; background: #fff url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 12 12"><path d="M2 4l4 4 4-4" stroke="%2364748B" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg>') no-repeat right 10px center; appearance: none; outline: none; cursor: pointer; }
+
+    /* STATS */
+    .ap-stats { display: grid; grid-template-columns: repeat(4,1fr); gap: 14px; margin-bottom: 24px; }
+    .ap-stat  { background: #fff; border: 1px solid #E2E8F0; border-radius: 14px; padding: 16px 18px; display: flex; align-items: center; gap: 12px; box-shadow: 0 3px 10px rgba(15,23,42,.03); }
+    .ap-stat-icon  { width: 38px; height: 38px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 17px; flex-shrink: 0; }
+    .ap-stat-icon.blue   { background: #EFF6FF; }
+    .ap-stat-icon.green  { background: #F0FDF4; }
+    .ap-stat-icon.red    { background: #FEF2F2; }
+    .ap-stat-icon.orange { background: #FFF7ED; }
+    .ap-stat-lbl   { font-size: 10px; font-weight: 700; color: #94A3B8; text-transform: uppercase; letter-spacing: .5px; margin-bottom: 3px; }
+    .ap-stat-value { font-size: 20px; font-weight: 700; color: #0F172A; }
+
+    /* APPOINTMENT CARD */
+    .ap-list { display: flex; flex-direction: column; gap: 12px; }
+    .ap-card { background: #fff; border: 1px solid #E2E8F0; border-radius: 14px; padding: 18px 22px; box-shadow: 0 3px 10px rgba(15,23,42,.03); transition: all .2s; display: flex; align-items: center; gap: 18px; position: relative; overflow: hidden; flex-wrap: wrap; }
+    .ap-card:hover { transform: translateY(-2px); box-shadow: 0 8px 22px rgba(15,23,42,.08); border-color: #CBD5E1; }
+    .ap-card::before { content: ''; position: absolute; top: 0; left: 0; width: 4px; height: 100%; border-radius: 4px 0 0 4px; }
+    .ap-card.completed::before { background: #22C55E; }
+    .ap-card.missed::before    { background: #EF4444; }
+    .ap-card.recent::before    { background: #3B82F6; }
+    .ap-card.upcoming::before  { background: #F59E0B; }
+
+    .ap-avatar { width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 700; color: #fff; flex-shrink: 0; }
+    .ap-avatar.completed { background: linear-gradient(135deg,#22C55E,#10B981); }
+    .ap-avatar.missed    { background: linear-gradient(135deg,#EF4444,#F87171); }
+    .ap-avatar.recent    { background: linear-gradient(135deg,#3B82F6,#0EA5E9); }
+    .ap-avatar.upcoming  { background: linear-gradient(135deg,#F59E0B,#FBBF24); }
+
+    .ap-info { flex: 1; min-width: 0; }
+    .ap-doctor { font-size: 15px; font-weight: 700; color: #0F172A; margin-bottom: 3px; }
+    .ap-meta   { font-size: 12px; color: #64748B; display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+
+    /* Badge */
+    .ap-badge { padding: 4px 10px; border-radius: 99px; font-size: 11px; font-weight: 700; display: inline-flex; align-items: center; gap: 4px; }
+    .ap-badge.completed { background: #F0FDF4; color: #16A34A; }
+    .ap-badge.missed    { background: #FEF2F2; color: #DC2626; }
+    .ap-badge.recent    { background: #EFF6FF; color: #2563EB; }
+    .ap-badge.upcoming  { background: #FFF7ED; color: #D97706; }
+
+    /* Pagination */
+    .ap-pagination { display: flex; justify-content: center; align-items: center; gap: 8px; margin-top: 28px; }
+    .ap-page-btn { width: 36px; height: 36px; border-radius: 8px; border: 1px solid #E2E8F0; background: #fff; font-size: 13px; font-weight: 600; color: #475569; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all .15s; }
+    .ap-page-btn:hover { background: #EFF6FF; border-color: #BFDBFE; color: #2563EB; }
+    .ap-page-btn.active { background: #3B82F6; border-color: #3B82F6; color: #fff; }
+    .ap-page-btn:disabled { opacity: .4; cursor: not-allowed; }
+
+    /* Empty */
+    .ap-empty { text-align: center; padding: 60px 20px; background: #fff; border: 1px dashed #CBD5E1; border-radius: 16px; color: #64748B; }
+    .ap-empty span { font-size: 36px; display: block; margin-bottom: 14px; }
+
+    @media(max-width:640px) { .ap-stats { grid-template-columns: repeat(2,1fr); } .ap-card { flex-direction: column; align-items: flex-start; } }
+</style>
+
+<div class="ap-page">
+  <div class="ap-wrap">
+
+    <div class="ap-hero">
+        <div class="ap-breadcrumb">
+            <a href="{% url 'patient_dashboard' %}">Dashboard</a> › All Appointments
+        </div>
+        <div class="ap-hero-row">
+            <div>
+                <h1 class="ap-title">🗓️ All Appointments</h1>
+                <p class="ap-subtitle">A complete log of your past, recent and upcoming appointments.</p>
+            </div>
+            <a href="{% url 'patient_dashboard' %}" class="ap-back-btn">← Back to Dashboard</a>
+        </div>
+    </div>
+
+    <!-- STATS -->
+    <div class="ap-stats">
+        <div class="ap-stat"><div class="ap-stat-icon blue">📋</div><div><div class="ap-stat-lbl">Total</div><div class="ap-stat-value" id="ast-total">–</div></div></div>
+        <div class="ap-stat"><div class="ap-stat-icon green">✅</div><div><div class="ap-stat-lbl">Completed</div><div class="ap-stat-value" id="ast-completed">–</div></div></div>
+        <div class="ap-stat"><div class="ap-stat-icon red">❌</div><div><div class="ap-stat-lbl">Missed</div><div class="ap-stat-value" id="ast-missed">–</div></div></div>
+        <div class="ap-stat"><div class="ap-stat-icon orange">🔔</div><div><div class="ap-stat-lbl">Upcoming</div><div class="ap-stat-value" id="ast-upcoming">–</div></div></div>
+    </div>
+
+    <!-- FILTERS -->
+    <div class="ap-filter-row">
+        <div class="ap-search">
+            <span class="ap-search-icon">🔍</span>
+            <input id="ap-search" type="text" placeholder="Search doctor, specialization…" oninput="filterAppts()">
+        </div>
+        <select class="ap-select" id="ap-status" onchange="filterAppts()">
+            <option value="all">All Status</option>
+            <option value="completed">Completed</option>
+            <option value="missed">Missed</option>
+            <option value="recent">Recent</option>
+            <option value="upcoming">Upcoming</option>
+        </select>
+        <select class="ap-select" id="ap-sort" onchange="filterAppts()">
+            <option value="newest">Newest First</option>
+            <option value="oldest">Oldest First</option>
+        </select>
+    </div>
+
+    <!-- LIST -->
+    <div class="ap-list" id="ap-list"></div>
+    <div class="ap-pagination" id="ap-pagination"></div>
+
+  </div>
+</div>
+
+<script>
+const APPOINTMENTS = [
+    { id:1,  doctor:'Dr. Priya Sharma',    spec:'General Physician',   date:'Apr 8, 2026',  status:'recent',    icon:'🩺', ts: new Date('2026-04-08') },
+    { id:2,  doctor:'Dr. Arjun Nair',      spec:'Cardiology',          date:'Mar 18, 2026', status:'completed', icon:'❤️', ts: new Date('2026-03-18') },
+    { id:3,  doctor:'Dr. Meera Iyer',      spec:'Dentistry',           date:'Feb 28, 2026', status:'completed', icon:'🦷', ts: new Date('2026-02-28') },
+    { id:4,  doctor:'Dr. Rohit Menon',     spec:'Neurology',           date:'Feb 10, 2026', status:'missed',    icon:'🧠', ts: new Date('2026-02-10') },
+    { id:5,  doctor:'Dr. Kavita Singh',    spec:'Ophthalmology',       date:'Jan 22, 2026', status:'completed', icon:'👁️', ts: new Date('2026-01-22') },
+    { id:6,  doctor:'Dr. Suresh Rajan',    spec:'Dermatology',         date:'Dec 5, 2025',  status:'completed', icon:'🧴', ts: new Date('2025-12-05') },
+    { id:7,  doctor:'Dr. Ananya Kapoor',   spec:'General Physician',   date:'Nov 14, 2025', status:'missed',    icon:'🩺', ts: new Date('2025-11-14') },
+    { id:8,  doctor:'Dr. Vikram Sehgal',   spec:'Orthopaedics',        date:'Oct 3, 2025',  status:'completed', icon:'🦴', ts: new Date('2025-10-03') },
+    { id:9,  doctor:'Dr. Neha Bhatia',     spec:'Gynaecology',         date:'Sep 12, 2025', status:'completed', icon:'🌸', ts: new Date('2025-09-12') },
+    { id:10, doctor:'Dr. Rahul Desai',     spec:'Pulmonology',         date:'Apr 20, 2026', status:'upcoming',  icon:'🫁', ts: new Date('2026-04-20') },
+    { id:11, doctor:'Dr. Priya Sharma',    spec:'General Physician',   date:'Apr 25, 2026', status:'upcoming',  icon:'🩺', ts: new Date('2026-04-25') },
+];
+
+const PER_PAGE = 5;
+let currentPage = 1;
+let filtered = [];
+
+const statusLabel = { completed:'Completed', missed:'Missed', recent:'Recent', upcoming:'Upcoming' };
+const statusIcon  = { completed:'✅', missed:'❌', recent:'🔵', upcoming:'🔔' };
+
+function filterAppts() {
+    const q   = document.getElementById('ap-search').value.toLowerCase();
+    const st  = document.getElementById('ap-status').value;
+    const srt = document.getElementById('ap-sort').value;
+
+    filtered = APPOINTMENTS.filter(a =>
+        (st === 'all' || a.status === st) &&
+        (a.doctor.toLowerCase().includes(q) || a.spec.toLowerCase().includes(q))
+    ).sort((a,b) => srt === 'newest' ? b.ts - a.ts : a.ts - b.ts);
+
+    currentPage = 1;
+    refreshStats();
+    renderPage();
+}
+
+function refreshStats() {
+    document.getElementById('ast-total').textContent    = APPOINTMENTS.length;
+    document.getElementById('ast-completed').textContent = APPOINTMENTS.filter(a=>a.status==='completed').length;
+    document.getElementById('ast-missed').textContent   = APPOINTMENTS.filter(a=>a.status==='missed').length;
+    document.getElementById('ast-upcoming').textContent = APPOINTMENTS.filter(a=>a.status==='upcoming').length;
+}
+
+function renderPage() {
+    const total = filtered.length;
+    const pages = Math.ceil(total / PER_PAGE);
+    const start = (currentPage - 1) * PER_PAGE;
+    const slice = filtered.slice(start, start + PER_PAGE);
+
+    const el = document.getElementById('ap-list');
+    if (!slice.length) {
+        el.innerHTML = `<div class="ap-empty"><span>📭</span><h3 style="color:#0F172A;margin-bottom:6px;">No appointments found</h3><p>Try adjusting your filters or search term.</p></div>`;
+        document.getElementById('ap-pagination').innerHTML = '';
+        return;
+    }
+
+    el.innerHTML = slice.map(a => `
+        <div class="ap-card ${a.status}">
+            <div class="ap-avatar ${a.status}">${a.icon}</div>
+            <div class="ap-info">
+                <div class="ap-doctor">👨‍⚕️ ${a.doctor}</div>
+                <div class="ap-meta">
+                    <span>🏥 ${a.spec}</span>
+                    <span>📅 ${a.date}</span>
+                    <span class="ap-badge ${a.status}">${statusIcon[a.status]} ${statusLabel[a.status]}</span>
+                </div>
+            </div>
+        </div>
+    `).join('');
+
+    // Pagination
+    const pg = document.getElementById('ap-pagination');
+    if (pages <= 1) { pg.innerHTML = ''; return; }
+
+    let html = `<button class="ap-page-btn" onclick="goPage(${currentPage-1})" ${currentPage===1?'disabled':''}>‹</button>`;
+    for (let i = 1; i <= pages; i++) {
+        html += `<button class="ap-page-btn ${i===currentPage?'active':''}" onclick="goPage(${i})">${i}</button>`;
+    }
+    html += `<button class="ap-page-btn" onclick="goPage(${currentPage+1})" ${currentPage===pages?'disabled':''}>›</button>`;
+    pg.innerHTML = html;
+}
+
+function goPage(p) {
+    const pages = Math.ceil(filtered.length / PER_PAGE);
+    if (p < 1 || p > pages) return;
+    currentPage = p;
+    renderPage();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+document.addEventListener('DOMContentLoaded', filterAppts);
+</script>
+
+{% endblock %}
